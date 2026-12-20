@@ -22,7 +22,7 @@ test('perseverance data: perfectAtAttempt set once, lastErrorCount replaced, eve
   progress = recordResult(progress, 'l01', result(0.8, 20));
   assert.deepEqual(
     { ...progress.lessons.l01 },
-    { bestAccuracy: 0.8, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 20, everFailed: true },
+    { bestAccuracy: 0.8, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 20, everFailed: true, stars: 0 },
   );
   progress = recordResult(progress, 'l01', result(0.95, 4));
   progress = recordResult(progress, 'l01', result(1, 0));
@@ -67,4 +67,18 @@ test('readProgress returns null for invalid input and the progress for valid inp
   for (const garbage of [null, '{', '[]', '{"version":2,"totalKeystrokes":0,"lessons":{}}']) {
     assert.equal(readProgress(garbage), null, String(garbage));
   }
+});
+
+test('stars keep the best attempt', () => {
+  let progress = recordResult(emptyProgress(), 'l01', result(0.99, 1, 30));
+  progress = recordResult(progress, 'l01', result(0.91, 8, 30));
+  assert.equal(progress.lessons.l01.stars, 3);
+});
+
+test('entries from before M4 without stars read with derived stars; invalid stars are rejected', () => {
+  const old = { bestAccuracy: 0.96, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 3, everFailed: false };
+  const json = (/** @type {object} */ lesson) => JSON.stringify({ version: 1, totalKeystrokes: 80, lessons: { l01: lesson } });
+  assert.equal(readProgress(json(old))?.lessons.l01.stars, 2);
+  assert.equal(readProgress(json({ ...old, stars: 4 })), null);
+  assert.equal(readProgress(json({ ...old, stars: 'x' })), null);
 });

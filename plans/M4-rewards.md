@@ -71,6 +71,6 @@
 - `README.md`: add a line on stars, badges and the certificate.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app: stars on tiles and result, showcase, record and improvement messages, break hint, certificate print preview; both themes
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app: stars on tiles and result, showcase, record and improvement messages, break hint, certificate print preview; both themes
+- [x] Docs and `docs/status.md` updated in the same commit

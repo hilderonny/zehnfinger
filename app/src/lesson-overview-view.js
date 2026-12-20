@@ -1,6 +1,7 @@
 // Lesson overview as tiles (DOM).
 import { LESSONS } from './lessons.js';
 import { isUnlocked } from './progress.js';
+import { masteryText, starText } from './rewards.js';
 
 /** @param {number} accuracy */
 export const percent = (accuracy) => `${Math.floor(accuracy * 100)} %`;
@@ -36,7 +37,22 @@ export function renderLessonOverview(container, progress, onStart) {
       const status = document.createElement('span');
       status.className = 'tile-status';
       status.textContent = !unlocked ? '🔒 Gesperrt' : best ? `Beste: ${percent(best.bestAccuracy)} · ${best.bestSpeed} Anschl./Min.` : 'Neu';
-      tile.append(title, keys, status);
+      tile.append(title, keys);
+      if (unlocked && best) {
+        const stars = document.createElement('span');
+        stars.className = 'tile-stars';
+        stars.textContent = starText(best.stars);
+        stars.setAttribute('aria-label', `${best.stars} von 3 Sternen`);
+        tile.append(stars);
+      }
+      tile.append(status);
+      const mastery = masteryText(best);
+      if (unlocked && mastery) {
+        const element = document.createElement('span');
+        element.className = 'tile-mastery';
+        element.textContent = mastery;
+        tile.append(element);
+      }
       tile.addEventListener('click', () => onStart(index));
       return tile;
     }),

@@ -241,3 +241,82 @@ test('keyboard hint shows only without a fine pointer and hides at the first key
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+/** @param {object} lessonFields @param {number} count lessons 1..count @param {number} [totalKeystrokes] */
+function progressFile(lessonFields, count, totalKeystrokes = 1500) {
+  const lessons = Object.fromEntries(Array.from({ length: count }, (_, i) => [`l${String(i + 1).padStart(2, '0')}`, {
+    bestAccuracy: 0.99, bestSpeed: 70, attempts: 2, perfectAtAttempt: null, lastErrorCount: 1, everFailed: false, stars: 3, ...lessonFields,
+  }]));
+  return { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, totalKeystrokes, lessons })) };
+}
+
+/** @param {import('playwright').Page} page @param {ReturnType<typeof progressFile>} file */
+async function importProgress(page, file) {
+  await page.click('#save-open');
+  await page.setInputFiles('#import-file', file);
+  await page.click('#import-replace');
+  await page.click('#save-back');
+}
+
+test('lesson 1 gives stars on the result page and the tile', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await page.click('[data-lesson="l01"]');
+  await typeExercise(page);
+  assert.match(await page.textContent('#result-stars') ?? '', /^[★☆]{3}$/);
+  await page.click('#result-back');
+  assert.match(await page.textContent('[data-lesson="l01"] .tile-stars') ?? '', /^[★☆]{3}$/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('showcase lists 13 badges and marks the earned ones', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await importProgress(page, progressFile({ perfectAtAttempt: 2 }, 4));
+  await page.click('#badges-open');
+  assert.equal(await page.locator('.badge').count(), 13);
+  const earned = await page.locator('.badge.earned').evaluateAll((els) => els.map((el) => /** @type {HTMLElement} */ (el).dataset.badge));
+  assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'speed-60', 'keys-1000', 'persevere-1']);
+  assert.match(await page.textContent('[data-badge="speed-100"]') ?? '', /Tippe 100 Anschläge pro Minute\./);
+  assert.match(await page.textContent('[data-lesson="l01"]') ?? '', /Gemeistert · im 2\. Versuch fehlerfrei/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lessons'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('certificate appears after the course; the name is shown but never stored', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  assert.equal(await page.isVisible('#certificate-open'), false);
+  await importProgress(page, progressFile({}, 17));
+  assert.equal(await page.isVisible('#certificate-open'), true);
+  await page.click('#certificate-open');
+  await page.keyboard.type('Mia Sophie');
+  assert.equal(await page.textContent('#certificate-line'), 'Mia Sophie hat den Zehnfinger-Kurs geschafft.');
+  assert.equal(await page.textContent('#certificate-speed'), 'Bestes Tempo: 70 Anschläge/Min.');
+  const stored = await page.evaluate(() => Object.values(localStorage).join(' '));
+  assert.ok(!stored.includes('Mia'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('break hint shows on the result page after 15 minutes of practice', async () => {
+  const { context, page, errors } = await open();
+  await page.clock.install();
+  await page.reload();
+  await page.click('#posture-start');
+  for (let minute = 0; minute < 16; minute += 4) {
+    await page.clock.fastForward('04:00');
+    await page.keyboard.press('Shift');
+  }
+  await page.click('[data-lesson="l01"]');
+  await typeExercise(page);
+  assert.equal(await page.isVisible('text=Zeit für eine Pause!'), true);
+  await page.click('#result-again');
+  await typeExercise(page);
+  assert.equal(await page.isVisible('#result-break'), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

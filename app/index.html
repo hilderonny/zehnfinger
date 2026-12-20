@@ -25,6 +25,7 @@
   <header class="top">
     <h1>Zehnfinger</h1>
     <div class="actions">
+      <button id="badges-open" class="ghost" type="button">Abzeichen</button>
       <button id="save-open" class="ghost" type="button">Speicherstand</button>
       <button id="posture-open" class="ghost" type="button">Haltung</button>
       <button id="sound-toggle" class="ghost" type="button" aria-label="Töne ein- oder ausschalten"></button>
@@ -49,6 +50,7 @@
       <p id="keyboard-hint" class="notice" hidden>Zum Üben brauchst du eine echte Tastatur.</p>
       <h2 id="lessons-title">Lektionen</h2>
       <div id="lesson-tiles" class="tiles"></div>
+      <p class="certificate-open"><button id="certificate-open" type="button" hidden>🎓 Urkunde</button></p>
     </section>
     <section class="screen screen-exercise" aria-label="Übung">
       <div class="exercise">
@@ -64,13 +66,41 @@
     </section>
     <section id="result" class="screen screen-result result" aria-labelledby="result-title">
       <h2 id="result-title">Geschafft!</h2>
+      <p id="result-stars" class="stars result-stars"></p>
       <p id="result-accuracy" class="result-value"></p>
       <p id="result-speed" class="result-value"></p>
       <p id="result-message" class="result-message"></p>
+      <ul id="result-praise" class="result-praise"></ul>
+      <div id="result-break" class="break-box" hidden>
+        <p class="break-title">Zeit für eine Pause!</p>
+        <p>Steh kurz auf, schüttle die Hände aus, kreise die Schultern und schau aus dem Fenster in die Ferne.</p>
+      </div>
       <div class="actions">
         <button id="result-again" type="button">Nochmal</button>
         <button id="result-next" type="button">Nächste Lektion</button>
         <button id="result-back" class="ghost" type="button">Übersicht</button>
+      </div>
+    </section>
+    <section id="badges" class="screen screen-badges" aria-labelledby="badges-title">
+      <div class="exercise-head">
+        <h2 id="badges-title">Abzeichen</h2>
+        <button id="badges-back" class="ghost" type="button">Übersicht</button>
+      </div>
+      <div id="badge-grid" class="badge-grid"></div>
+    </section>
+    <section id="certificate" class="screen screen-certificate panel" aria-labelledby="certificate-heading">
+      <h2 id="certificate-heading">Urkunde</h2>
+      <p><label for="certificate-name">Dein Name für die Urkunde (wird nicht gespeichert):</label></p>
+      <p><input id="certificate-name" type="text" autocomplete="off" maxlength="40"></p>
+      <div id="certificate-preview" class="certificate">
+        <p class="certificate-title">Zehnfinger-Diplom</p>
+        <p id="certificate-line" class="certificate-line"></p>
+        <p id="certificate-speed"></p>
+        <p id="certificate-date"></p>
+      </div>
+      <div class="actions">
+        <button id="certificate-print" type="button">Drucken</button>
+        <button id="certificate-back" class="ghost" type="button">Übersicht</button>
       </div>
     </section>
     <section id="save" class="screen screen-save panel" aria-labelledby="save-title">

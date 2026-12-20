@@ -26,6 +26,11 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Speicherstand | `save-state.js`, `readProgress`, `exportFileName` | Speicherstand | Progress file for moving between devices (0022). |
 | Ton | `playTone`, `TONES`, `zehnfinger.sound` | Ton an / Ton aus | Quiet tones on errors and at exercise end. |
 | Tastatur-Hinweis | `#keyboard-hint` | Zum Üben brauchst du eine echte Tastatur. | Shown on devices without a fine pointer. |
-| Stern | `star` | Sterne | 1–3 per lesson by accuracy and speed. |
-| Abzeichen | `badge` | Abzeichen | Award for a milestone achievement. |
+| Stern | `starsFor`, `stars` | ★★☆ | 0–3 per attempt by accuracy and speed; a lesson keeps the best (0024). |
+| Abzeichen | `BADGES`, `earnedBadgeIds` | Abzeichen | Award for a milestone achievement, derived from progress. |
+| Vitrine | `renderBadges` (`badges-view.js`) | Abzeichen | Showcase of all badges with how-to texts. |
+| Rekord | `resultPraise().record` | Neuer Rekord! | Beats the lesson's previous best speed or accuracy. |
+| Gemeistert | `masteryText` | Gemeistert | Lesson typed without errors at least once. |
+| Pausen-Hinweis | `breakDue` (`break-timer.js`) | Zeit für eine Pause! | Shown on the result page after 15 min of practice. |
+| Urkunde | `renderCertificate` | Zehnfinger-Diplom / Urkunde | Printable certificate after the course; name not stored. |
 | Adaptive Übung | `adaptiveExercise` | Schwachstellen üben | Exercise built from error-prone keys. |

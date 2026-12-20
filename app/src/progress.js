@@ -1,6 +1,7 @@
 // Learning progress: best results per lesson and unlock rule (decisions 0018, 0019, 0020). Pure and immutable.
 // This shape is also the export format of M3.
 import { LESSONS } from './lessons.js';
+import { starsFor } from './rewards.js';
 
 export const UNLOCK_ACCURACY = 0.9;
 
@@ -12,6 +13,7 @@ export const UNLOCK_ACCURACY = 0.9;
  * @property {number|null} perfectAtAttempt Attempt number of the first error-free run.
  * @property {number} lastErrorCount
  * @property {boolean} everFailed An attempt had accuracy below UNLOCK_ACCURACY.
+ * @property {number} stars Best star count of one attempt, 0..3 (decision 0024).
  */
 
 /** @typedef {{version: 1, totalKeystrokes: number, lessons: Record<string, LessonProgress>}} Progress */
@@ -38,6 +40,7 @@ export function recordResult(progress, lessonId, { accuracy, speed, textLength, 
     perfectAtAttempt: previous?.perfectAtAttempt ?? (errorCount === 0 ? attempts : null),
     lastErrorCount: errorCount,
     everFailed: (previous?.everFailed ?? false) || accuracy < UNLOCK_ACCURACY,
+    stars: Math.max(previous?.stars ?? 0, starsFor({ accuracy, speed })),
   };
   return {
     ...progress,
@@ -59,16 +62,24 @@ export function isUnlocked(progress, index) {
 /** @param {unknown} value */
 const isCount = (value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0;
 
-/** @param {unknown} value @returns {value is LessonProgress} */
-function isLessonProgress(value) {
-  if (typeof value !== 'object' || value === null) return false;
+/**
+ * Checks a stored lesson entry; entries from before M4 lack `stars`, which is then derived from the best values.
+ * @param {unknown} value
+ * @returns {LessonProgress|null}
+ */
+function readLesson(value) {
+  if (typeof value !== 'object' || value === null) return null;
   const lesson = /** @type {Record<string, unknown>} */ (value);
-  return typeof lesson.bestAccuracy === 'number' && lesson.bestAccuracy >= 0 && lesson.bestAccuracy <= 1
+  const valid = typeof lesson.bestAccuracy === 'number' && lesson.bestAccuracy >= 0 && lesson.bestAccuracy <= 1
     && typeof lesson.bestSpeed === 'number' && lesson.bestSpeed >= 0
     && isCount(lesson.attempts)
     && (lesson.perfectAtAttempt === null || isCount(lesson.perfectAtAttempt))
     && isCount(lesson.lastErrorCount)
-    && typeof lesson.everFailed === 'boolean';
+    && typeof lesson.everFailed === 'boolean'
+    && (lesson.stars === undefined || (isCount(lesson.stars) && /** @type {number} */ (lesson.stars) <= 3));
+  if (!valid) return null;
+  const entry = /** @type {LessonProgress} */ (lesson);
+  return { ...entry, stars: entry.stars ?? starsFor({ accuracy: entry.bestAccuracy, speed: entry.bestSpeed }) };
 }
 
 /**
@@ -82,10 +93,13 @@ export function readProgress(json) {
     if (typeof data !== 'object' || data === null || data.version !== 1 || !isCount(data.totalKeystrokes)) return null;
     if (typeof data.lessons !== 'object' || data.lessons === null || Array.isArray(data.lessons)) return null;
     const ids = new Set(LESSONS.map((lesson) => lesson.id));
-    for (const [id, lesson] of Object.entries(data.lessons)) {
-      if (!ids.has(id) || !isLessonProgress(lesson)) return null;
+    /** @type {Record<string, LessonProgress>} */ const lessons = {};
+    for (const [id, value] of Object.entries(data.lessons)) {
+      const lesson = readLesson(value);
+      if (!ids.has(id) || lesson === null) return null;
+      lessons[id] = lesson;
     }
-    return { version: 1, totalKeystrokes: data.totalKeystrokes, lessons: data.lessons };
+    return { version: 1, totalKeystrokes: data.totalKeystrokes, lessons };
   } catch {
     return null;
   }

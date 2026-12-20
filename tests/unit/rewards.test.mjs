@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { LESSONS } from '../../app/src/lessons.js';
+import { emptyProgress } from '../../app/src/progress.js';
+import { BADGES, STAR_SPEED, earnedBadgeIds, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
+
+/** @param {Partial<import('../../app/src/progress.js').LessonProgress>} [fields] @returns {import('../../app/src/progress.js').LessonProgress} */
+const lesson = (fields = {}) => ({
+  bestAccuracy: 0.95, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2, ...fields,
+});
+
+test('starsFor: 90 % for one star, 95/98 % with minimum speed for two/three', () => {
+  assert.equal(STAR_SPEED, 20);
+  assert.equal(starsFor({ accuracy: 0.89, speed: 100 }), 0);
+  assert.equal(starsFor({ accuracy: 0.9, speed: 5 }), 1);
+  assert.equal(starsFor({ accuracy: 0.95, speed: 19 }), 1);
+  assert.equal(starsFor({ accuracy: 0.95, speed: 20 }), 2);
+  assert.equal(starsFor({ accuracy: 0.98, speed: 20 }), 3);
+  assert.equal(starsFor({ accuracy: 0.98, speed: 19 }), 1);
+});
+
+test('every badge has id, icon, name and how-to; none is earned with empty progress', () => {
+  assert.equal(BADGES.length, 13);
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, 13);
+  for (const badge of BADGES) assert.ok(badge.icon && badge.name && badge.howTo, badge.id);
+  assert.deepEqual(earnedBadgeIds(emptyProgress()), []);
+});
+
+test('every badge is earned by a finished course with perseverance in every lesson', () => {
+  const lessons = Object.fromEntries(LESSONS.map((l) => [l.id, lesson({ bestAccuracy: 1, bestSpeed: 160, perfectAtAttempt: 2, stars: 3 })]));
+  const progress = { ...emptyProgress(), totalKeystrokes: 50000, lessons };
+  assert.deepEqual(earnedBadgeIds(progress), BADGES.map((b) => b.id));
+});
+
+test('speed badges ignore lessons below 90 %', () => {
+  const slowPass = { l01: lesson({ bestAccuracy: 0.8, bestSpeed: 200 }) };
+  assert.ok(!earnedBadgeIds({ ...emptyProgress(), lessons: slowPass }).includes('speed-60'));
+  assert.ok(earnedBadgeIds({ ...emptyProgress(), lessons: { ...slowPass, l02: lesson({ bestSpeed: 60 }) } }).includes('speed-60'));
+});
+
+test('perseverance counts only lessons that became error-free after attempts with errors', () => {
+  const ids = (/** @type {(number|null)[]} */ values) => earnedBadgeIds({
+    ...emptyProgress(),
+    lessons: Object.fromEntries(values.map((v, i) => [LESSONS[i].id, lesson({ perfectAtAttempt: v })])),
+  });
+  assert.ok(!ids([1, null]).includes('persevere-1'));
+  assert.ok(ids([1, 3]).includes('persevere-1'));
+  assert.ok(!ids([2, 2, 2, 2, 1]).includes('persevere-5'));
+  assert.ok(ids([2, 2, 2, 2, 2]).includes('persevere-5'));
+});
+
+test('masteryText', () => {
+  assert.equal(masteryText(undefined), null);
+  assert.equal(masteryText(lesson()), null);
+  assert.equal(masteryText(lesson({ perfectAtAttempt: 1 })), 'Gemeistert');
+  assert.equal(masteryText(lesson({ perfectAtAttempt: 4 })), 'Gemeistert · im 4. Versuch fehlerfrei');
+});
+
+test('resultPraise: no record on the first attempt; record, fewer errors and comeback later', () => {
+  assert.deepEqual(resultPraise(undefined, { accuracy: 1, speed: 90, errorCount: 0 }), { stars: 3, record: false, fewerErrors: 0, comeback: false });
+  const before = lesson({ bestAccuracy: 0.95, bestSpeed: 50, lastErrorCount: 4 });
+  assert.equal(resultPraise(before, { accuracy: 0.9, speed: 51, errorCount: 9 }).record, true);
+  assert.equal(resultPraise(before, { accuracy: 0.96, speed: 40, errorCount: 3 }).record, true);
+  assert.equal(resultPraise(before, { accuracy: 0.95, speed: 50, errorCount: 4 }).record, false);
+  assert.equal(resultPraise(before, { accuracy: 0.97, speed: 40, errorCount: 1 }).fewerErrors, 3);
+  assert.equal(resultPraise(before, { accuracy: 0.9, speed: 40, errorCount: 9 }).fewerErrors, 0);
+  const failed = lesson({ bestAccuracy: 0.8, everFailed: true });
+  assert.equal(resultPraise(failed, { accuracy: 0.92, speed: 40, errorCount: 6 }).comeback, true);
+  assert.equal(resultPraise(failed, { accuracy: 0.85, speed: 40, errorCount: 12 }).comeback, false);
+  assert.equal(resultPraise(lesson({ everFailed: true }), { accuracy: 0.92, speed: 40, errorCount: 6 }).comeback, false);
+});

@@ -1,4 +1,4 @@
-// Wires screens (lesson overview, exercise, result, save state), keyboard input, posture hint, theme and sound to the DOM.
+// Wires screens (lesson overview, exercise, result, save state, badges, certificate), keyboard input, posture hint, theme and sound to the DOM.
 import { LESSONS } from './lessons.js';
 import { keyHint, keysForChar, keysOfText } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
@@ -12,8 +12,12 @@ import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
 import { renderLessonOverview } from './lesson-overview-view.js';
 import { renderResult } from './result-view.js';
+import { earnedBadgeIds, resultPraise } from './rewards.js';
+import { breakDue, createBreakTimer, noteActivity } from './break-timer.js';
+import { renderBadges } from './badges-view.js';
+import { renderCertificate } from './certificate-view.js';
 
-/** @typedef {'lessons'|'exercise'|'result'|'save'} Screen */
+/** @typedef {'lessons'|'exercise'|'result'|'save'|'badges'|'certificate'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -28,6 +32,7 @@ const postureElement = byId('posture');
 let progress = loadProgress();
 let lessonIndex = 0;
 let session = createSession('');
+let breakTimer = createBreakTimer(performance.now());
 
 /** @returns {Screen} */
 const screen = () => /** @type {Screen} */ (document.body.dataset.screen);
@@ -45,6 +50,7 @@ function showScreen(name) {
 
 function showOverview() {
   renderLessonOverview(byId('lesson-tiles'), progress, startLesson);
+  byId('certificate-open').hidden = !earnedBadgeIds(progress).includes('course');
   showScreen('lessons');
 }
 
@@ -80,13 +86,20 @@ function renderExercise() {
 
 function finishExercise() {
   const score = scoreSession(session);
-  progress = recordResult(progress, LESSONS[lessonIndex].id, {
+  const lessonId = LESSONS[lessonIndex].id;
+  const praise = resultPraise(progress.lessons[lessonId], { ...score, errorCount: session.errorCount });
+  const badgesBefore = earnedBadgeIds(progress);
+  progress = recordResult(progress, lessonId, {
     ...score,
     textLength: session.text.length,
     errorCount: session.errorCount,
   });
   saveProgress(progress);
-  renderResult(score, lessonIndex, progress);
+  const newBadges = earnedBadgeIds(progress).filter((id) => !badgesBefore.includes(id));
+  const now = performance.now();
+  const showBreak = breakDue(breakTimer, now);
+  if (showBreak) breakTimer = createBreakTimer(now);
+  renderResult(score, lessonIndex, progress, praise, newBadges, showBreak);
   playTone(score.accuracy >= UNLOCK_ACCURACY ? 'pass' : 'fail');
   showScreen('result');
 }
@@ -96,6 +109,7 @@ keyboardHint.hidden = matchMedia('(any-pointer: fine)').matches;
 
 document.addEventListener('keydown', (event) => {
   keyboardHint.hidden = true;
+  breakTimer = noteActivity(breakTimer, performance.now());
   if (document.querySelector('dialog[open]')) return;
   if (!postureElement.hidden) {
     if (event.key === 'Enter') closePosture();
@@ -121,6 +135,19 @@ byId('result-back').addEventListener('click', showOverview);
 byId('result-again').addEventListener('click', () => startLesson(lessonIndex));
 byId('result-next').addEventListener('click', () => startLesson(lessonIndex + 1));
 byId('save-back').addEventListener('click', showOverview);
+byId('badges-back').addEventListener('click', showOverview);
+byId('badges-open').addEventListener('click', () => {
+  renderBadges(byId('badge-grid'), progress);
+  showScreen('badges');
+});
+byId('certificate-back').addEventListener('click', showOverview);
+byId('certificate-open').addEventListener('click', () => {
+  renderCertificate(progress);
+  showScreen('certificate');
+  byId('certificate-name').focus();
+});
+byId('certificate-name').addEventListener('input', () => renderCertificate(progress));
+byId('certificate-print').addEventListener('click', () => window.print());
 byId('save-open').addEventListener('click', () => {
   resetSaveMessage();
   showScreen('save');

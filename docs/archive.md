@@ -2,6 +2,9 @@
 
 Finished milestone detail, newest first. Never required reading; search it when history matters.
 
+## M4 rewards (2026-12-20)
+- Stars (`stars` in progress), badges and showcase, records, perseverance praise, break hint, certificate (`rewards.js`, `break-timer.js`, `badges-view.js`, `certificate-view.js`). Plan: `plans/M4-rewards.md`; assumptions: 0025.
+
 ## M3 save state (2026-12-20)
 - Export/import (`save-state.js`, `save-state-view.js`), tones (`sound.js`, `audio.js`), no-keyboard hint. Plan: `plans/M3-save-state.md`; assumptions: 0023.
 
