@@ -6,7 +6,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | # | Milestone | Plan | State |
 |---|---|---|---|
 | M1 | Skeleton: PWA, offline, typing screen, on-screen keyboard, CI deploy | [M1-skeleton](../plans/M1-skeleton.md) | done |
-| M2 | Lesson course: lessons, generated texts, scoring, progress, unlock | – | open |
+| M2 | Lesson course: lessons, generated texts, scoring, progress, unlock | [M2-lessons](../plans/M2-lessons.md) | planned |
 | M3 | Save state and polish: export/import, sounds, no-keyboard hint | – | open |
 | M4 | Rewards: stars, badges | – | open |
 | M5 | Adaptive practice | – | open |
@@ -21,7 +21,7 @@ M1 done: typing screen with fixed home-row text, on-screen keyboard with finger 
 After M1 (decision 0016): only exercise keys coloured, f/j bumps, posture hint at start.
 
 ## Next
-Plan M2 with the owner (`/plan-milestone`).
+Implement M2: owner says "Setze `plans/M2-lessons.md` um".
 
 ## Open questions for the owner
 - Later stages (games, statistics history, Wikipedia texts) are planned only when due.
