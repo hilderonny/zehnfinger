@@ -32,3 +32,5 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0008](0008-qwertz-hardware-keyboard.md) | German QWERTZ only, hardware keyboard only | accepted |
 | [0009](0009-lesson-course-generated-texts.md) | Fixed lesson course, generated texts, unlock at 90 % | accepted |
 | [0010](0010-motivation.md) | Child-friendly motivation: stars, badges, optional sounds | accepted |
+| [0011](0011-visual-style.md) | Futuristic dark blue visual style | accepted |
+| [0012](0012-wrong-key-blocks.md) | Wrong key blocks the cursor | accepted |
