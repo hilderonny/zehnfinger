@@ -109,14 +109,52 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   font-size: 1.2rem;
 }
 
+.key.unused { background: var(--surface); color: var(--muted); }
+
+/* Tactile bump on f and j, as on a real keyboard. */
+.key.bump::after {
+  content: "";
+  position: absolute;
+  bottom: 0.45rem;
+  width: 0.9rem;
+  height: 0.18rem;
+  border-radius: 0.1rem;
+  background: currentColor;
+}
+
 .key[data-key=" "] { width: 18rem; font-size: 0.9rem; }
 .key.next { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+.key { position: relative; }
 
 .finger-leftPinky, .finger-rightPinky { background: var(--finger-pinky); }
 .finger-leftRing, .finger-rightRing { background: var(--finger-ring); }
 .finger-leftMiddle, .finger-rightMiddle { background: var(--finger-middle); }
 .finger-leftIndex, .finger-rightIndex { background: var(--finger-index); }
 .finger-thumb { background: var(--finger-thumb); }
+
+h2 { margin: 0 0 0.75rem; color: var(--accent); font-size: 1.5rem; }
+
+.actions { display: flex; gap: 0.5rem; }
+
+.posture {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.posture ul { margin: 0 0 1.25rem; padding-left: 1.25rem; }
+.posture li { margin-bottom: 0.4rem; }
+
+kbd {
+  font: 0.95em ui-monospace, Menlo, Consolas, monospace;
+  padding: 0 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+}
+
+.show-posture .exercise, .show-posture .done { display: none; }
 
 .hint { text-align: center; font-size: 1.25rem; min-height: 1.9rem; margin: 1rem 0 0; }
 

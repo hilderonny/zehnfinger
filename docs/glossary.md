@@ -15,6 +15,8 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Finger | `finger` | Finger | Finger responsible for a key. |
 | Bildschirmtastatur | `renderKeyboard` (`keyboard-view.js`) | – | Keyboard picture showing the next key and finger. |
 | Farbschema | `theme` | Hell / Dunkel | Light or dark theme (0013). |
+| Erhebung | `BUMP_KEYS` | – | Tactile bump on f and j for the home position. |
+| Haltungshinweis | `posture` | So sitzt du richtig / Haltung | Posture guidance shown at start. |
 | Wortliste | `wordList` | – | Built-in list of child-friendly German words. |
 | Speicherstand | `saveState` | Speicherstand | All progress; exported/imported as JSON. |
 | Stern | `star` | Sterne | 1–3 per lesson by accuracy and speed. |

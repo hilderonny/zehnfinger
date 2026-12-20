@@ -1,6 +1,6 @@
 // Wires the typing screen to the DOM.
 import { HOME_ROW_TEXT } from './exercise-text.js';
-import { FINGER_LABEL, FINGER_OF_KEY } from './layout.js';
+import { FINGER_LABEL, FINGER_OF_KEY, keysOfText } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
@@ -14,6 +14,7 @@ const doneElement = byId('done');
 const keyboardElement = byId('keyboard');
 const hintElement = byId('hint');
 const themeButton = byId('theme-toggle');
+const postureElement = byId('posture');
 
 let session = createSession(HOME_ROW_TEXT);
 
@@ -44,6 +45,10 @@ function render() {
 }
 
 document.addEventListener('keydown', (event) => {
+  if (!postureElement.hidden) {
+    if (event.key === 'Enter') closePosture();
+    return;
+  }
   if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
   if (event.key === ' ' && document.activeElement instanceof HTMLButtonElement) return;
   event.preventDefault();
@@ -72,7 +77,25 @@ themeButton.addEventListener('click', () => {
   themeButton.blur();
 });
 
-renderKeyboard(keyboardElement);
+function closePosture() {
+  postureElement.hidden = true;
+  document.body.classList.remove('show-posture');
+}
+
+function openPosture() {
+  postureElement.hidden = false;
+  document.body.classList.add('show-posture');
+  byId('posture-start').focus();
+}
+
+byId('posture-start').addEventListener('click', closePosture);
+byId('posture-open').addEventListener('click', (event) => {
+  openPosture();
+  /** @type {HTMLElement} */ (event.currentTarget).blur();
+});
+
+openPosture();
+renderKeyboard(keyboardElement, keysOfText(HOME_ROW_TEXT));
 render();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

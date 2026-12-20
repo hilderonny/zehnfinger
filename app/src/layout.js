@@ -29,6 +29,18 @@ export const FINGER_OF_KEY = /** @type {Record<string, Finger>} */ (Object.fromE
   Object.entries(KEYS_OF_FINGER).flatMap(([finger, keys]) => [...keys].map((key) => [key, finger])),
 ));
 
+/** Keys with a tactile bump for finding the home position. */
+export const BUMP_KEYS = ['f', 'j'];
+
+/**
+ * Keys an exercise text needs; only these are coloured on the on-screen keyboard.
+ * @param {string} text
+ * @returns {Set<string>}
+ */
+export function keysOfText(text) {
+  return new Set([...text].filter((char) => char in FINGER_OF_KEY));
+}
+
 /** @type {Record<Finger, string>} */
 export const FINGER_LABEL = {
   leftPinky: 'linker kleiner Finger',

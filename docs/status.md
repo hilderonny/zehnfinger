@@ -18,6 +18,8 @@ M1 done: typing screen with fixed home-row text, on-screen keyboard with finger 
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).
 
+After M1 (decision 0016): only exercise keys coloured, f/j bumps, posture hint at start.
+
 ## Next
 Plan M2 with the owner (`/plan-milestone`).
 

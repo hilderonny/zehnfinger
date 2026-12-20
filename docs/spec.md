@@ -13,7 +13,8 @@ Ein Lernprogramm für das Zehnfinger-Tastschreiben, das im Browser läuft und al
 ## Funktionen
 Kleinste nützliche Version (Kern):
 - Feste Lektionsfolge: Grundreihe, dann Schritt für Schritt neue Tasten. Text abtippen mit sofortiger Rückmeldung (richtig/falsch) pro Anschlag.
-- Bildschirmtastatur zeigt die nächste Taste und den zuständigen Finger.
+- Bildschirmtastatur zeigt die nächste Taste und den zuständigen Finger. Nur die Tasten der aktuellen Übung sind nach Finger gefärbt; die Erhebungen auf „f“ und „j“ sind markiert.
+- Zu Beginn ein Hinweis zur Haltung von Körper, Armen, Händen und Fingern; jederzeit wieder aufrufbar.
 - Ergebnis pro Übung: Tempo (Anschläge/Minute) und Fehlerquote; Fortschritt lokal gespeichert.
 - Export und Import des Speicherstands als Datei, um auf einem anderen Gerät weiterzumachen.
 - Übungstexte werden erzeugt: zufällige Buchstabenfolgen und echte deutsche Wörter aus einer Wortliste, jeweils nur aus bereits gelernten Tasten.

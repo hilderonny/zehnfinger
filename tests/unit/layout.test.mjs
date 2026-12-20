@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { KEY_ROWS, FINGER_OF_KEY, FINGER_LABEL } from '../../app/src/layout.js';
+import { KEY_ROWS, FINGER_OF_KEY, FINGER_LABEL, BUMP_KEYS, keysOfText } from '../../app/src/layout.js';
 
 test('every key on the keyboard has a finger', () => {
   const missing = KEY_ROWS.flat().filter((key) => !(key in FINGER_OF_KEY));
@@ -22,4 +22,12 @@ test('home row maps to the expected fingers', () => {
 
 test('every finger has a German label', () => {
   for (const finger of new Set(Object.values(FINGER_OF_KEY))) assert.ok(FINGER_LABEL[finger], finger);
+});
+
+test('keysOfText returns the keyboard keys a text needs', () => {
+  assert.deepEqual([...keysOfText('fj fj?')].sort(), [' ', 'f', 'j']);
+});
+
+test('bump keys are f and j, the index finger home keys', () => {
+  assert.deepEqual(BUMP_KEYS.map((key) => FINGER_OF_KEY[key]), ['leftIndex', 'rightIndex']);
 });

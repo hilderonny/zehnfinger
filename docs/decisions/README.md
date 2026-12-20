@@ -37,3 +37,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0013](0013-light-and-dark-theme.md) | Calm light and dark theme, switchable | accepted |
 | [0014](0014-work-on-main.md) | Work and push directly on main | accepted |
 | [0015](0015-tooling-versions.md) | Playwright pinned to the container's browser, @types/node for the type check | assumption |
+| [0016](0016-keyboard-focus-and-posture.md) | Colour only exercise keys, mark f/j bumps, posture hint at start | accepted |

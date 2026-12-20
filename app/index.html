@@ -24,9 +24,25 @@
 <body>
   <header class="top">
     <h1>Zehnfinger</h1>
-    <button id="theme-toggle" class="ghost" type="button" aria-label="Farbschema wechseln"></button>
+    <div class="actions">
+      <button id="posture-open" class="ghost" type="button">Haltung</button>
+      <button id="theme-toggle" class="ghost" type="button" aria-label="Farbschema wechseln"></button>
+    </div>
   </header>
   <main>
+    <section id="posture" class="posture" aria-labelledby="posture-title" hidden>
+      <h2 id="posture-title">So sitzt du richtig</h2>
+      <ul>
+        <li>Setz dich aufrecht hin, beide Füße stehen flach auf dem Boden.</li>
+        <li>Die Oberarme hängen locker, die Unterarme sind etwa waagerecht.</li>
+        <li>Die Handgelenke bleiben gerade und liegen nicht auf.</li>
+        <li>Die Finger sind leicht gekrümmt und liegen auf der Grundreihe: links <kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd>, rechts <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> <kbd>ö</kbd>.</li>
+        <li>Auf <kbd>f</kbd> und <kbd>j</kbd> fühlst du kleine Erhebungen. Dort liegen deine Zeigefinger.</li>
+        <li>Die Daumen ruhen über der Leertaste.</li>
+        <li>Schau auf den Bildschirm, nicht auf die Tastatur.</li>
+      </ul>
+      <button id="posture-start" type="button">Los geht's</button>
+    </section>
     <section class="exercise" aria-label="Übung">
       <p id="text" class="text" aria-live="off"></p>
       <p class="stats">Fehler: <span id="errors">0</span></p>

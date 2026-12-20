@@ -11,12 +11,12 @@
 
 ## Modules
 Pure (no DOM, tested with `node --test`):
-- `layout.js`: `KEY_ROWS`, `FINGER_OF_KEY`, `FINGER_LABEL`; the only place that knows the QWERTZ layout and fingers.
+- `layout.js`: `KEY_ROWS`, `FINGER_OF_KEY`, `FINGER_LABEL`, `BUMP_KEYS`, `keysOfText`; the only place that knows the QWERTZ layout and fingers.
 - `typing-session.js`: `createSession`, `pressKey`; immutable session state; a wrong key keeps the cursor (decision 0012).
 - `theme.js`: `resolveTheme`, `toggleTheme`, `THEME_STORAGE_KEY`.
 - `exercise-text.js`: `HOME_ROW_TEXT` (until lessons exist).
 
-DOM: `main.js` (wiring, keydown handling, theme button, service worker registration), `keyboard-view.js` (on-screen keyboard). Keydown uses `event.key`; keys with modifiers or names longer than one character are ignored.
+DOM: `main.js` (wiring, keydown handling, posture hint, theme button, service worker registration), `keyboard-view.js` (on-screen keyboard; colours only the keys passed to `renderKeyboard`, decision 0016). The posture hint (`#posture`) shows at start and blocks typing until closed. Keydown uses `event.key`; keys with modifiers or names longer than one character are ignored.
 
 ## Theme
 Tokens in `app/styles.css` under `:root[data-theme="light"|"dark"]` (decision 0013). An inline script in `index.html` sets `data-theme` before the first paint; it repeats the rule of `resolveTheme` and the storage key, so change both together.

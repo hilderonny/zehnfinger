@@ -42,8 +42,33 @@ async function typeChar(page, char) {
   await page.evaluate((key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })), char);
 }
 
+test('posture hint shows first and blocks typing until closed', async () => {
+  const { context, page, errors } = await open();
+  assert.equal(await page.isVisible('text=So sitzt du richtig'), true);
+  assert.equal(await page.isVisible('#text'), false);
+  await page.keyboard.press('a');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.isVisible('#posture'), false);
+  assert.equal(await page.locator('.char.typed').count(), 0);
+  await page.click('#posture-open');
+  assert.equal(await page.isVisible('#posture'), true);
+  await page.click('#posture-start');
+  assert.equal(await page.isVisible('#text'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('keyboard colours only the keys of the exercise and marks the bumps on f and j', async () => {
+  const { context, page } = await open();
+  assert.equal(await page.getAttribute('[data-key="q"]', 'class'), 'key unused');
+  assert.match(await page.getAttribute('[data-key="a"]', 'class') ?? '', /finger-leftPinky/);
+  assert.equal(await page.locator('.key.bump').count(), 2);
+  await context.close();
+});
+
 test('typing the whole text shows „Geschafft!“; a wrong key counts as error', async () => {
   const { context, page, errors } = await open();
+  await page.click('#posture-start');
   await page.keyboard.press('x');
   assert.equal(await page.textContent('#errors'), '1');
   assert.equal(await page.locator('.char.current.error').count(), 1);
