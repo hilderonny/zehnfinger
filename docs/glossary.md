@@ -4,3 +4,17 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 
 | German term | Identifier | UI label | Meaning |
 |---|---|---|---|
+| Lektion | `lesson` | Lektion | One step of the fixed course; introduces new keys. |
+| Übung | `exercise` | Übung | One typing run on a generated text. |
+| Grundreihe | `homeRow` | Grundreihe | Keys `asdf jklö`, starting position of the fingers. |
+| Anschlag | `keystroke` | Anschlag | One typed character. |
+| Tempo | `speed` | Anschläge/Min. | Correct keystrokes per minute. |
+| Fehlerquote | `errorRate` | Fehler | Share of wrong keystrokes. |
+| Genauigkeit | `accuracy` | Genauigkeit | 1 − error rate; unlock needs 90 %. |
+| Finger | `finger` | Finger | Finger responsible for a key. |
+| Bildschirmtastatur | `onScreenKeyboard` | – | Keyboard picture showing the next key and finger. |
+| Wortliste | `wordList` | – | Built-in list of child-friendly German words. |
+| Speicherstand | `saveState` | Speicherstand | All progress; exported/imported as JSON. |
+| Stern | `star` | Sterne | 1–3 per lesson by accuracy and speed. |
+| Abzeichen | `badge` | Abzeichen | Award for a milestone achievement. |
+| Adaptive Übung | `adaptiveExercise` | Schwachstellen üben | Exercise built from error-prone keys. |

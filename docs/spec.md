@@ -3,7 +3,52 @@
 _Entsteht im Dialog zwischen Auftraggeber und Claude (`/start-project`). Danach ändert Claude es nur auf ausdrücklichen Wunsch._
 
 ## Ziel und Nutzer
+Ein Lernprogramm für das Zehnfinger-Tastschreiben, das im Browser läuft und als PWA installiert werden kann.
+
+- **Zielgruppe:** Kinder und Schüler. Spielerischer Stil, einfache Sprache, kurze Lektionen, Motivation durch sichtbaren Fortschritt.
+- **Tastaturlayout:** nur deutsches QWERTZ.
+- **Lernweg:** feste Lektionsfolge als Rückgrat (Grundreihe, dann Schritt für Schritt neue Tasten), zusätzlich adaptive Übungen für Tasten mit vielen Fehlern.
+- **Nutzer pro Gerät:** eine Person; kein Profilwechsel.
+
 ## Funktionen
+Kleinste nützliche Version (Kern):
+- Feste Lektionsfolge: Grundreihe, dann Schritt für Schritt neue Tasten. Text abtippen mit sofortiger Rückmeldung (richtig/falsch) pro Anschlag.
+- Bildschirmtastatur zeigt die nächste Taste und den zuständigen Finger.
+- Ergebnis pro Übung: Tempo (Anschläge/Minute) und Fehlerquote; Fortschritt lokal gespeichert.
+- Export und Import des Speicherstands als Datei, um auf einem anderen Gerät weiterzumachen.
+- Übungstexte werden erzeugt: zufällige Buchstabenfolgen und echte deutsche Wörter aus einer Wortliste, jeweils nur aus bereits gelernten Tasten.
+- Nächste Lektion wird erst ab Mindestgenauigkeit (z. B. 90 %) freigeschaltet.
+
+Bald danach:
+- Adaptive Übung aus den Tasten mit den meisten Fehlern.
+- 1–3 Sterne pro Lektion (Genauigkeit und Tempo).
+- Abzeichen (z. B. „100 Anschläge fehlerfrei“).
+
+Später:
+- Kleine Spiele (z. B. fallende Wörter abtippen).
+- Statistik-Verlauf (Tempo/Fehler über die Zeit).
+- Wissenstexte: Zusammenfassungen von Wikipedia-Artikeln zum Abtippen, damit man nebenbei etwas lernt.
 ## Abgrenzung (nicht bauen)
+- Kein Server, keine Benutzerkonten; Gerätewechsel nur per Export/Import.
+- Keine Lehrer- oder Klassenverwaltung.
+- Keine Werbung, kein Tracking, keine Analysedienste.
+- Kein Tippen über Touch-Bildschirmtastaturen; ohne Hardware-Tastatur erscheint ein Hinweis.
 ## Technische Vorgaben
+- Läuft als PWA auf GitHub Pages.
+- Geräte: aktuelle Desktop-Browser (Chrome, Edge, Firefox, Safari) auf Windows, Mac, Linux und Chromebook. Tablets mit Tastatur sind nicht gezielt getestet.
+- Offline: nach dem ersten Aufruf funktioniert alles ohne Internet (Ausnahme später: Wikipedia-Texte).
+- Speicher: Fortschritt nur lokal im Browser; Export/Import als JSON-Datei. Keine Erinnerung an den Export.
+- Technik: einfaches JavaScript (ES-Module), kein Framework, kein Build-Schritt; Typprüfung per JSDoc-Kommentaren. Selbst geschriebener Service Worker.
+- Tests: Lernlogik ohne Browser mit Node; kurzer Browser-Test mit Playwright.
+- Veröffentlichung: GitHub Action prüft und veröffentlicht bei Push auf `main` nach `hilderonny.github.io/zehnfinger/`.
+- Wortliste: eigene Liste mit ca. 2000 häufigen, kindgerechten deutschen Wörtern, fest eingebaut.
+- Töne: dezente Töne bei Fehlern und am Lektionsende, abschaltbar.
 ## Ausbaustufen
+| # | Stufe | Ergebnis |
+|---|---|---|
+| M1 | Grundgerüst | PWA auf GitHub Pages, installierbar, offline; ein Übungsbildschirm mit festem Text, Rückmeldung pro Anschlag, Bildschirmtastatur mit Taste und Finger; Tests und automatische Veröffentlichung laufen. |
+| M2 | Lektionskurs | Lektionsfolge, erzeugte Texte aus Wortliste, Auswertung (Tempo, Fehler), gespeicherter Fortschritt, Freischalten ab 90 %. |
+| M3 | Speicherstand und Feinschliff | Export/Import, abschaltbare Töne, Hinweis ohne Tastatur. Kern vollständig. |
+| M4 | Belohnungen | Sterne pro Lektion, Abzeichen. |
+| M5 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
+| später | – | Spiele, Statistik-Verlauf, Wikipedia-Texte (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |

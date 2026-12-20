@@ -26,3 +26,12 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0002](0002-instruction-size-limits.md) | Size limits for instructions, enforced by test | accepted |
 | [0003](0003-start-project-dialogue.md) | New projects start with `/start-project` in dialogue | accepted |
 | [0004](0004-one-file-per-decision.md) | One file per decision with context and alternatives | accepted |
+| [0005](0005-static-pwa-github-pages.md) | Static PWA on GitHub Pages, no server | accepted |
+| [0006](0006-plain-js-no-build.md) | Plain JavaScript ES modules, no framework, no build step | accepted |
+| [0007](0007-local-storage-export-import.md) | Progress stored locally, moved by JSON export/import | accepted |
+| [0008](0008-qwertz-hardware-keyboard.md) | German QWERTZ only, hardware keyboard only | accepted |
+| [0009](0009-lesson-course-generated-texts.md) | Fixed lesson course, generated texts, unlock at 90 % | accepted |
+| [0010](0010-motivation.md) | Child-friendly motivation: stars, badges, optional sounds | accepted |
+| [0011](0011-visual-style.md) | Futuristic dark blue visual style | superseded by 0013 |
+| [0012](0012-wrong-key-blocks.md) | Wrong key blocks the cursor | accepted |
+| [0013](0013-light-and-dark-theme.md) | Calm light and dark theme, switchable | accepted |
