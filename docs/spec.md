@@ -29,6 +29,10 @@ Später:
 - Statistik-Verlauf (Tempo/Fehler über die Zeit).
 - Wissenstexte: Zusammenfassungen von Wikipedia-Artikeln zum Abtippen, damit man nebenbei etwas lernt.
 ## Abgrenzung (nicht bauen)
+- Kein Server, keine Benutzerkonten; Gerätewechsel nur per Export/Import.
+- Keine Lehrer- oder Klassenverwaltung.
+- Keine Werbung, kein Tracking, keine Analysedienste.
+- Kein Tippen über Touch-Bildschirmtastaturen; ohne Hardware-Tastatur erscheint ein Hinweis.
 ## Technische Vorgaben
 - Läuft als PWA auf GitHub Pages.
 ## Ausbaustufen
