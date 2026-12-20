@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { serve } from '../../scripts/serve.mjs';
+import { readProgress } from '../../app/src/progress.js';
 
 /** @type {import('node:http').Server} */ let server;
 /** @type {import('playwright').Browser} */ let browser;
@@ -20,9 +21,12 @@ after(async () => {
   server.close();
 });
 
-/** Opens the app in a fresh context and collects console errors. */
-async function open() {
-  const context = await browser.newContext();
+/**
+ * Opens the app in a fresh context and collects console errors.
+ * @param {import('playwright').BrowserContextOptions} [options]
+ */
+async function open(options) {
+  const context = await browser.newContext(options);
   const page = await context.newPage();
   /** @type {string[]} */ const errors = [];
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
@@ -146,6 +150,94 @@ test('service worker registers and the app reloads offline', async () => {
   await page.click('[data-lesson="l01"]');
   assert.equal(await page.locator('.key').count() > 40, true);
   assert.equal(await page.locator('.char').count() >= 40, true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/** Progress with lesson 1 passed, as an import file. */
+const IMPORT_FILE = {
+  name: 'stand.json',
+  mimeType: 'application/json',
+  buffer: Buffer.from(JSON.stringify({
+    version: 1,
+    totalKeystrokes: 3200,
+    lessons: { l01: { bestAccuracy: 0.95, bestSpeed: 80, attempts: 2, perfectAtAttempt: null, lastErrorCount: 4, everFailed: true } },
+  })),
+};
+
+test('export downloads the progress as a file named by date', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await page.click('#save-open');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export-button')]);
+  assert.match(download.suggestedFilename(), /^zehnfinger-speicherstand-\d{4}-\d{2}-\d{2}\.json$/);
+  const { readFile } = await import('node:fs/promises');
+  assert.notEqual(readProgress(await readFile(await download.path(), 'utf8')), null);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('import asks first; cancel keeps the state, replace unlocks and survives reload', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await page.click('#save-open');
+  await page.setInputFiles('#import-file', IMPORT_FILE);
+  await page.waitForSelector('#import-confirm[open]');
+  assert.equal(await page.textContent('#import-summary'), 'Lektion 2 erreicht · 3.200 Anschläge – deinen aktuellen Stand ersetzen?');
+  await page.click('#import-cancel');
+  await page.click('#save-back');
+  assert.equal(await page.isDisabled('[data-lesson="l02"]'), true);
+  await page.click('#save-open');
+  await page.setInputFiles('#import-file', IMPORT_FILE);
+  await page.click('#import-replace');
+  assert.equal(await page.textContent('#save-message'), 'Speicherstand geladen.');
+  await page.click('#save-back');
+  assert.equal(await page.isEnabled('[data-lesson="l02"]'), true);
+  await page.reload();
+  await page.click('#posture-start');
+  assert.equal(await page.isEnabled('[data-lesson="l02"]'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('an invalid file shows a message and changes nothing', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await page.click('#save-open');
+  await page.setInputFiles('#import-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"version":9}') });
+  await page.waitForFunction(() => document.getElementById('save-message')?.textContent !== '');
+  assert.equal(await page.textContent('#save-message'), 'Diese Datei ist kein Zehnfinger-Speicherstand.');
+  assert.equal(await page.isVisible('#import-confirm'), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('sound button toggles and the choice survives a reload; tones cause no errors', async () => {
+  const { context, page, errors } = await open();
+  assert.equal(await page.textContent('#sound-toggle'), '🔊 Ton an');
+  await page.click('#posture-start');
+  await page.click('[data-lesson="l01"]');
+  await page.keyboard.press('x');
+  await page.keyboard.press('Escape');
+  await page.click('#sound-toggle');
+  assert.equal(await page.textContent('#sound-toggle'), '🔇 Ton aus');
+  await page.reload();
+  assert.equal(await page.textContent('#sound-toggle'), '🔇 Ton aus');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('keyboard hint shows only without a fine pointer and hides at the first key press', async () => {
+  const desktop = await open();
+  await desktop.page.click('#posture-start');
+  assert.equal(await desktop.page.isVisible('#keyboard-hint'), false);
+  await desktop.context.close();
+
+  const { context, page, errors } = await open({ hasTouch: true, isMobile: true });
+  await page.click('#posture-start');
+  assert.equal(await page.isVisible('#keyboard-hint'), true);
+  await page.keyboard.press('a');
+  assert.equal(await page.isVisible('#keyboard-hint'), false);
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -18,12 +18,14 @@ Pure (no DOM, tested with `node --test`):
 - `typing-session.js`: `createSession`, `pressKey(session, key, time)`; immutable session state with `startTime`/`endTime`; a wrong key keeps the cursor (decision 0012).
 - `scoring.js`: `scoreSession` → `{accuracy, speed}` (decision 0018).
 - `progress.js`: `Progress` format, `recordResult`, `isUnlocked`, `parseProgress`, `UNLOCK_ACCURACY` (decisions 0018–0020); also the M3 export format.
+- `save-state.js`: `exportFileName`, `serializeProgress`, `summarizeProgress`, `summaryText` (export/import file, decision 0022); `progress.js` `readProgress` returns null for invalid files.
+- `sound.js`: `SOUND_STORAGE_KEY`, `resolveSound`, `TONES`.
 - `theme.js`: `resolveTheme`, `toggleTheme`, `THEME_STORAGE_KEY`.
 
-DOM: `main.js` (screens, keydown, posture hint, theme button, service worker registration), `storage.js` (`loadProgress`/`saveProgress`, `localStorage` key `zehnfinger.progress`), `lesson-overview-view.js` (tiles), `result-view.js`, `keyboard-view.js` (colours only the keys passed to `renderKeyboard`, decision 0016; `highlightKey` marks the keys to press next).
+DOM: `main.js` (screens, keydown, posture hint, theme button, service worker registration), `storage.js` (`loadProgress`/`saveProgress`, key `zehnfinger.progress`; `loadSound`/`saveSound`, key `zehnfinger.sound`), `audio.js` (`playTone` via Web Audio, never throws), `save-state-view.js` (export download, file import with `<dialog id="import-confirm">`), `lesson-overview-view.js` (tiles), `result-view.js`, `keyboard-view.js` (colours only the keys passed to `renderKeyboard`, decision 0016; `highlightKey` marks the keys to press next).
 
 ## Screens
-`document.body.dataset.screen` is `lessons` (overview, start), `exercise` or `result`; CSS shows the matching `.screen-*` section. The posture hint (`#posture`) shows at start above all screens and blocks typing until closed. Escape returns to the overview. Keydown uses `event.key` (also capitals); keys with Ctrl/Alt/Meta or names longer than one character are ignored. Time comes from `event.timeStamp`; switching screens blurs the focused button so space is not swallowed.
+`document.body.dataset.screen` is `lessons` (overview, start), `exercise`, `result` or `save`; CSS shows the matching `.screen-*` section. The posture hint (`#posture`) shows at start above all screens and blocks typing until closed. Escape returns to the overview; typing is ignored while a dialog is open. Without a fine pointer (`any-pointer: fine`) the overview shows `#keyboard-hint` until the first keydown. Keydown uses `event.key` (also capitals); keys with Ctrl/Alt/Meta or names longer than one character are ignored. Time comes from `event.timeStamp`; switching screens blurs the focused button so space is not swallowed.
 
 ## Theme
 Tokens in `app/styles.css` under `:root[data-theme="light"|"dark"]` (decision 0013). An inline script in `index.html` sets `data-theme` before the first paint; it repeats the rule of `resolveTheme` and the storage key, so change both together.

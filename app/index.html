@@ -25,7 +25,9 @@
   <header class="top">
     <h1>Zehnfinger</h1>
     <div class="actions">
+      <button id="save-open" class="ghost" type="button">Speicherstand</button>
       <button id="posture-open" class="ghost" type="button">Haltung</button>
+      <button id="sound-toggle" class="ghost" type="button" aria-label="Töne ein- oder ausschalten"></button>
       <button id="theme-toggle" class="ghost" type="button" aria-label="Farbschema wechseln"></button>
     </div>
   </header>
@@ -44,6 +46,7 @@
       <button id="posture-start" type="button">Los geht's</button>
     </section>
     <section id="lessons" class="screen screen-lessons" aria-labelledby="lessons-title">
+      <p id="keyboard-hint" class="notice" hidden>Zum Üben brauchst du eine echte Tastatur.</p>
       <h2 id="lessons-title">Lektionen</h2>
       <div id="lesson-tiles" class="tiles"></div>
     </section>
@@ -70,6 +73,25 @@
         <button id="result-back" class="ghost" type="button">Übersicht</button>
       </div>
     </section>
+    <section id="save" class="screen screen-save panel" aria-labelledby="save-title">
+      <h2 id="save-title">Speicherstand</h2>
+      <p>Speichere deinen Fortschritt als Datei, um auf einem anderen Gerät weiterzumachen.</p>
+      <div class="actions">
+        <button id="export-button" type="button">Als Datei speichern</button>
+        <button id="import-button" type="button">Aus Datei laden</button>
+        <button id="save-back" class="ghost" type="button">Übersicht</button>
+      </div>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+      <p id="save-message" class="save-message" role="status"></p>
+    </section>
+    <dialog id="import-confirm" class="dialog" aria-labelledby="import-title">
+      <h2 id="import-title">Speicherstand laden</h2>
+      <p id="import-summary"></p>
+      <div class="actions">
+        <button id="import-replace" type="button">Ersetzen</button>
+        <button id="import-cancel" class="ghost" type="button">Abbrechen</button>
+      </div>
+    </dialog>
   </main>
 </body>
 </html>

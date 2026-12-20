@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNLOCK_ACCURACY, emptyProgress, isUnlocked, parseProgress, recordResult } from '../../app/src/progress.js';
+import { UNLOCK_ACCURACY, emptyProgress, isUnlocked, parseProgress, readProgress, recordResult } from '../../app/src/progress.js';
 
 /** @param {number} accuracy @param {number} errorCount @param {number} [speed] */
 const result = (accuracy, errorCount, speed = 50) => ({ accuracy, speed, textLength: 80, errorCount });
@@ -58,5 +58,13 @@ test('parseProgress round-trips and survives garbage and other versions', () => 
     '{"version":1,"lessons":{}}', '{"version":1,"totalKeystrokes":0,"lessons":{"l01":{"bestAccuracy":"x"}}}',
     '{"version":1,"totalKeystrokes":0,"lessons":{"nope":{}}}']) {
     assert.deepEqual(parseProgress(garbage), emptyProgress(), String(garbage));
+  }
+});
+
+test('readProgress returns null for invalid input and the progress for valid input', () => {
+  const progress = recordResult(emptyProgress(), 'l01', result(0.95, 4));
+  assert.deepEqual(readProgress(JSON.stringify(progress)), progress);
+  for (const garbage of [null, '{', '[]', '{"version":2,"totalKeystrokes":0,"lessons":{}}']) {
+    assert.equal(readProgress(garbage), null, String(garbage));
   }
 });

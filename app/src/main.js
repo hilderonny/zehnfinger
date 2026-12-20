@@ -1,17 +1,19 @@
-// Wires screens (lesson overview, exercise, result), keyboard input, posture hint and theme to the DOM.
+// Wires screens (lesson overview, exercise, result, save state), keyboard input, posture hint, theme and sound to the DOM.
 import { LESSONS } from './lessons.js';
 import { keyHint, keysForChar, keysOfText } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { generateExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
-import { recordResult } from './progress.js';
-import { loadProgress, saveProgress } from './storage.js';
+import { UNLOCK_ACCURACY, recordResult } from './progress.js';
+import { loadProgress, loadSound, saveProgress, saveSound } from './storage.js';
+import { playTone, setSoundEnabled } from './audio.js';
+import { initSaveState, resetSaveMessage } from './save-state-view.js';
 import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
 import { renderLessonOverview } from './lesson-overview-view.js';
 import { renderResult } from './result-view.js';
 
-/** @typedef {'lessons'|'exercise'|'result'} Screen */
+/** @typedef {'lessons'|'exercise'|'result'|'save'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -85,10 +87,16 @@ function finishExercise() {
   });
   saveProgress(progress);
   renderResult(score, lessonIndex, progress);
+  playTone(score.accuracy >= UNLOCK_ACCURACY ? 'pass' : 'fail');
   showScreen('result');
 }
 
+const keyboardHint = byId('keyboard-hint');
+keyboardHint.hidden = matchMedia('(any-pointer: fine)').matches;
+
 document.addEventListener('keydown', (event) => {
+  keyboardHint.hidden = true;
+  if (document.querySelector('dialog[open]')) return;
   if (!postureElement.hidden) {
     if (event.key === 'Enter') closePosture();
     return;
@@ -101,7 +109,9 @@ document.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
   if (event.key === ' ' && document.activeElement instanceof HTMLButtonElement) return;
   event.preventDefault();
-  session = pressKey(session, event.key, event.timeStamp).session;
+  const step = pressKey(session, event.key, event.timeStamp);
+  session = step.session;
+  if (!step.correct) playTone('error');
   renderExercise();
   if (session.done) finishExercise();
 });
@@ -110,6 +120,31 @@ byId('exercise-back').addEventListener('click', showOverview);
 byId('result-back').addEventListener('click', showOverview);
 byId('result-again').addEventListener('click', () => startLesson(lessonIndex));
 byId('result-next').addEventListener('click', () => startLesson(lessonIndex + 1));
+byId('save-back').addEventListener('click', showOverview);
+byId('save-open').addEventListener('click', () => {
+  resetSaveMessage();
+  showScreen('save');
+});
+initSaveState(() => progress, (imported) => {
+  progress = imported;
+  saveProgress(progress);
+});
+
+const soundButton = byId('sound-toggle');
+/** @param {boolean} on */
+function applySound(on) {
+  setSoundEnabled(on);
+  soundButton.textContent = on ? '🔊 Ton an' : '🔇 Ton aus';
+  soundButton.setAttribute('aria-pressed', String(on));
+}
+let soundOn = loadSound();
+applySound(soundOn);
+soundButton.addEventListener('click', () => {
+  soundOn = !soundOn;
+  saveSound(soundOn);
+  applySound(soundOn);
+  soundButton.blur();
+});
 
 /** @param {import('./theme.js').Theme} theme */
 function applyTheme(theme) {

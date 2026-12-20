@@ -72,21 +72,30 @@ function isLessonProgress(value) {
 }
 
 /**
- * Reads stored or imported progress; anything invalid or of another version gives empty progress.
+ * Reads stored or imported progress; null if it is invalid or of another version.
+ * @param {string|null} json
+ * @returns {Progress|null}
+ */
+export function readProgress(json) {
+  try {
+    const data = JSON.parse(json ?? '');
+    if (typeof data !== 'object' || data === null || data.version !== 1 || !isCount(data.totalKeystrokes)) return null;
+    if (typeof data.lessons !== 'object' || data.lessons === null || Array.isArray(data.lessons)) return null;
+    const ids = new Set(LESSONS.map((lesson) => lesson.id));
+    for (const [id, lesson] of Object.entries(data.lessons)) {
+      if (!ids.has(id) || !isLessonProgress(lesson)) return null;
+    }
+    return { version: 1, totalKeystrokes: data.totalKeystrokes, lessons: data.lessons };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads stored progress; anything invalid or of another version gives empty progress.
  * @param {string|null} json
  * @returns {Progress}
  */
 export function parseProgress(json) {
-  try {
-    const data = JSON.parse(json ?? '');
-    if (typeof data !== 'object' || data === null || data.version !== 1 || !isCount(data.totalKeystrokes)) return emptyProgress();
-    if (typeof data.lessons !== 'object' || data.lessons === null || Array.isArray(data.lessons)) return emptyProgress();
-    const ids = new Set(LESSONS.map((lesson) => lesson.id));
-    for (const [id, lesson] of Object.entries(data.lessons)) {
-      if (!ids.has(id) || !isLessonProgress(lesson)) return emptyProgress();
-    }
-    return { version: 1, totalKeystrokes: data.totalKeystrokes, lessons: data.lessons };
-  } catch {
-    return emptyProgress();
-  }
+  return readProgress(json) ?? emptyProgress();
 }

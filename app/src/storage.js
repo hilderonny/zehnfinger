@@ -1,5 +1,6 @@
-// Progress in localStorage (decision 0018). DOM.
+// Progress and sound setting in localStorage (decisions 0018, 0022). DOM.
 import { parseProgress } from './progress.js';
+import { SOUND_STORAGE_KEY, resolveSound } from './sound.js';
 
 export const PROGRESS_STORAGE_KEY = 'zehnfinger.progress';
 
@@ -11,4 +12,14 @@ export function loadProgress() {
 /** @param {import('./progress.js').Progress} progress */
 export function saveProgress(progress) {
   localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+}
+
+/** @returns {boolean} */
+export function loadSound() {
+  return resolveSound(localStorage.getItem(SOUND_STORAGE_KEY));
+}
+
+/** @param {boolean} on */
+export function saveSound(on) {
+  localStorage.setItem(SOUND_STORAGE_KEY, on ? 'on' : 'off');
 }

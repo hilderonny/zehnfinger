@@ -44,3 +44,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0020](0020-reward-perseverance.md) | Reward perseverance by result, not by attempts | accepted |
 | [0021](0021-m2-implementation-details.md) | M2 implementation details | assumption |
 | [0022](0022-save-state-sounds-keyboard-hint.md) | Save state file, sounds and no-keyboard hint | accepted |
+| [0023](0023-m3-implementation-details.md) | M3 implementation details | assumption |

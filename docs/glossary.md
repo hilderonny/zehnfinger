@@ -23,7 +23,9 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Erhebung | `BUMP_KEYS` | – | Tactile bump on f and j for the home position. |
 | Haltungshinweis | `posture` | So sitzt du richtig / Haltung | Posture guidance shown at start. |
 | Wortliste | `WORDS` (`word-list.js`) | – | Built-in list of child-friendly German words. |
-| Speicherstand | `saveState` | Speicherstand | All progress; exported/imported as JSON. |
+| Speicherstand | `save-state.js`, `readProgress`, `exportFileName` | Speicherstand | Progress file for moving between devices (0022). |
+| Ton | `playTone`, `TONES`, `zehnfinger.sound` | Ton an / Ton aus | Quiet tones on errors and at exercise end. |
+| Tastatur-Hinweis | `#keyboard-hint` | Zum Üben brauchst du eine echte Tastatur. | Shown on devices without a fine pointer. |
 | Stern | `star` | Sterne | 1–3 per lesson by accuracy and speed. |
 | Abzeichen | `badge` | Abzeichen | Award for a milestone achievement. |
 | Adaptive Übung | `adaptiveExercise` | Schwachstellen üben | Exercise built from error-prone keys. |

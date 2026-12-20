@@ -46,6 +46,6 @@ DOM modules:
 - `README.md`: no change expected (features already listed).
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app: export → import into a fresh profile with confirmation; invalid file; sound toggle; keyboard hint with touch emulation; both themes (dialog readable)
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app: export → import into a fresh profile with confirmation; invalid file; sound toggle; keyboard hint with touch emulation; both themes (dialog readable)
+- [x] Docs and `docs/status.md` updated in the same commit
