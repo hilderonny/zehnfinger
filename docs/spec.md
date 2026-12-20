@@ -44,3 +44,11 @@ Später:
 - Wortliste: eigene Liste mit ca. 2000 häufigen, kindgerechten deutschen Wörtern, fest eingebaut.
 - Töne: dezente Töne bei Fehlern und am Lektionsende, abschaltbar.
 ## Ausbaustufen
+| # | Stufe | Ergebnis |
+|---|---|---|
+| M1 | Grundgerüst | PWA auf GitHub Pages, installierbar, offline; ein Übungsbildschirm mit festem Text, Rückmeldung pro Anschlag, Bildschirmtastatur mit Taste und Finger; Tests und automatische Veröffentlichung laufen. |
+| M2 | Lektionskurs | Lektionsfolge, erzeugte Texte aus Wortliste, Auswertung (Tempo, Fehler), gespeicherter Fortschritt, Freischalten ab 90 %. |
+| M3 | Speicherstand und Feinschliff | Export/Import, abschaltbare Töne, Hinweis ohne Tastatur. Kern vollständig. |
+| M4 | Belohnungen | Sterne pro Lektion, Abzeichen. |
+| M5 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
+| später | – | Spiele, Statistik-Verlauf, Wikipedia-Texte (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |

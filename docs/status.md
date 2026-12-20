@@ -5,15 +5,19 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 ## Milestones
 | # | Milestone | Plan | State |
 |---|---|---|---|
-| M1 | <title> | – | open |
+| M1 | Skeleton: PWA, offline, typing screen, on-screen keyboard, CI deploy | – | open |
+| M2 | Lesson course: lessons, generated texts, scoring, progress, unlock | – | open |
+| M3 | Save state and polish: export/import, sounds, no-keyboard hint | – | open |
+| M4 | Rewards: stars, badges | – | open |
+| M5 | Adaptive practice | – | open |
 
 States: open · planned (plan file exists) · in progress · done.
 
 ## Now
-Project not started yet: run `/start-project`. <Afterwards: what is being worked on, what is half-finished.>
+Spec agreed (`docs/spec.md`), decisions 0005–0010 recorded. No application code yet.
 
 ## Next
-<The next step the owner and Claude agreed on.>
+Plan M1 with the owner (`/plan-milestone`).
 
 ## Open questions for the owner
-- <question>
+- Later stages (games, statistics history, Wikipedia texts) are planned only when due.
