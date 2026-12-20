@@ -35,4 +35,8 @@ Später:
 - Kein Tippen über Touch-Bildschirmtastaturen; ohne Hardware-Tastatur erscheint ein Hinweis.
 ## Technische Vorgaben
 - Läuft als PWA auf GitHub Pages.
+- Geräte: aktuelle Desktop-Browser (Chrome, Edge, Firefox, Safari) auf Windows, Mac, Linux und Chromebook. Tablets mit Tastatur sind nicht gezielt getestet.
+- Offline: nach dem ersten Aufruf funktioniert alles ohne Internet (Ausnahme später: Wikipedia-Texte).
+- Speicher: Fortschritt nur lokal im Browser; Export/Import als JSON-Datei. Keine Erinnerung an den Export.
+- Töne: dezente Töne bei Fehlern und am Lektionsende, abschaltbar.
 ## Ausbaustufen
