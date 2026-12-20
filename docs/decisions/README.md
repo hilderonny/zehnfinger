@@ -40,3 +40,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0016](0016-keyboard-focus-and-posture.md) | Colour only exercise keys, mark f/j bumps, posture hint at start | accepted |
 | [0017](0017-lesson-order-and-exercise.md) | Lesson order, capital letters and exercise shape | accepted |
 | [0018](0018-scoring-and-progress.md) | Scoring, unlock rule and progress format | accepted |
+| [0019](0019-fair-gamification.md) | Fair gamification: reward skill, never compulsion | accepted |

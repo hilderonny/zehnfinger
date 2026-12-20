@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-20
+- **Note:** reward details and principles in 0019.
 
 ## Context
 Target group is children.

@@ -8,7 +8,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M1 | Skeleton: PWA, offline, typing screen, on-screen keyboard, CI deploy | [M1-skeleton](../plans/M1-skeleton.md) | done |
 | M2 | Lesson course: lessons, generated texts, scoring, progress, unlock | [M2-lessons](../plans/M2-lessons.md) | planned |
 | M3 | Save state and polish: export/import, sounds, no-keyboard hint | – | open |
-| M4 | Rewards: stars, badges | – | open |
+| M4 | Rewards: stars, badges, records, break hint, certificate | – | open |
 | M5 | Adaptive practice | – | open |
 
 States: open · planned (plan file exists) · in progress · done.

@@ -22,13 +22,29 @@ Kleinste nützliche Version (Kern):
 
 Bald danach:
 - Adaptive Übung aus den Tasten mit den meisten Fehlern.
-- 1–3 Sterne pro Lektion (Genauigkeit und Tempo).
-- Abzeichen (z. B. „100 Anschläge fehlerfrei“).
+- Belohnungen (siehe „Belohnungen“).
 
 Später:
+- Sternenkarte: Lektionen als Stationen einer Reise durchs All statt Kachelliste (nur Optik).
+- Wissenssammlung „Das weiß ich jetzt“ mit den abgetippten Wikipedia-Texten.
 - Kleine Spiele (z. B. fallende Wörter abtippen).
 - Statistik-Verlauf (Tempo/Fehler über die Zeit).
 - Wissenstexte: Zusammenfassungen von Wikipedia-Artikeln zum Abtippen, damit man nebenbei etwas lernt.
+## Belohnungen
+Grundsätze (fair statt fesselnd):
+- Belohnt wird Können, nicht Zeit oder tägliches Erscheinen.
+- Keine Streaks, keine Tagesziele, keine Belohnungen mit Ablaufdatum, keine Push-Benachrichtigungen.
+- Kein Zufall (keine Überraschungskisten), kein Vergleich mit anderen.
+- Nichts geht durch Pausen verloren; die App lädt aktiv zu Pausen ein.
+
+Inhalte:
+- Sterne pro Lektion: 1 ab 90 %, 2 ab 95 %, 3 ab 98 % Genauigkeit plus kleines Mindesttempo.
+- Abzeichen für Meilensteine: Lernfortschritt (z. B. „Grundreihe gemeistert“, „Kurs abgeschlossen“), Genauigkeit („Fehlerfrei“, „Dreifach-Stern“), Tempo („Flinke Finger“ 60/100/150 Anschläge/Min.), Gesamtmenge (1.000/10.000/50.000 Anschläge, nie pro Tag).
+- Abzeichen-Vitrine mit Platzhaltern, die verraten, wie man ein Abzeichen bekommt; keine geheimen Abzeichen.
+- Persönliche Rekorde („Neuer Rekord!“), keine Bestenliste.
+- Pausen-Hinweis nach etwa 15 Minuten am Stück mit kleiner Lockerungsübung; bewusst ohne Abzeichen.
+- Urkunde „Zehnfinger-Diplom“ zum Ausdrucken nach dem ganzen Kurs; der Name wird nur dafür eingegeben, nicht gespeichert.
+
 ## Abgrenzung (nicht bauen)
 - Kein Server, keine Benutzerkonten; Gerätewechsel nur per Export/Import.
 - Keine Lehrer- oder Klassenverwaltung.
@@ -51,6 +67,6 @@ Später:
 | M1 | Grundgerüst | PWA auf GitHub Pages, installierbar, offline; ein Übungsbildschirm mit festem Text, Rückmeldung pro Anschlag, Bildschirmtastatur mit Taste und Finger; Tests und automatische Veröffentlichung laufen. |
 | M2 | Lektionskurs | Lektionsfolge, erzeugte Texte aus Wortliste, Auswertung (Tempo, Fehler), gespeicherter Fortschritt, Freischalten ab 90 %. |
 | M3 | Speicherstand und Feinschliff | Export/Import, abschaltbare Töne, Hinweis ohne Tastatur. Kern vollständig. |
-| M4 | Belohnungen | Sterne pro Lektion, Abzeichen. |
+| M4 | Belohnungen | Sterne, Abzeichen mit Vitrine, persönliche Rekorde, Pausen-Hinweis, Urkunde. |
 | M5 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
-| später | – | Spiele, Statistik-Verlauf, Wikipedia-Texte (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |
+| später | – | Sternenkarte, Spiele, Statistik-Verlauf, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |

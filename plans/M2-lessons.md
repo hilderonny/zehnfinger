@@ -1,7 +1,7 @@
 # M2: Lesson course – lessons, generated texts, scoring, progress, unlock
 
 ## 0. Read first
-1. `docs/status.md`, `docs/decisions/README.md`; decisions 0009, 0012, 0016, 0017, 0018. `docs/architecture/overview.md`, `docs/architecture/testing.md`.
+1. `docs/status.md`, `docs/decisions/README.md`; decisions 0009, 0012, 0016, 0017, 0018, 0019. `docs/architecture/overview.md`, `docs/architecture/testing.md`.
 2. Affected files: `app/src/*`, `app/index.html`, `app/styles.css`, `app/sw.js`, `tests/unit/*`, `tests/e2e/typing.test.mjs`, `docs/glossary.md`, `docs/architecture/overview.md`.
 3. Baseline: working tree clean, `npm run check` green.
 
@@ -12,6 +12,7 @@
 | Capital letters | Word list in correct spelling; a word is used only when all its characters are learned, so nouns appear after the Shift lesson. Shift is pressed with the pinky of the opposite hand (0017). |
 | Exercise | About 80 characters (≤ 80, whole tokens, single spaces). First half drills of the new keys (e.g. `fff jjj fj jf`), second half words with all learned keys; fewer than 10 candidate words → drills only. Newly generated on every start (0017). |
 | Screens | Lesson overview as tiles (new keys, lock while locked, best result); exercise; result page with accuracy and keystrokes per minute and „Nächste Lektion freigeschaltet!“ (≥ 90 %) or „Noch einmal üben?“. Posture hint stays as in 0016. |
+| Total keystrokes | Progress also counts `totalKeystrokes` (text length added per completed exercise), so M4 can award amount badges retroactively (0019). |
 | Speed | Time from the first keystroke to the last correct one; speed = text length / minutes (each character one keystroke). Accuracy = text length / (text length + error count). Unlock needs accuracy ≥ 0.9 only (0018). |
 
 ## 2. Target state
@@ -24,7 +25,7 @@ Pure modules (no DOM; randomness and time injected):
 - `text-generator.js`: `generateExercise(index, random) → string`; `random: () => number` in [0, 1). `createRandom(seed)` (mulberry32) for tests; the UI passes `Math.random`.
 - `typing-session.js`: `pressKey(session, key, time)`; session gains `startTime: number|null` (first keystroke) and `endTime: number|null` (completion). Time from `event.timeStamp`.
 - `scoring.js`: `scoreSession(session) → {accuracy: number, speed: number}` (accuracy 0..1, speed rounded to whole keystrokes/min; 0 if no time elapsed).
-- `progress.js`: `UNLOCK_ACCURACY = 0.9`; `emptyProgress() → {version: 1, lessons: {}}`; `recordResult(progress, lessonId, {accuracy, speed}) → Progress` keeping `{bestAccuracy, bestSpeed, attempts}` per lesson (immutable); `isUnlocked(progress, index)` (index 0, or the previous lesson's `bestAccuracy ≥ UNLOCK_ACCURACY`); `parseProgress(json) → Progress` (invalid or other version → `emptyProgress()`). This shape is the M3 export format.
+- `progress.js`: `UNLOCK_ACCURACY = 0.9`; `emptyProgress() → {version: 1, totalKeystrokes: 0, lessons: {}}`; `recordResult(progress, lessonId, {accuracy, speed}) → Progress` keeping `{bestAccuracy, bestSpeed, attempts}` per lesson and adding the lesson text length to `totalKeystrokes` (immutable; the text length is passed in); `isUnlocked(progress, index)` (index 0, or the previous lesson's `bestAccuracy ≥ UNLOCK_ACCURACY`); `parseProgress(json) → Progress` (invalid or other version → `emptyProgress()`). This shape is the M3 export format.
 
 DOM modules: `storage.js` (`loadProgress()`, `saveProgress(progress)`, key `zehnfinger.progress`), `main.js` (screen switching via `document.body.dataset.screen` = `lessons|exercise|result`, keydown, posture, theme), `lesson-overview-view.js`, `result-view.js`, `keyboard-view.js` (unchanged API). Delete `exercise-text.js`.
 
@@ -43,7 +44,7 @@ DOM modules: `storage.js` (`loadProgress()`, `saveProgress(progress)`, key `zehn
 - `text-generator.test.mjs`: for every lesson and several seeds: length ≤ 80 and ≥ 40, only `learnedChars`, no double or edge spaces, contains every new key of the lesson (Shift lesson: an uppercase letter); same seed → same text.
 - `typing-session.test.mjs`: `startTime` at the first keystroke (also a wrong one), `endTime` at completion.
 - `scoring.test.mjs`: accuracy and speed for a known session; zero duration → speed 0.
-- `progress.test.mjs`: best values kept, attempts counted, input not mutated; unlock rule at 0.89/0.9; `parseProgress` survives garbage and wrong version.
+- `progress.test.mjs`: best values kept, attempts counted, `totalKeystrokes` summed, input not mutated; unlock rule at 0.89/0.9; `parseProgress` survives garbage and wrong version.
 - `tests/e2e/typing.test.mjs`: overview shows lesson 1 open and lesson 2 locked; play lesson 1 by typing the text read from the page → result page shows accuracy and speed, lesson 2 unlocked, still unlocked after reload; Escape returns to the overview. Keep the posture, theme, keyboard colour and offline tests (adapt to the overview start).
 
 ## 5. Docs
