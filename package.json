@@ -3,9 +3,20 @@
   "private": true,
   "license": "0BSD",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "dev": "node scripts/serve.mjs",
     "test:meta": "node --test tests/meta.test.mjs",
-    "check": "npm run test:meta"
+    "typecheck": "tsc -p .",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node --test \"tests/e2e/*.test.mjs\"",
+    "check": "npm run test:meta && npm run typecheck && npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "playwright": "1.63.0",
+    "typescript": "7.1.2"
   }
 }

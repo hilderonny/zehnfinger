@@ -52,6 +52,6 @@ PWA: `app/manifest.webmanifest` (`start_url: "./"`, `scope: "./"`, `display: sta
 - `docs/status.md`: M1 done; note that the owner must set Settings → Pages → Source „GitHub Actions“ and merge to `main` for the first deploy.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app (`npm run dev`): typing, error marking, finger hint, „Geschafft!“, offline reload, both themes
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app (`npm run dev`): typing, error marking, finger hint, „Geschafft!“, offline reload, both themes
+- [x] Docs and `docs/status.md` updated in the same commit

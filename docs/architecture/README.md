@@ -4,6 +4,5 @@ Read this index, then only the topic file the task needs. One topic per file; ru
 
 | File | Read when |
 |---|---|
-| <`overview.md`> | <folder layout, layers, how to add a module> |
-| <`data-model.md`> | <entities, fields, save format, migrations> |
-| <`testing.md`> | <running and extending tests> |
+| `overview.md` | folder layout, pure vs. DOM modules, theme, service worker and offline, deploy |
+| `testing.md` | running and extending tests, Playwright locally and in CI |

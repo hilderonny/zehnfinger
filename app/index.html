@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zehnfinger</title>
+  <meta name="description" content="Zehnfinger-Tastschreiben lernen – für Kinder und Schüler.">
+  <meta name="theme-color" content="#EEF3F8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1A2A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Sets the theme before the first paint to avoid flashing. Same rule as resolveTheme() in src/theme.js.
+    try {
+      var stored = localStorage.getItem('zehnfinger.theme');
+      var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (e) { document.documentElement.dataset.theme = 'light'; }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Zehnfinger</h1>
+    <button id="theme-toggle" class="ghost" type="button" aria-label="Farbschema wechseln"></button>
+  </header>
+  <main>
+    <section class="exercise" aria-label="Übung">
+      <p id="text" class="text" aria-live="off"></p>
+      <p class="stats">Fehler: <span id="errors">0</span></p>
+    </section>
+    <section id="done" class="done" hidden>
+      <p class="done-title">Geschafft!</p>
+      <button id="restart" type="button">Nochmal</button>
+    </section>
+    <section aria-label="Tastatur">
+      <div id="keyboard" class="keyboard"></div>
+      <p id="hint" class="hint"></p>
+    </section>
+  </main>
+</body>
+</html>

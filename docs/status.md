@@ -5,7 +5,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 ## Milestones
 | # | Milestone | Plan | State |
 |---|---|---|---|
-| M1 | Skeleton: PWA, offline, typing screen, on-screen keyboard, CI deploy | [M1-skeleton](../plans/M1-skeleton.md) | planned |
+| M1 | Skeleton: PWA, offline, typing screen, on-screen keyboard, CI deploy | [M1-skeleton](../plans/M1-skeleton.md) | done |
 | M2 | Lesson course: lessons, generated texts, scoring, progress, unlock | – | open |
 | M3 | Save state and polish: export/import, sounds, no-keyboard hint | – | open |
 | M4 | Rewards: stars, badges | – | open |
@@ -14,10 +14,12 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 States: open · planned (plan file exists) · in progress · done.
 
 ## Now
-Spec agreed (`docs/spec.md`), decisions 0005–0013 recorded; M1 planned. No application code yet.
+M1 done: typing screen with fixed home-row text, on-screen keyboard with finger colours and hint, light/dark theme, installable offline PWA, CI with deploy job (`docs/architecture/`).
+- Owner: set Settings → Pages → Source „GitHub Actions“ once; every push to `main` then deploys.
+- Playwright is pinned to the container's browser (decision 0015, assumption).
 
 ## Next
-Implement M1 in a fresh session: owner says "Setze `plans/M1-skeleton.md` um".
+Plan M2 with the owner (`/plan-milestone`).
 
 ## Open questions for the owner
 - Later stages (games, statistics history, Wikipedia texts) are planned only when due.
