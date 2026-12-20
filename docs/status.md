@@ -7,7 +7,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 |---|---|---|---|
 | M1 | Skeleton: PWA, offline, typing screen, on-screen keyboard, CI deploy | [M1-skeleton](../plans/M1-skeleton.md) | done |
 | M2 | Lesson course: lessons, generated texts, scoring, progress, unlock | [M2-lessons](../plans/M2-lessons.md) | done |
-| M3 | Save state and polish: export/import, sounds, no-keyboard hint | – | open |
+| M3 | Save state and polish: export/import, sounds, no-keyboard hint | [M3-save-state](../plans/M3-save-state.md) | planned |
 | M4 | Rewards: stars, badges, records, break hint, certificate | – | open |
 | M5 | Adaptive practice | – | open |
 
@@ -19,7 +19,7 @@ M2 done: lesson overview (17 lessons, unlock at 90 %), generated exercises with 
 - Playwright is pinned to the container's browser (decision 0015, assumption).
 
 ## Next
-Plan M3 (export/import, sounds, no-keyboard hint): `/plan-milestone M3 save-state`.
+Implement M3: owner says "Setze `plans/M3-save-state.md` um".
 
 ## Open questions for the owner
 - Later stages (games, statistics history, Wikipedia texts) are planned only when due.
