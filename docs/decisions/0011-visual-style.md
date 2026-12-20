@@ -1,6 +1,6 @@
 # 0011 – Futuristic dark blue visual style
 
-- **Status:** accepted
+- **Status:** superseded by 0013
 - **Date:** 2026-12-20
 
 ## Context

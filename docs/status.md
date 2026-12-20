@@ -14,7 +14,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 States: open · planned (plan file exists) · in progress · done.
 
 ## Now
-Spec agreed (`docs/spec.md`), decisions 0005–0012 recorded; M1 planned. No application code yet.
+Spec agreed (`docs/spec.md`), decisions 0005–0013 recorded; M1 planned. No application code yet.
 
 ## Next
 Implement M1 in a fresh session: owner says "Setze `plans/M1-skeleton.md` um".
