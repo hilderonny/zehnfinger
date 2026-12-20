@@ -38,5 +38,9 @@ Später:
 - Geräte: aktuelle Desktop-Browser (Chrome, Edge, Firefox, Safari) auf Windows, Mac, Linux und Chromebook. Tablets mit Tastatur sind nicht gezielt getestet.
 - Offline: nach dem ersten Aufruf funktioniert alles ohne Internet (Ausnahme später: Wikipedia-Texte).
 - Speicher: Fortschritt nur lokal im Browser; Export/Import als JSON-Datei. Keine Erinnerung an den Export.
+- Technik: einfaches JavaScript (ES-Module), kein Framework, kein Build-Schritt; Typprüfung per JSDoc-Kommentaren. Selbst geschriebener Service Worker.
+- Tests: Lernlogik ohne Browser mit Node; kurzer Browser-Test mit Playwright.
+- Veröffentlichung: GitHub Action prüft und veröffentlicht bei Push auf `main` nach `hilderonny.github.io/zehnfinger/`.
+- Wortliste: eigene Liste mit ca. 2000 häufigen, kindgerechten deutschen Wörtern, fest eingebaut.
 - Töne: dezente Töne bei Fehlern und am Lektionsende, abschaltbar.
 ## Ausbaustufen
