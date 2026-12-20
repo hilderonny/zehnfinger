@@ -42,6 +42,7 @@ Inhalte:
 - Abzeichen für Meilensteine: Lernfortschritt (z. B. „Grundreihe gemeistert“, „Kurs abgeschlossen“), Genauigkeit („Fehlerfrei“, „Dreifach-Stern“), Tempo („Flinke Finger“ 60/100/150 Anschläge/Min.), Gesamtmenge (1.000/10.000/50.000 Anschläge, nie pro Tag).
 - Abzeichen-Vitrine mit Platzhaltern, die verraten, wie man ein Abzeichen bekommt; keine geheimen Abzeichen.
 - Persönliche Rekorde („Neuer Rekord!“), keine Bestenliste.
+- Dranbleiben wird belohnt, nicht die Zahl der Versuche: Abzeichen „Drangeblieben“ / „Nicht aufgegeben“ / „Eiserner Wille“ für 1 / 5 / 10 Lektionen, die nach fehlerhaften Versuchen fehlerfrei gemeistert wurden; „Gemeistert“-Markierung auf fehlerfreien Lektionen (z. B. „Im 4. Versuch fehlerfrei“); Lob für Verbesserung („3 Fehler weniger als beim letzten Mal!“); Comeback nach nicht bestandener Lektion wird auf der Ergebnisseite gefeiert, ohne eigenes Abzeichen. Keine Belohnung für Versuchszahlen.
 - Pausen-Hinweis nach etwa 15 Minuten am Stück mit kleiner Lockerungsübung; bewusst ohne Abzeichen.
 - Urkunde „Zehnfinger-Diplom“ zum Ausdrucken nach dem ganzen Kurs; der Name wird nur dafür eingegeben, nicht gespeichert.
 

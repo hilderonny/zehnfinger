@@ -41,3 +41,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0017](0017-lesson-order-and-exercise.md) | Lesson order, capital letters and exercise shape | accepted |
 | [0018](0018-scoring-and-progress.md) | Scoring, unlock rule and progress format | accepted |
 | [0019](0019-fair-gamification.md) | Fair gamification: reward skill, never compulsion | accepted |
+| [0020](0020-reward-perseverance.md) | Reward perseverance by result, not by attempts | accepted |

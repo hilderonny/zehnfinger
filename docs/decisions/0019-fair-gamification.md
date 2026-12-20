@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-20
+- **Note:** perseverance rewards in 0020.
 
 ## Context
 The owner wants fun rewards (achievements, badges) for children, but nothing that lures them into using the app without breaks.

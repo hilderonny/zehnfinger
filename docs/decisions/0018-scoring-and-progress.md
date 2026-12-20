@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-20
-- **Note:** progress format extended by `totalKeystrokes` in 0019.
+- **Note:** progress format extended by `totalKeystrokes` in 0019 and by perseverance fields in 0020.
 
 ## Context
 M2 needs measurable results and stored progress; M3 exports the same data.
