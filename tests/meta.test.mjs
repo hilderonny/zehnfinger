@@ -149,3 +149,10 @@ test('a started project has no placeholders left in CLAUDE.md', () => {
   const text = read('CLAUDE.md').replace(/`[^`\n]*`/g, ''); // placeholders named as examples
   assert.doesNotMatch(text, /<[^>\n]+>/);
 });
+
+test('CLAUDE.md keeps its sections (guards against an accidentally emptied file)', () => {
+  const text = read('CLAUDE.md');
+  for (const heading of ['## Goal', '## Commands', '## Roles', '## Workflow', '## Rules', '## Doc map']) {
+    assert.ok(text.includes(heading), heading);
+  }
+});

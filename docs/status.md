@@ -15,7 +15,7 @@ States: open · planned (plan file exists) · in progress · done.
 
 ## Now
 M1 done: typing screen with fixed home-row text, on-screen keyboard with finger colours and hint, light/dark theme, installable offline PWA, CI with deploy job (`docs/architecture/`).
-- Owner: set Settings → Pages → Source „GitHub Actions“ once; every push to `main` then deploys.
+- Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).
 
 ## Next

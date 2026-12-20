@@ -42,6 +42,7 @@ Später:
 - Tests: Lernlogik ohne Browser mit Node; kurzer Browser-Test mit Playwright.
 - Veröffentlichung: GitHub Action prüft und veröffentlicht bei Push auf `main` nach `hilderonny.github.io/zehnfinger/`.
 - Wortliste: eigene Liste mit ca. 2000 häufigen, kindgerechten deutschen Wörtern, fest eingebaut.
+- Aussehen: ruhiger heller und dunkler Stil in Blautönen, augenschonend und nicht ablenkend; folgt anfangs der Systemeinstellung, per Knopf umschaltbar.
 - Töne: dezente Töne bei Fehlern und am Lektionsende, abschaltbar.
 ## Ausbaustufen
 | # | Stufe | Ergebnis |
