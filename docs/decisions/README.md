@@ -35,3 +35,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0011](0011-visual-style.md) | Futuristic dark blue visual style | superseded by 0013 |
 | [0012](0012-wrong-key-blocks.md) | Wrong key blocks the cursor | accepted |
 | [0013](0013-light-and-dark-theme.md) | Calm light and dark theme, switchable | accepted |
+| [0014](0014-work-on-main.md) | Work and push directly on main | accepted |
