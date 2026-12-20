@@ -42,3 +42,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0018](0018-scoring-and-progress.md) | Scoring, unlock rule and progress format | accepted |
 | [0019](0019-fair-gamification.md) | Fair gamification: reward skill, never compulsion | accepted |
 | [0020](0020-reward-perseverance.md) | Reward perseverance by result, not by attempts | accepted |
+| [0021](0021-m2-implementation-details.md) | M2 implementation details | assumption |

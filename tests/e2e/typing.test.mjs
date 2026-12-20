@@ -3,7 +3,6 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { serve } from '../../scripts/serve.mjs';
-import { HOME_ROW_TEXT } from '../../app/src/exercise-text.js';
 
 /** @type {import('node:http').Server} */ let server;
 /** @type {import('playwright').Browser} */ let browser;
@@ -42,42 +41,84 @@ async function typeChar(page, char) {
   await page.evaluate((key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })), char);
 }
 
+/** Reads the exercise text from the page and types it. @param {import('playwright').Page} page */
+async function typeExercise(page) {
+  const text = (await page.textContent('#text')) ?? '';
+  for (const char of text) await typeChar(page, char);
+}
+
 test('posture hint shows first and blocks typing until closed', async () => {
   const { context, page, errors } = await open();
   assert.equal(await page.isVisible('text=So sitzt du richtig'), true);
-  assert.equal(await page.isVisible('#text'), false);
-  await page.keyboard.press('a');
+  assert.equal(await page.isVisible('#lessons'), false);
   await page.keyboard.press('Enter');
   assert.equal(await page.isVisible('#posture'), false);
-  assert.equal(await page.locator('.char.typed').count(), 0);
+  assert.equal(await page.isVisible('#lessons'), true);
   await page.click('#posture-open');
   assert.equal(await page.isVisible('#posture'), true);
   await page.click('#posture-start');
-  assert.equal(await page.isVisible('#text'), true);
+  assert.equal(await page.isVisible('#lessons'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('overview shows lesson 1 open and lesson 2 locked', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  assert.equal(await page.locator('.tile').count(), 17);
+  assert.equal(await page.isEnabled('[data-lesson="l01"]'), true);
+  assert.equal(await page.isDisabled('[data-lesson="l02"]'), true);
+  assert.match(await page.textContent('[data-lesson="l02"]') ?? '', /Gesperrt/);
   assert.deepEqual(errors, []);
   await context.close();
 });
 
 test('keyboard colours only the keys of the exercise and marks the bumps on f and j', async () => {
   const { context, page } = await open();
+  await page.click('#posture-start');
+  await page.click('[data-lesson="l01"]');
   assert.equal(await page.getAttribute('[data-key="q"]', 'class'), 'key unused');
-  assert.match(await page.getAttribute('[data-key="a"]', 'class') ?? '', /finger-leftPinky/);
+  assert.equal(await page.getAttribute('[data-key="a"]', 'class'), 'key unused');
+  assert.match(await page.getAttribute('[data-key="f"]', 'class') ?? '', /finger-leftIndex/);
   assert.equal(await page.locator('.key.bump').count(), 2);
   await context.close();
 });
 
-test('typing the whole text shows „Geschafft!“; a wrong key counts as error', async () => {
+test('playing lesson 1 shows the result, unlocks lesson 2, and keeps it after reload', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
+  await page.click('[data-lesson="l01"]');
   await page.keyboard.press('x');
   assert.equal(await page.textContent('#errors'), '1');
   assert.equal(await page.locator('.char.current.error').count(), 1);
-  assert.match(await page.textContent('#hint') ?? '', /linker kleiner Finger/);
-  assert.equal(await page.isVisible('#done'), false);
-  for (const char of HOME_ROW_TEXT) await typeChar(page, char);
-  assert.equal(await page.isVisible('text=Geschafft!'), true);
-  await page.click('#restart');
-  assert.equal(await page.textContent('#errors'), '0');
+  assert.match(await page.textContent('#hint') ?? '', /linker Zeigefinger/);
+  await typeExercise(page);
+  assert.equal(await page.isVisible('#result'), true);
+  assert.match(await page.textContent('#result-accuracy') ?? '', /^Genauigkeit: 9\d %$/);
+  assert.match(await page.textContent('#result-speed') ?? '', /^Tempo: \d+ Anschläge\/Min\.$/);
+  assert.equal(await page.textContent('#result-message'), 'Nächste Lektion freigeschaltet!');
+  assert.equal(await page.isVisible('#result-next'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lessons'), true);
+  assert.equal(await page.isEnabled('[data-lesson="l02"]'), true);
+  await page.reload();
+  await page.click('#posture-start');
+  assert.equal(await page.isEnabled('[data-lesson="l02"]'), true);
+  assert.match(await page.textContent('[data-lesson="l01"]') ?? '', /Beste: 9\d %/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Escape and „Übersicht“ return from the exercise to the overview', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await page.click('[data-lesson="l01"]');
+  assert.equal(await page.isVisible('#text'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lessons'), true);
+  await page.click('[data-lesson="l01"]');
+  await page.click('#exercise-back');
+  assert.equal(await page.isVisible('#lessons'), true);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -100,8 +141,11 @@ test('service worker registers and the app reloads offline', async () => {
   await page.reload(); // now controlled by the service worker
   await context.setOffline(true);
   await page.reload();
+  await page.click('#posture-start');
+  assert.equal(await page.locator('.tile').count(), 17);
+  await page.click('[data-lesson="l01"]');
   assert.equal(await page.locator('.key').count() > 40, true);
-  assert.equal(await page.locator('.char').count(), HOME_ROW_TEXT.length);
+  assert.equal(await page.locator('.char').count() >= 40, true);
   assert.deepEqual(errors, []);
   await context.close();
 });

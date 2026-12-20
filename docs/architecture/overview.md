@@ -11,12 +11,19 @@
 
 ## Modules
 Pure (no DOM, tested with `node --test`):
-- `layout.js`: `KEY_ROWS`, `FINGER_OF_KEY`, `FINGER_LABEL`, `BUMP_KEYS`, `keysOfText`; the only place that knows the QWERTZ layout and fingers.
-- `typing-session.js`: `createSession`, `pressKey`; immutable session state; a wrong key keeps the cursor (decision 0012).
+- `layout.js`: `KEY_ROWS` (incl. `ShiftLeft`/`ShiftRight`), `FINGER_OF_KEY`, `FINGER_LABEL`, `BUMP_KEYS`, `keysForChar` (capital → letter + opposite Shift), `keysOfText`, `keyHint`; the only place that knows the QWERTZ layout and fingers.
+- `lessons.js`: `LESSONS` (17, ids `l01`…`l17`, last = Shift lesson), `learnedChars(index)`.
+- `word-list.js`: `WORDS`, about 2270 child-friendly words.
+- `text-generator.js`: `generateExercise(index, random)` (≤ 80 chars: drills, then words; decision 0017, details 0021), `wordsForLesson`, `createRandom(seed)` for tests.
+- `typing-session.js`: `createSession`, `pressKey(session, key, time)`; immutable session state with `startTime`/`endTime`; a wrong key keeps the cursor (decision 0012).
+- `scoring.js`: `scoreSession` → `{accuracy, speed}` (decision 0018).
+- `progress.js`: `Progress` format, `recordResult`, `isUnlocked`, `parseProgress`, `UNLOCK_ACCURACY` (decisions 0018–0020); also the M3 export format.
 - `theme.js`: `resolveTheme`, `toggleTheme`, `THEME_STORAGE_KEY`.
-- `exercise-text.js`: `HOME_ROW_TEXT` (until lessons exist).
 
-DOM: `main.js` (wiring, keydown handling, posture hint, theme button, service worker registration), `keyboard-view.js` (on-screen keyboard; colours only the keys passed to `renderKeyboard`, decision 0016). The posture hint (`#posture`) shows at start and blocks typing until closed. Keydown uses `event.key`; keys with modifiers or names longer than one character are ignored.
+DOM: `main.js` (screens, keydown, posture hint, theme button, service worker registration), `storage.js` (`loadProgress`/`saveProgress`, `localStorage` key `zehnfinger.progress`), `lesson-overview-view.js` (tiles), `result-view.js`, `keyboard-view.js` (colours only the keys passed to `renderKeyboard`, decision 0016; `highlightKey` marks the keys to press next).
+
+## Screens
+`document.body.dataset.screen` is `lessons` (overview, start), `exercise` or `result`; CSS shows the matching `.screen-*` section. The posture hint (`#posture`) shows at start above all screens and blocks typing until closed. Escape returns to the overview. Keydown uses `event.key` (also capitals); keys with Ctrl/Alt/Meta or names longer than one character are ignored. Time comes from `event.timeStamp`; switching screens blurs the focused button so space is not swallowed.
 
 ## Theme
 Tokens in `app/styles.css` under `:root[data-theme="light"|"dark"]` (decision 0013). An inline script in `index.html` sets `data-theme` before the first paint; it repeats the rule of `resolveTheme` and the storage key, so change both together.

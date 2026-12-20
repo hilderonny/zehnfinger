@@ -1,24 +1,63 @@
-// Wires the typing screen to the DOM.
-import { HOME_ROW_TEXT } from './exercise-text.js';
-import { FINGER_LABEL, FINGER_OF_KEY, keysOfText } from './layout.js';
+// Wires screens (lesson overview, exercise, result), keyboard input, posture hint and theme to the DOM.
+import { LESSONS } from './lessons.js';
+import { keyHint, keysForChar, keysOfText } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
+import { generateExercise } from './text-generator.js';
+import { scoreSession } from './scoring.js';
+import { recordResult } from './progress.js';
+import { loadProgress, saveProgress } from './storage.js';
 import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
+import { renderLessonOverview } from './lesson-overview-view.js';
+import { renderResult } from './result-view.js';
+
+/** @typedef {'lessons'|'exercise'|'result'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 const textElement = byId('text');
 const errorsElement = byId('errors');
-const doneElement = byId('done');
 const keyboardElement = byId('keyboard');
 const hintElement = byId('hint');
 const themeButton = byId('theme-toggle');
 const postureElement = byId('posture');
 
-let session = createSession(HOME_ROW_TEXT);
+let progress = loadProgress();
+let lessonIndex = 0;
+let session = createSession('');
 
-function renderText() {
+/** @returns {Screen} */
+const screen = () => /** @type {Screen} */ (document.body.dataset.screen);
+
+/** Blurs the focused element: a focused hidden button would still swallow the space key. */
+function blurActive() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
+/** @param {Screen} name */
+function showScreen(name) {
+  blurActive();
+  document.body.dataset.screen = name;
+}
+
+function showOverview() {
+  renderLessonOverview(byId('lesson-tiles'), progress, startLesson);
+  showScreen('lessons');
+}
+
+/** @param {number} index */
+function startLesson(index) {
+  lessonIndex = index;
+  session = createSession(generateExercise(index, Math.random));
+  const lesson = LESSONS[index];
+  byId('exercise-title').textContent = `Lektion ${index + 1} · ${lesson.shift ? 'Großbuchstaben' : lesson.newKeys.join(' ')}`;
+  renderKeyboard(keyboardElement, keysOfText(session.text));
+  renderExercise();
+  showScreen('exercise');
+}
+
+function renderExercise() {
   textElement.replaceChildren(
     ...[...session.text].map((char, index) => {
       const span = document.createElement('span');
@@ -31,17 +70,22 @@ function renderText() {
       return span;
     }),
   );
+  errorsElement.textContent = String(session.errorCount);
+  const next = session.done ? undefined : session.text[session.position];
+  highlightKey(keyboardElement, next === undefined ? [] : keysForChar(next));
+  hintElement.textContent = next === undefined ? '' : keyHint(next);
 }
 
-function render() {
-  renderText();
-  errorsElement.textContent = String(session.errorCount);
-  doneElement.hidden = !session.done;
-  const next = session.done ? undefined : session.text[session.position];
-  highlightKey(keyboardElement, next);
-  hintElement.textContent = next === undefined
-    ? ''
-    : `Nächste Taste: ${next === ' ' ? 'Leertaste' : next} – ${FINGER_LABEL[FINGER_OF_KEY[next]]}`;
+function finishExercise() {
+  const score = scoreSession(session);
+  progress = recordResult(progress, LESSONS[lessonIndex].id, {
+    ...score,
+    textLength: session.text.length,
+    errorCount: session.errorCount,
+  });
+  saveProgress(progress);
+  renderResult(score, lessonIndex, progress);
+  showScreen('result');
 }
 
 document.addEventListener('keydown', (event) => {
@@ -49,18 +93,23 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') closePosture();
     return;
   }
+  if (event.key === 'Escape' && screen() !== 'lessons') {
+    showOverview();
+    return;
+  }
+  if (screen() !== 'exercise') return;
   if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
   if (event.key === ' ' && document.activeElement instanceof HTMLButtonElement) return;
   event.preventDefault();
-  session = pressKey(session, event.key).session;
-  render();
+  session = pressKey(session, event.key, event.timeStamp).session;
+  renderExercise();
+  if (session.done) finishExercise();
 });
 
-byId('restart').addEventListener('click', (event) => {
-  session = createSession(HOME_ROW_TEXT);
-  /** @type {HTMLElement} */ (event.currentTarget).blur();
-  render();
-});
+byId('exercise-back').addEventListener('click', showOverview);
+byId('result-back').addEventListener('click', showOverview);
+byId('result-again').addEventListener('click', () => startLesson(lessonIndex));
+byId('result-next').addEventListener('click', () => startLesson(lessonIndex + 1));
 
 /** @param {import('./theme.js').Theme} theme */
 function applyTheme(theme) {
@@ -78,8 +127,7 @@ themeButton.addEventListener('click', () => {
 });
 
 function closePosture() {
-  // Blur first: a focused hidden button would still swallow the space key.
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  blurActive();
   postureElement.hidden = true;
   document.body.classList.remove('show-posture');
 }
@@ -97,7 +145,6 @@ byId('posture-open').addEventListener('click', (event) => {
 });
 
 openPosture();
-renderKeyboard(keyboardElement, keysOfText(HOME_ROW_TEXT));
-render();
+showOverview();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

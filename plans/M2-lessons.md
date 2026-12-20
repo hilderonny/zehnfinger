@@ -54,6 +54,6 @@ DOM modules: `storage.js` (`loadProgress()`, `saveProgress(progress)`, key `zehn
 - `docs/status.md`: M2 done.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app: lesson 1 → result → lesson 2 unlocked → reload keeps it; a later lesson's text contains words; both themes
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app: lesson 1 → result → lesson 2 unlocked → reload keeps it; a later lesson's text contains words; both themes
+- [x] Docs and `docs/status.md` updated in the same commit

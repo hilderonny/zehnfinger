@@ -1,5 +1,8 @@
-// On-screen keyboard (DOM). Keys used by the exercise are coloured by finger; the next key is highlighted.
+// On-screen keyboard (DOM). Keys used by the exercise are coloured by finger; the next keys are highlighted.
 import { KEY_ROWS, FINGER_OF_KEY, BUMP_KEYS } from './layout.js';
+
+/** @type {Record<string, string>} */
+const LABEL = { ' ': 'Leertaste', ShiftLeft: '⇧', ShiftRight: '⇧ Umschalt' };
 
 /** @param {HTMLElement} container @param {Set<string>} usedKeys keys to colour */
 export function renderKeyboard(container, usedKeys) {
@@ -12,7 +15,7 @@ export function renderKeyboard(container, usedKeys) {
         keyElement.className = usedKeys.has(key) ? `key finger-${FINGER_OF_KEY[key]}` : 'key unused';
         if (BUMP_KEYS.includes(key)) keyElement.classList.add('bump');
         keyElement.dataset.key = key;
-        keyElement.textContent = key === ' ' ? 'Leertaste' : key;
+        keyElement.textContent = LABEL[key] ?? key;
         rowElement.append(keyElement);
       }
       return rowElement;
@@ -20,9 +23,9 @@ export function renderKeyboard(container, usedKeys) {
   );
 }
 
-/** @param {HTMLElement} container @param {string|undefined} key */
-export function highlightKey(container, key) {
+/** @param {HTMLElement} container @param {string[]} keys keys to press next (a letter, maybe with Shift) */
+export function highlightKey(container, keys) {
   for (const element of container.querySelectorAll('.key')) {
-    element.classList.toggle('next', /** @type {HTMLElement} */ (element).dataset.key === key);
+    element.classList.toggle('next', keys.includes(/** @type {HTMLElement} */ (element).dataset.key ?? ''));
   }
 }

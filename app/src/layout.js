@@ -7,7 +7,7 @@ export const KEY_ROWS = [
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'ß'],
   ['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p', 'ü', '+'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ö', 'ä', '#'],
-  ['<', 'y', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '-'],
+  ['ShiftLeft', '<', 'y', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '-', 'ShiftRight'],
   [' '],
 ];
 
@@ -24,13 +24,33 @@ const KEYS_OF_FINGER = /** @type {Record<Finger, string>} */ ({
   rightPinky: '0ßpü+öä#-',
 });
 
+/** Shift keys, pressed with the pinky of the hand that does not type the letter (decision 0017). */
+export const SHIFT_KEYS = /** @type {const} */ (['ShiftLeft', 'ShiftRight']);
+
 /** @type {Record<string, Finger>} */
-export const FINGER_OF_KEY = /** @type {Record<string, Finger>} */ (Object.fromEntries(
-  Object.entries(KEYS_OF_FINGER).flatMap(([finger, keys]) => [...keys].map((key) => [key, finger])),
-));
+export const FINGER_OF_KEY = /** @type {Record<string, Finger>} */ ({
+  ...Object.fromEntries(
+    Object.entries(KEYS_OF_FINGER).flatMap(([finger, keys]) => [...keys].map((key) => [key, finger])),
+  ),
+  ShiftLeft: 'leftPinky',
+  ShiftRight: 'rightPinky',
+});
 
 /** Keys with a tactile bump for finding the home position. */
 export const BUMP_KEYS = ['f', 'j'];
+
+/**
+ * Keys to press for one character: the key itself, for a capital letter also the opposite hand's Shift key.
+ * Unknown characters give an empty list.
+ * @param {string} char
+ * @returns {string[]}
+ */
+export function keysForChar(char) {
+  if (char.length === 1 && !SHIFT_KEYS.includes(/** @type {any} */ (char)) && char in FINGER_OF_KEY) return [char];
+  const lower = char.toLowerCase();
+  if (lower === char || lower.length !== 1 || !(lower in FINGER_OF_KEY)) return [];
+  return [lower, FINGER_OF_KEY[lower].startsWith('left') ? 'ShiftRight' : 'ShiftLeft'];
+}
 
 /**
  * Keys an exercise text needs; only these are coloured on the on-screen keyboard.
@@ -38,7 +58,7 @@ export const BUMP_KEYS = ['f', 'j'];
  * @returns {Set<string>}
  */
 export function keysOfText(text) {
-  return new Set([...text].filter((char) => char in FINGER_OF_KEY));
+  return new Set([...text].flatMap(keysForChar));
 }
 
 /** @type {Record<Finger, string>} */
@@ -53,3 +73,17 @@ export const FINGER_LABEL = {
   rightRing: 'rechter Ringfinger',
   rightPinky: 'rechter kleiner Finger',
 };
+
+/**
+ * German hint telling which finger types the character.
+ * @param {string} char
+ * @returns {string}
+ */
+export function keyHint(char) {
+  const [key, shift] = keysForChar(char);
+  if (key === undefined) return '';
+  if (shift === undefined) {
+    return `Nächste Taste: ${key === ' ' ? 'Leertaste' : key} – ${FINGER_LABEL[FINGER_OF_KEY[key]]}`;
+  }
+  return `Großes ${char}: ${FINGER_LABEL[FINGER_OF_KEY[shift]]} hält Umschalt, ${FINGER_LABEL[FINGER_OF_KEY[key]]} tippt`;
+}

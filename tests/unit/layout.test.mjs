@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { KEY_ROWS, FINGER_OF_KEY, FINGER_LABEL, BUMP_KEYS, keysOfText } from '../../app/src/layout.js';
+import { KEY_ROWS, FINGER_OF_KEY, FINGER_LABEL, BUMP_KEYS, keysOfText, keysForChar, keyHint } from '../../app/src/layout.js';
 
 test('every key on the keyboard has a finger', () => {
   const missing = KEY_ROWS.flat().filter((key) => !(key in FINGER_OF_KEY));
@@ -30,4 +30,31 @@ test('keysOfText returns the keyboard keys a text needs', () => {
 
 test('bump keys are f and j, the index finger home keys', () => {
   assert.deepEqual(BUMP_KEYS.map((key) => FINGER_OF_KEY[key]), ['leftIndex', 'rightIndex']);
+});
+
+test('Shift keys sit at both ends of the bottom letter row, pressed with the pinkies', () => {
+  assert.equal(KEY_ROWS[3][0], 'ShiftLeft');
+  assert.equal(KEY_ROWS[3].at(-1), 'ShiftRight');
+  assert.equal(FINGER_OF_KEY.ShiftLeft, 'leftPinky');
+  assert.equal(FINGER_OF_KEY.ShiftRight, 'rightPinky');
+});
+
+test('keysForChar uses the Shift key of the opposite hand for capitals', () => {
+  assert.deepEqual(keysForChar('f'), ['f']);
+  assert.deepEqual(keysForChar('F'), ['f', 'ShiftRight']);
+  assert.deepEqual(keysForChar('J'), ['j', 'ShiftLeft']);
+  assert.deepEqual(keysForChar('Ä'), ['ä', 'ShiftLeft']);
+  assert.deepEqual(keysForChar('?'), []);
+  assert.deepEqual(keysForChar('ShiftLeft'), []);
+});
+
+test('keysOfText includes Shift keys for capitals', () => {
+  assert.ok(keysOfText('Fa').has('ShiftRight'));
+  assert.ok(!keysOfText('Fa').has('ShiftLeft'));
+});
+
+test('keyHint names the finger, for capitals also the Shift pinky', () => {
+  assert.equal(keyHint('f'), 'Nächste Taste: f – linker Zeigefinger');
+  assert.equal(keyHint(' '), 'Nächste Taste: Leertaste – Daumen');
+  assert.equal(keyHint('F'), 'Großes F: rechter kleiner Finger hält Umschalt, linker Zeigefinger tippt');
 });

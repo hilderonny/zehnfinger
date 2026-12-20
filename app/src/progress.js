@@ -1,0 +1,92 @@
+// Learning progress: best results per lesson and unlock rule (decisions 0018, 0019, 0020). Pure and immutable.
+// This shape is also the export format of M3.
+import { LESSONS } from './lessons.js';
+
+export const UNLOCK_ACCURACY = 0.9;
+
+/**
+ * @typedef {object} LessonProgress
+ * @property {number} bestAccuracy
+ * @property {number} bestSpeed
+ * @property {number} attempts
+ * @property {number|null} perfectAtAttempt Attempt number of the first error-free run.
+ * @property {number} lastErrorCount
+ * @property {boolean} everFailed An attempt had accuracy below UNLOCK_ACCURACY.
+ */
+
+/** @typedef {{version: 1, totalKeystrokes: number, lessons: Record<string, LessonProgress>}} Progress */
+
+/** @returns {Progress} */
+export function emptyProgress() {
+  return { version: 1, totalKeystrokes: 0, lessons: {} };
+}
+
+/**
+ * @param {Progress} progress
+ * @param {string} lessonId
+ * @param {{accuracy: number, speed: number, textLength: number, errorCount: number}} result
+ * @returns {Progress}
+ */
+export function recordResult(progress, lessonId, { accuracy, speed, textLength, errorCount }) {
+  const previous = progress.lessons[lessonId];
+  const attempts = (previous?.attempts ?? 0) + 1;
+  /** @type {LessonProgress} */
+  const lesson = {
+    bestAccuracy: Math.max(previous?.bestAccuracy ?? 0, accuracy),
+    bestSpeed: Math.max(previous?.bestSpeed ?? 0, speed),
+    attempts,
+    perfectAtAttempt: previous?.perfectAtAttempt ?? (errorCount === 0 ? attempts : null),
+    lastErrorCount: errorCount,
+    everFailed: (previous?.everFailed ?? false) || accuracy < UNLOCK_ACCURACY,
+  };
+  return {
+    ...progress,
+    totalKeystrokes: progress.totalKeystrokes + textLength,
+    lessons: { ...progress.lessons, [lessonId]: lesson },
+  };
+}
+
+/**
+ * The first lesson is always open; every other one opens when the previous lesson reached UNLOCK_ACCURACY.
+ * @param {Progress} progress
+ * @param {number} index
+ */
+export function isUnlocked(progress, index) {
+  if (index === 0) return true;
+  return (progress.lessons[LESSONS[index - 1]?.id]?.bestAccuracy ?? 0) >= UNLOCK_ACCURACY;
+}
+
+/** @param {unknown} value */
+const isCount = (value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0;
+
+/** @param {unknown} value @returns {value is LessonProgress} */
+function isLessonProgress(value) {
+  if (typeof value !== 'object' || value === null) return false;
+  const lesson = /** @type {Record<string, unknown>} */ (value);
+  return typeof lesson.bestAccuracy === 'number' && lesson.bestAccuracy >= 0 && lesson.bestAccuracy <= 1
+    && typeof lesson.bestSpeed === 'number' && lesson.bestSpeed >= 0
+    && isCount(lesson.attempts)
+    && (lesson.perfectAtAttempt === null || isCount(lesson.perfectAtAttempt))
+    && isCount(lesson.lastErrorCount)
+    && typeof lesson.everFailed === 'boolean';
+}
+
+/**
+ * Reads stored or imported progress; anything invalid or of another version gives empty progress.
+ * @param {string|null} json
+ * @returns {Progress}
+ */
+export function parseProgress(json) {
+  try {
+    const data = JSON.parse(json ?? '');
+    if (typeof data !== 'object' || data === null || data.version !== 1 || !isCount(data.totalKeystrokes)) return emptyProgress();
+    if (typeof data.lessons !== 'object' || data.lessons === null || Array.isArray(data.lessons)) return emptyProgress();
+    const ids = new Set(LESSONS.map((lesson) => lesson.id));
+    for (const [id, lesson] of Object.entries(data.lessons)) {
+      if (!ids.has(id) || !isLessonProgress(lesson)) return emptyProgress();
+    }
+    return { version: 1, totalKeystrokes: data.totalKeystrokes, lessons: data.lessons };
+  } catch {
+    return emptyProgress();
+  }
+}
