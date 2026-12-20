@@ -11,6 +11,23 @@ Ein Lernprogramm für das Zehnfinger-Tastschreiben, das im Browser läuft und al
 - **Nutzer pro Gerät:** eine Person; kein Profilwechsel.
 
 ## Funktionen
+Kleinste nützliche Version (Kern):
+- Feste Lektionsfolge: Grundreihe, dann Schritt für Schritt neue Tasten. Text abtippen mit sofortiger Rückmeldung (richtig/falsch) pro Anschlag.
+- Bildschirmtastatur zeigt die nächste Taste und den zuständigen Finger.
+- Ergebnis pro Übung: Tempo (Anschläge/Minute) und Fehlerquote; Fortschritt lokal gespeichert.
+- Export und Import des Speicherstands als Datei, um auf einem anderen Gerät weiterzumachen.
+- Übungstexte werden erzeugt: zufällige Buchstabenfolgen und echte deutsche Wörter aus einer Wortliste, jeweils nur aus bereits gelernten Tasten.
+- Nächste Lektion wird erst ab Mindestgenauigkeit (z. B. 90 %) freigeschaltet.
+
+Bald danach:
+- Adaptive Übung aus den Tasten mit den meisten Fehlern.
+- 1–3 Sterne pro Lektion (Genauigkeit und Tempo).
+- Abzeichen (z. B. „100 Anschläge fehlerfrei“).
+
+Später:
+- Kleine Spiele (z. B. fallende Wörter abtippen).
+- Statistik-Verlauf (Tempo/Fehler über die Zeit).
+- Wissenstexte: Zusammenfassungen von Wikipedia-Artikeln zum Abtippen, damit man nebenbei etwas lernt.
 ## Abgrenzung (nicht bauen)
 ## Technische Vorgaben
 - Läuft als PWA auf GitHub Pages.
