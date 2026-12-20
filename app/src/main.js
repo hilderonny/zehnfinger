@@ -78,6 +78,8 @@ themeButton.addEventListener('click', () => {
 });
 
 function closePosture() {
+  // Blur first: a focused hidden button would still swallow the space key.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   postureElement.hidden = true;
   document.body.classList.remove('show-posture');
 }
