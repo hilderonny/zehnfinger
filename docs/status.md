@@ -17,7 +17,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M9 | Small games | – | idea |
 | M10 | Statistics history | – | idea |
 | M11 | Wikipedia texts, knowledge collection | – | idea |
-| M12 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes | [agenda](../plans/M12-lessons-learned.md) | idea |
+| M12 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes | – (agenda: `docs/lessons-learned.md`) | idea |
 
 Only work list, every idea a row, in order (0037). States: idea · planned · in progress · done.
 

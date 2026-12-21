@@ -1,6 +1,6 @@
-# M12: Lessons learned (agenda, not yet planned)
+# M12 lessons learned: agenda
 
-> State `idea`. Collects agenda items until the milestone is planned with `/plan-milestone`. Compare this repository with the template `kiprojektvorlage` and decide which process changes go into the template.
+> State `idea`. Collects agenda items for M12 until it is planned with `/plan-milestone`. Compare this repository with the template `kiprojektvorlage` and decide which process changes go into the template.
 
 ## Agenda
 1. **Claude projects instead of single sessions** (owner, 2026-12-21).
