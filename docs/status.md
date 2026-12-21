@@ -13,19 +13,16 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M6a | Course in worlds: worlds, lessons, stages, migration | [M6a-worlds](../plans/M6a-worlds.md) | done |
 | M6b | Ghost fingers: Vormachen, „Zeig's mir“ | [M6b-ghost-fingers](../plans/M6b-ghost-fingers.md) | done |
 | M7 | Adaptive practice | [M7-adaptive](../plans/M7-adaptive.md) | done |
+| M8 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes (Claude projects) | – | idea |
+| M9 | Star map | – | idea |
+| M10 | Small games | – | idea |
+| M11 | Statistics history | – | idea |
+| M12 | Wikipedia texts, knowledge collection | – | idea |
 
-States: open · planned (plan file exists) · in progress · done.
+Only work list, every idea a row, in order (0037). States: idea · planned · in progress · done.
 
 ## Now
-M1–M7 done: course in 6 worlds (75 exercises), ghost fingers, adaptive practice („Schwachstellen üben“), progress v2 with key statistics, rewards, settings (`docs/architecture/overview.md`). Assumptions: 0021, 0023, 0025, 0032, 0035, 0036.
-- Speed badges only from Wörter exercises (0033); 19 badges with steps for Fehlerfrei and Dreifach-Stern (0034).
+M1–M7 done, M8 next: course in 6 worlds (75 exercises), ghost fingers, adaptive practice („Schwachstellen üben“), progress v2 with key statistics, rewards, settings (`docs/architecture/overview.md`).
 - Review M6a, skipped: an old app tab open during the update can overwrite v2 progress with v1 (0032).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).
-
-## Next
-1. Lessons-learned session with the owner: compare this project with its template repo `kiprojektvorlage`; decide which process changes (e.g. Claude projects, not single sessions) belong in the template.
-2. Turn the ideas (games, statistics history, Wikipedia texts) into milestones (`/plan-milestone`).
-
-## Open questions for the owner
-None.

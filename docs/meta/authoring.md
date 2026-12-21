@@ -16,7 +16,7 @@ Every word that is always loaded is paid for in every session. Put each rule at 
 ## 2. What goes where
 | Content | Place |
 |---|---|
-| Current state, next step, open questions | `docs/status.md` |
+| Current state; milestone table as the only work list, every idea a row (0037) | `docs/status.md` |
 | Decisions and assumptions | one file each in `docs/decisions/`, format and index in its `README.md` |
 | Structure, data model, mechanisms | one topic file in `docs/architecture/` |
 | Finished milestone detail, history | `docs/archive.md` |

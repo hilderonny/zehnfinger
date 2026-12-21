@@ -2,6 +2,9 @@
 
 Finished milestone detail, newest first. Never required reading; search it when history matters.
 
+## M6–M7 notes (2026-12-21)
+- Speed badges only from Wörter exercises (0033); 19 badges with steps for Fehlerfrei and Dreifach-Stern (0034).
+
 ## M5 settings (2026-12-21)
 - Settings dialog replaces the save screen and header toggles; reset with warning and backup button. Plan: `plans/M5-settings.md`.
 

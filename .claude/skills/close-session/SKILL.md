@@ -5,7 +5,7 @@ description: Finish a working session so the next fresh session can continue wit
 
 # Close a session
 
-1. `docs/status.md`: update milestone states, "Now", "Next" and open questions. Describe the state, not the story. Over the limit → move finished detail to `docs/archive.md`.
+1. `docs/status.md`: update milestone states and "Now"; new ideas and blocking questions go into milestone rows (decision 0037). Describe the state, not the story. Over the limit → move finished detail to `docs/archive.md`.
 2. Docs that the changes affect: topic files in `docs/architecture/`, `docs/glossary.md`, `README.md` (German, user-facing). Decisions and assumptions made in this session have their files and index rows in `docs/decisions/`.
 3. Anything the next session would otherwise have to rediscover (a trap, a half-finished step) goes into "Now" in `docs/status.md`.
 4. `npm run check` must be green. Fix causes; never skip a test or raise a limit.

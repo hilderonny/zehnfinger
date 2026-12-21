@@ -20,7 +20,7 @@ The owner brings an idea, not a specification. Help them shape it: ask, propose,
 5. When the owner agrees with the spec, write the rest:
    - `CLAUDE.md`: title, goal, commands, "Do not build", project rules. Stay within the limit (`docs/meta/authoring.md`).
    - `docs/decisions/`: one `accepted` file per choice, with context, reason and rejected alternatives; index row.
-   - `docs/status.md`: milestone table from the stages, remove the "Project not started yet" line, "Next" = plan M1.
+   - `docs/status.md`: milestone table: every stage and idea a row (0037); remove "Project not started yet".
    - `docs/glossary.md`: domain terms that will become identifiers.
    - `README.md`: short German project description instead of the template text.
    - `package.json`: project `name`.

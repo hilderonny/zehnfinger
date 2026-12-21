@@ -117,6 +117,11 @@ test('every milestone appears once in the status table and its plan exists', () 
   assert.deepEqual(missing, []);
 });
 
+test('docs/status.md has only Milestones and Now: the table is the only work list (0037)', () => {
+  const headings = [...read('docs/status.md').matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(headings, ['Milestones', 'Now']);
+});
+
 test('plans follow the template', () => {
   const headings = ['## 0. Read first', '## 1. Decisions', '## 3. Steps', '## 6. Acceptance'];
   const problems = [];
