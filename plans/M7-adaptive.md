@@ -58,6 +58,6 @@
 - `docs/status.md`: M7 done; all planned milestones done, later stages need planning.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app: tile appears after mistakes, adaptive exercise contains the weak keys, result page without stars, Escape to the overview; both themes
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app: tile appears after mistakes, adaptive exercise contains the weak keys, result page without stars, Escape to the overview; both themes
+- [x] Docs and `docs/status.md` updated in the same commit
