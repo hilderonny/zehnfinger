@@ -10,4 +10,4 @@ description: Finish a working session so the next fresh session can continue wit
 3. Anything the next session would otherwise have to rediscover (a trap, a half-finished step) goes into "Now" in `docs/status.md`.
 4. `npm run check` must be green. Fix causes; never skip a test or raise a limit.
 5. Commit code and docs together, push to `main` (decision 0014).
-6. Tell the owner in a few lines: what is done, what was assumed, what needs their decision.
+6. Tell the owner in a few lines: what is done, what was assumed, what needs their decision. After a finished milestone, recommend a fresh session for the next one (decision 0030).

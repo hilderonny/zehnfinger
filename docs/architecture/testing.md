@@ -1,6 +1,6 @@
 # Testing
 
-`npm run check` runs, in order:
+`npm run check` runs, in order (tests with `--test-reporter=dot`: dots when green, details only for failures; decision 0030):
 
 | Script | What |
 |---|---|
