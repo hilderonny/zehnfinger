@@ -1,0 +1,10 @@
+.starmap{position:relative;border-radius:1rem;overflow:hidden;background:radial-gradient(ellipse at 20% 10%,#1d2d55 0,transparent 55%),radial-gradient(ellipse at 85% 90%,#2a1d4d 0,transparent 50%),#070d1c;border:1px solid #23314d;margin-bottom:1rem}
+.starmap svg{display:block;width:100%;height:auto}
+.starmap .label{font:600 19px system-ui,sans-serif;fill:#DCE6F2;text-anchor:middle}
+.starmap .sub{font:15px system-ui,sans-serif;fill:#8FA3B8;text-anchor:middle}
+.starmap .star-count{fill:#F5C451}
+.starmap .locked .label{fill:#6b7a8d}
+.sky{border-radius:1rem;padding:1.25rem;background:radial-gradient(ellipse at 15% 0%,#1d2d55 0,transparent 55%),radial-gradient(ellipse at 90% 100%,#2a1d4d 0,transparent 50%),#070d1c;position:relative}
+.sky::before{content:'';position:absolute;inset:0;border-radius:1rem;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#cfe,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff,transparent),radial-gradient(1px 1px at 75% 55%,#fff,transparent),radial-gradient(2px 2px at 90% 25%,#ffe9a8,transparent),radial-gradient(1px 1px at 45% 90%,#fff,transparent),radial-gradient(1px 1px at 5% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 65% 40%,#bcd,transparent);opacity:.8}
+.sky .lesson-card{position:relative}
+.screen-world .world-summary,.screen-world h2{position:relative}
