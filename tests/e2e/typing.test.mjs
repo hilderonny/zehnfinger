@@ -315,12 +315,12 @@ test('fj gives stars on the result page and the stage button', async () => {
   await context.close();
 });
 
-test('showcase lists 28 badges and marks the earned ones', async () => {
+test('showcase lists 31 badges and marks the earned ones', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
   await importProgress(page, progressFile({ perfectAtAttempt: 2 }, 5));
   await page.click('#badges-open');
-  assert.equal(await page.locator('.badge').count(), 28);
+  assert.equal(await page.locator('.badge').count(), 31);
   assert.equal(await page.textContent('#badges-total'), 'Bisher getippt: 1.500 Anschläge');
   const earned = await page.locator('.badge.earned').evaluateAll((els) => els.map((el) => /** @type {HTMLElement} */ (el).dataset.badge));
   assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'three-stars-5', 'speed-60', 'keys-1000', 'persevere-1', 'persevere-5']);
@@ -619,6 +619,40 @@ test('Meteoritenschauer: tile after world 1, a typed word gives points, Escape p
   assert.equal(await page.isVisible('#game-again'), true);
   await page.keyboard.press('Escape');
   assert.equal(await page.textContent('#game-tile .game-record'), 'Rekord 0');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Wissenstexte: tile after the course, a typed text enters the collection, which shows it and 29 „?“ (0049)', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  assert.equal(await page.isVisible('#knowledge-tile'), false);
+  await importProgress(page, progressFile({}, 17));
+  assert.equal(await page.textContent('#knowledge-tile'), '📚 Wissenstexte0 von 30 gesammelt');
+  await page.click('#knowledge-tile');
+  assert.equal(await page.locator('.k-card').count(), 30);
+  await page.click('[data-text="krake"]');
+  assert.equal(await page.textContent('#exercise-title'), '📚 Der Krake');
+  assert.equal(await page.isVisible('#show-me'), false);
+  await typeExercise(page);
+  assert.equal(await page.textContent('#result-message'), '🧠 „Der Krake“ ist jetzt in deiner Sammlung.');
+  assert.equal(await page.textContent('#result-praise li'), '1 von 30 Texten gesammelt');
+  assert.equal(await page.isVisible('#result-stars'), false);
+  assert.equal(await page.textContent('#result-next'), 'Nächster Text');
+  const stored = readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress.v2')));
+  assert.deepEqual(stored?.knowledge, ['krake']);
+  assert.equal(Object.keys(stored?.exercises ?? {}).some((id) => id === 'krake'), false);
+  await page.click('#result-back');
+  assert.equal(await page.locator('[data-text="krake"] .k-check').count(), 1);
+  await page.click('#knowledge-collection');
+  assert.equal(await page.locator('.k-mystery').count(), 29);
+  await page.click('[data-text="krake"]');
+  assert.equal(await page.textContent('.k-read h3'), 'Der Krake');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.textContent('#knowledge-title'), '📚 Wissenstexte');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.textContent('#knowledge-tile'), '📚 Wissenstexte1 von 30 gesammelt');
   assert.deepEqual(errors, []);
   await context.close();
 });

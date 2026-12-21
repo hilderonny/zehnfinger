@@ -1,6 +1,6 @@
 // Stars, badges and praise (decisions 0019, 0020, 0024, 0047). Pure; everything is derived from progress.
 import { EXERCISES, WORLDS } from './lessons.js';
-import { MASTER_RUNS, UNLOCK_ACCURACY, isDone, isMasterRun, isMastered, worldRange, worldSummary } from './progress.js';
+import { MASTER_RUNS, UNLOCK_ACCURACY, collectedCount, isDone, isMasterRun, isMastered, worldRange, worldSummary } from './progress.js';
 
 /** @typedef {import('./progress.js').Progress} Progress */
 /** @typedef {import('./progress.js').LessonProgress} LessonProgress */
@@ -97,6 +97,9 @@ export const BADGES = [
   { id: 'keys-1000', icon: '🥉', name: '1.000 Anschläge', howTo: 'Tippe insgesamt 1.000 Anschläge.', target: 1000, count: (p) => p.totalKeystrokes },
   { id: 'keys-10000', icon: '🥈', name: '10.000 Anschläge', howTo: 'Tippe insgesamt 10.000 Anschläge.', target: 10000, count: (p) => p.totalKeystrokes },
   { id: 'keys-50000', icon: '🥇', name: '50.000 Anschläge', howTo: 'Tippe insgesamt 50.000 Anschläge.', target: 50000, count: (p) => p.totalKeystrokes },
+  { id: 'knowledge-5', icon: '📗', name: 'Wissensdurst', howTo: 'Sammle 5 Wissenstexte.', target: 5, count: collectedCount },
+  { id: 'knowledge-15', icon: '📚', name: 'Bücherwurm', howTo: 'Sammle 15 Wissenstexte.', target: 15, count: collectedCount },
+  { id: 'knowledge-30', icon: '🦉', name: 'Weise Eule', howTo: 'Sammle 30 Wissenstexte.', target: 30, count: collectedCount },
   { id: 'persevere-1', icon: '💪', name: 'Drangeblieben', howTo: 'Mach eine Übung fehlerfrei, nachdem du dort Fehler hattest.', target: 1, count: persevered },
   { id: 'persevere-5', icon: '🧗', name: 'Nicht aufgegeben', howTo: 'Schaffe das in 5 Übungen.', target: 5, count: persevered },
   { id: 'persevere-10', icon: '🛡️', name: 'Eiserner Wille', howTo: 'Schaffe das in 10 Übungen.', target: 10, count: persevered },

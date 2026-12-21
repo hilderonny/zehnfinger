@@ -65,6 +65,6 @@ Topic icons: tiere 🐋, weltall 🪐, koerper 🫀, natur 🌋, erfindungen �
 `docs/glossary.md` (Wissenstext, Wissenssammlung, Lesen), `docs/architecture/overview.md` (new modules), `docs/spec.md` (already updated in planning), `docs/status.md`.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app, light and dark, against the mockups
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app, light and dark, against the mockups
+- [x] Docs and `docs/status.md` updated in the same commit

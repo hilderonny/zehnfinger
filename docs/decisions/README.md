@@ -72,3 +72,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0048](0048-hidden-badges.md) | Badges stay hidden („?“) until first progress | accepted |
 | [0049](0049-knowledge-texts.md) | Wissenstexte: own texts, built in, collection „Das weiß ich jetzt“ | accepted |
 | [0050](0050-posture-hint-first-start-only.md) | Posture hint opens automatically only at the first start | accepted |
+| [0051](0051-knowledge-details.md) | Wissenstexte: implementation details | assumption |

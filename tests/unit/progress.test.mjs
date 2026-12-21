@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MASTER_RUNS, UNLOCK_ACCURACY, doneIndex, isMastered, emptyProgress, recordGameRecord, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, lessonSummary, worldSummary, worldUnlocked } from '../../app/src/progress.js';
+import { MASTER_RUNS, UNLOCK_ACCURACY, doneIndex, isMastered, emptyProgress, recordGameRecord, recordKnowledge, collectedCount, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, lessonSummary, worldSummary, worldUnlocked } from '../../app/src/progress.js';
 import { EXERCISES } from '../../app/src/lessons.js';
 import { serializeProgress } from '../../app/src/save-state.js';
 
@@ -208,4 +208,24 @@ test('masterRuns: missing reads as 0, survives a round trip, invalid values are 
   for (const masterRuns of [6, -1, 1.5, '2']) assert.equal(readProgress(json({ ...old, masterRuns })), null, String(masterRuns));
   const progress = recordResult(emptyProgress(), 'fj', result(1, 0, 70));
   assert.deepEqual(readProgress(serializeProgress(progress)), progress);
+});
+
+test('collected Wissenstexte: default, reading, no duplicates, unknown ids kept but not counted (decision 0049)', () => {
+  const json = (/** @type {unknown} */ knowledge) => JSON.stringify({ version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: {}, knowledge });
+  assert.deepEqual(emptyProgress().knowledge, []);
+  assert.deepEqual(readProgress(JSON.stringify({ version: 2, totalKeystrokes: 0, exercises: {} }))?.knowledge, []);
+  assert.deepEqual(readProgress(v1({}))?.knowledge, []);
+  for (const knowledge of [null, 'krake', {}, [1], ['krake', null]]) {
+    assert.equal(readProgress(json(knowledge)), null, JSON.stringify(knowledge));
+  }
+  assert.deepEqual(readProgress(json(['krake', 'krake', 'mond']))?.knowledge, ['krake', 'mond']);
+  const first = recordKnowledge(emptyProgress(), 'krake');
+  assert.equal(first.isNew, true);
+  const second = recordKnowledge(first.progress, 'mond');
+  const again = recordKnowledge(second.progress, 'krake');
+  assert.equal(again.isNew, false);
+  assert.deepEqual(again.progress.knowledge, ['krake', 'mond']);
+  const withUnknown = { ...again.progress, knowledge: ['krake', 'old-name', 'mond'] };
+  assert.equal(collectedCount(withUnknown), 2);
+  assert.deepEqual(readProgress(serializeProgress(withUnknown)), withUnknown);
 });

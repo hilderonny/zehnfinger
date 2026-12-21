@@ -57,3 +57,6 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Schutzschild | `shield`, `SHIELD` | Schutzschild ◆◆◆ | 3 points; a meteor on the ground costs one; empty ends the round. |
 | Welle | `wave`, `waveParams` | Welle n | Group of meteors; each wave is faster and larger. |
 | Spielrekord | `games.meteor.record`, `recordGameRecord` | Rekord n / Neuer Rekord! | Best points of a game; distinct from the lesson Rekord. |
+| Wissenstext | `KNOWLEDGE_TEXTS`, `knowledge-texts.js`, screen `knowledge` | 📚 Wissenstexte | Short factual text to type after the course (decision 0049). |
+| Wissenssammlung | `progress.knowledge`, `recordKnowledge`, screen `collection` | 🧠 Das weiß ich jetzt | Texts typed with at least 90 %; others show as „?“. |
+| Lesen | `renderReading`, screen `reading` | Nochmal tippen | Reading view of a collected text. |

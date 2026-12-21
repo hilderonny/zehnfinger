@@ -6,6 +6,7 @@
   --muted: #5A6B7D;
   --accent: #2F6FB0;
   --error: #B23A3A;
+  --done: #2E8B57;
   --border: #C9D4E0;
   --finger-pinky: #E4DDF3;
   --finger-ring: #D9E4F5;
@@ -21,6 +22,7 @@
   --muted: #8FA3B8;
   --accent: #5CB8E0;
   --error: #E07A7A;
+  --done: #3FBF7F;
   --border: #2A3B52;
   --finger-pinky: #3A3358;
   --finger-ring: #2C3E5E;
@@ -97,6 +99,7 @@ body:not([data-screen="result"]) .screen-result,
 body:not([data-screen="game"]) .screen-game,
 body:not([data-screen="badges"]) .screen-badges,
 body:not([data-screen="certificate"]) .screen-certificate,
+body:not([data-screen="knowledge"]):not([data-screen="collection"]):not([data-screen="reading"]) .screen-knowledge,
 .show-posture .screen { display: none; }
 
 .tile {
@@ -480,3 +483,27 @@ button.danger { background: var(--error); border-color: var(--error); color: var
 .game-actions { justify-content: center; margin-top: 1rem; }
 .game-actions:not(:has(> :not([hidden]))) { display: none; }
 #game-hint[hidden] { display: none; }
+
+/* Wissenstexte (decision 0049, mockups plans/M11-mockups/). */
+.knowledge-tile { background: linear-gradient(135deg, #1d3d3a, var(--space-glow-1)); color: var(--space-text); border-color: #2f5f5a; }
+.knowledge-tile:hover:not(:disabled) { background: linear-gradient(135deg, #1d3d3a, var(--space-glow-1)); filter: brightness(1.15); }
+.knowledge-tile[hidden] { display: none; }
+.knowledge-tile .tile-title { color: var(--space-text); }
+.knowledge-count { color: #7fd6c2; font-size: 0.95rem; margin-left: 1.6rem; }
+.screen-knowledge { max-width: 900px; margin: 0 auto; }
+.k-intro { color: var(--muted); margin: 0.2rem 0 1rem; }
+.k-collect { margin: 0.2rem 0 0.6rem; }
+.k-topic { margin: 1.1rem 0 0.4rem; font-size: 1.05rem; color: var(--accent); }
+.k-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.6rem; }
+button.k-card, .k-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text);
+  font: inherit; text-align: left;
+}
+button.k-card:hover { background: var(--bg); }
+.k-check { color: var(--done); font-weight: 700; }
+.k-mystery { color: var(--muted); justify-content: center; font-size: 1.3rem; min-height: 2.6rem; }
+.k-read { max-width: 640px; margin: 1rem auto; padding: 1.4rem 1.6rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); line-height: 1.6; font-size: 1.1rem; }
+.k-read h3 { margin-top: 0; }
+.k-meta { color: var(--muted); font-size: 0.9rem; }
+.text.knowledge { font-size: 1.35rem; line-height: 1.9; max-width: 900px; }

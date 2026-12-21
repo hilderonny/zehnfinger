@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES, WORLDS } from '../../app/src/lessons.js';
-import { emptyProgress } from '../../app/src/progress.js';
+import { emptyProgress, recordPractice } from '../../app/src/progress.js';
+import { KNOWLEDGE_TEXTS } from '../../app/src/knowledge-texts.js';
 import { BADGES, STAR_SPEED, badgeProgress, bestPassedSpeed, earnedBadgeIds, keystrokeTotalText, perfectText, resultPraise, starsFor } from '../../app/src/rewards.js';
 
 /** @param {Partial<import('../../app/src/progress.js').LessonProgress>} [fields] @returns {import('../../app/src/progress.js').LessonProgress} */
@@ -20,16 +21,34 @@ test('starsFor: 90 % for one star, 95/98 % with minimum speed for two/three', ()
 });
 
 test('every badge has id, icon, name and how-to; none is earned with empty progress', () => {
-  assert.equal(BADGES.length, 28);
-  assert.equal(new Set(BADGES.map((b) => b.id)).size, 28);
+  assert.equal(BADGES.length, 31);
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, 31);
   for (const badge of BADGES) assert.ok(badge.icon && badge.name && badge.howTo, badge.id);
   assert.deepEqual(earnedBadgeIds(emptyProgress()), []);
 });
 
 test('every badge is earned by a finished course with perseverance in every exercise', () => {
   const exercises = Object.fromEntries(EXERCISES.map((l) => [l.id, lesson({ bestAccuracy: 1, bestSpeed: 160, perfectAtAttempt: 2, stars: 3, masterRuns: 5 })]));
-  const progress = { ...emptyProgress(), totalKeystrokes: 50000, exercises };
+  const progress = { ...emptyProgress(), totalKeystrokes: 50000, exercises, knowledge: KNOWLEDGE_TEXTS.map((t) => t.id) };
   assert.deepEqual(earnedBadgeIds(progress), BADGES.map((b) => b.id));
+});
+
+test('knowledge badges count collected known texts (decision 0049)', () => {
+  const ids = KNOWLEDGE_TEXTS.map((t) => t.id);
+  const earned = (/** @type {string[]} */ knowledge) => earnedBadgeIds({ ...emptyProgress(), knowledge });
+  assert.ok(!earned(ids.slice(0, 4)).includes('knowledge-5'));
+  assert.ok(!earned([...ids.slice(0, 4), 'renamed-old-id']).includes('knowledge-5'));
+  assert.ok(earned(ids.slice(0, 5)).includes('knowledge-5'));
+  assert.ok(!earned(ids.slice(0, 14)).includes('knowledge-15'));
+  assert.ok(earned(ids.slice(0, 15)).includes('knowledge-15'));
+  assert.ok(!earned(ids.slice(0, 29)).includes('knowledge-30'));
+  assert.ok(earned(ids).includes('knowledge-30'));
+});
+
+test('speed badges ignore knowledge runs: they leave no exercise entry (decision 0049)', () => {
+  const progress = recordPractice({ ...emptyProgress(), knowledge: ['blauwal'] }, 400);
+  assert.deepEqual(progress.exercises, {});
+  assert.equal(bestPassedSpeed(progress), 0);
 });
 
 test('speed badges count only Wörter exercises passed with 90 % (decision 0033)', () => {

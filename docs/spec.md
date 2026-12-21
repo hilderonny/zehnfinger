@@ -75,4 +75,6 @@ Inhalte:
 | M7 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
 | M8 | Sternenkarte | Übersicht als Reise durchs All: Sternenkarte, Sternensystem, Planet; Zurück-Knöpfe und Pfadangabe. |
 | M9 | Meteoritenschauer | Erstes kleines Spiel: Wörter aus gelernten Tasten fallen als Meteoriten; Punkte und persönlicher Rekord. |
-| später | – | Weitere Spiele, Wissenstexte mit Wissenssammlung (M11); werden geplant, wenn es so weit ist. |
+| M10 | Meisterung | „Gemeistert“ nach 5 schnellen fehlerfreien Läufen. |
+| M11 | Wissenstexte | 30 Sachtexte zum Abtippen nach Kursende; Sammlung „Das weiß ich jetzt“ zum Nachlesen. |
+| später | – | Weitere Spiele; werden geplant, wenn es so weit ist. |

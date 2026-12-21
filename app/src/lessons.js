@@ -6,7 +6,7 @@
 /** @typedef {{id: string, name: string, lessons: Lesson[]}} World */
 
 const LEFT_CAPITALS = [...'QWERTASDFGYXCVB'];
-const RIGHT_CAPITALS = [...'ZUIOPÜHJKLÖNM'];
+const RIGHT_CAPITALS = [...'ZUIOPÜHJKLÖÄNM'];
 
 /**
  * @typedef {object} LessonSpec

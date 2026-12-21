@@ -3,6 +3,7 @@
 import { EXERCISES, learnedChars } from './lessons.js';
 import { starsFor } from './rewards.js';
 import { updateKeyStats } from './key-stats.js';
+import { KNOWLEDGE_BY_ID } from './knowledge-texts.js';
 
 export const UNLOCK_ACCURACY = 0.9;
 /** Meister-Läufe that make an exercise gemeistert (decision 0047). */
@@ -24,7 +25,8 @@ export const MASTER_SPEED = 60;
 
 /**
  * @typedef {{version: 2, totalKeystrokes: number, exercises: Record<string, LessonProgress>,
- *   keys: import('./key-stats.js').KeyStats, games: Games}} Progress
+ *   keys: import('./key-stats.js').KeyStats, games: Games, knowledge: string[]}} Progress
+ * knowledge: ids of collected Wissenstexte in collection order (decision 0049).
  */
 
 /** Personal records of the small games (decision 0040); a game appears after its first round. */
@@ -53,7 +55,7 @@ export const isMastered = (lesson) => (lesson?.masterRuns ?? 0) >= MASTER_RUNS;
 
 /** @returns {Progress} */
 export function emptyProgress() {
-  return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: {} };
+  return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: {}, knowledge: [] };
 }
 
 /**
@@ -115,6 +117,22 @@ export function recordGameRecord(progress, game, points) {
   const previous = progress.games[game]?.record ?? null;
   const record = Math.max(previous ?? 0, points);
   return { progress: { ...progress, games: { ...progress.games, [game]: { record } } }, previous };
+}
+
+/**
+ * Adds a Wissenstext to the collection unless it is in it (decision 0049).
+ * @param {Progress} progress
+ * @param {string} id
+ * @returns {{progress: Progress, isNew: boolean}}
+ */
+export function recordKnowledge(progress, id) {
+  if (progress.knowledge.includes(id)) return { progress, isNew: false };
+  return { progress: { ...progress, knowledge: [...progress.knowledge, id] }, isNew: true };
+}
+
+/** Collected Wissenstexte that the app knows; unknown stored ids are kept but not counted (decision 0049). @param {Progress} progress */
+export function collectedCount(progress) {
+  return progress.knowledge.filter((id) => Object.hasOwn(KNOWLEDGE_BY_ID, id)).length;
 }
 
 /** @param {Progress} progress @param {number} index */
@@ -295,6 +313,18 @@ function readGames(value) {
 }
 
 /**
+ * Checks stored collected Wissenstexte; missing reads as empty, anything but an array of strings as null.
+ * Duplicates are dropped (decision 0049).
+ * @param {unknown} value
+ * @returns {string[]|null}
+ */
+function readKnowledge(value) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || !value.every((id) => typeof id === 'string')) return null;
+  return [...new Set(/** @type {string[]} */ (value))];
+}
+
+/**
  * Reads stored or imported progress; version 1 is migrated. Null if it is invalid or of another version.
  * @param {string|null} json
  * @returns {Progress|null}
@@ -307,8 +337,9 @@ export function readProgress(json) {
       const entries = readEntries(data.exercises, (id) => EXERCISE_IDS.has(id));
       const keys = readKeys(data.keys);
       const games = readGames(data.games);
-      return entries && keys && games
-        && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys, games };
+      const knowledge = readKnowledge(data.knowledge);
+      return entries && keys && games && knowledge
+        && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys, games, knowledge };
     }
     if (data.version !== 1) return null;
     const entries = readEntries(data.lessons, (id) => Object.hasOwn(V1_MIGRATION, id));
@@ -319,7 +350,7 @@ export function readProgress(json) {
       const target = V1_MIGRATION[id];
       exercises[target] = exercises[target] ? mergeEntries(exercises[target], entry) : entry;
     }
-    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises, keys: {}, games: {} };
+    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises, keys: {}, games: {}, knowledge: [] };
   } catch {
     return null;
   }

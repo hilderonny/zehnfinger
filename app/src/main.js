@@ -1,10 +1,10 @@
-// Wires screens (star map, star system, planet, exercise, result, game, badges, certificate), intro card, settings dialog, keyboard input and posture hint to the DOM.
+// Wires screens (star map, star system, planet, exercise, result, game, badges, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
 import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { generateAdaptiveExercise, generateExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
-import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordPractice, recordResult, worldUnlocked } from './progress.js';
+import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordKnowledge, recordPractice, recordResult, worldUnlocked } from './progress.js';
 import { practiceChars, weakestKeys } from './key-stats.js';
 import { loadPostureSeen, loadProgress, loadSound, savePostureSeen, saveProgress, saveSound } from './storage.js';
 import { playTone, setSoundEnabled } from './audio.js';
@@ -24,8 +24,10 @@ import { mountGhostFingers } from './ghost-view.js';
 import { renderCertificate } from './certificate-view.js';
 import { destroyedText, gameWords } from './meteor-game.js';
 import { mountMeteorGame } from './meteor-view.js';
+import { KNOWLEDGE_BY_ID, nextKnowledgeText } from './knowledge-texts.js';
+import { renderChoice, renderCollection, renderReading, tileCountText } from './knowledge-view.js';
 
-/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'game'|'badges'|'certificate'} Screen */
+/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'game'|'badges'|'certificate'|'knowledge'|'collection'|'reading'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -72,6 +74,7 @@ function showOverview() {
   delete flight.worldIndex;
   renderAdaptiveTile(/** @type {HTMLButtonElement} */ (byId('adaptive-tile')), weakKeys());
   renderGameTile();
+  renderKnowledgeTile();
   byId('certificate-open').hidden = !earnedBadgeIds(progress).includes('course');
   showScreen('lessons');
 }
@@ -199,8 +202,9 @@ function openExercise(text, title, stageHintText) {
   stageHint.textContent = stageHintText;
   stageHint.hidden = !stageHintText;
   byId('show-me').hidden = !stageHintText;
+  textElement.classList.toggle('knowledge', current.kind === 'knowledge');
   renderKeyboard(keyboardElement, keysOfText(session.text));
-  const back = current.kind === 'course' ? `← ${planetName(planetId)}` : '← Sternenkarte';
+  const back = current.kind === 'course' ? `← ${planetName(planetId)}` : current.kind === 'knowledge' ? 'Wissenstexte' : '← Sternenkarte';
   byId('exercise-back').textContent = back;
   byId('result-back').textContent = back;
   stopDemo();
@@ -208,9 +212,10 @@ function openExercise(text, title, stageHintText) {
   showScreen('exercise');
 }
 
-/** Back from an exercise or its result: course runs to their planet, adaptive runs to the star map. */
+/** Back from an exercise or its result: course runs to their planet, Wissenstexte to their choice, adaptive runs to the star map. */
 function leaveRun() {
   if (current.kind === 'course') showPlanet(planetId);
+  else if (current.kind === 'knowledge') showKnowledge();
   else showOverview();
 }
 
@@ -261,6 +266,7 @@ function finishExercise() {
   const score = scoreSession(session);
   const badgesBefore = earnedBadgeIds(progress);
   /** @type {ReturnType<typeof resultPraise>|null} */ let praise = null;
+  let newlyCollected = false;
   if (current.kind === 'course') {
     const exerciseId = EXERCISES[current.index].id;
     praise = resultPraise(progress.exercises[exerciseId], { ...score, errorCount: session.errorCount });
@@ -268,7 +274,13 @@ function finishExercise() {
     progress = recordResult(progress, exerciseId, { ...score, textLength: session.text.length, errorCount: session.errorCount });
     flight = { ...flight, ...newlyOpened(before, progress) };
   } else {
+    // Adaptive runs and Wissenstexte add only keystrokes and key statistics (decisions 0026, 0049).
     progress = recordPractice(progress, session.text.length);
+    if (current.kind === 'knowledge' && score.accuracy >= UNLOCK_ACCURACY) {
+      const recorded = recordKnowledge(progress, current.id);
+      progress = recorded.progress;
+      newlyCollected = recorded.isNew;
+    }
   }
   progress = recordKeyStats(progress, session.text, session.errorPositions);
   saveProgress(progress);
@@ -276,7 +288,7 @@ function finishExercise() {
   const now = performance.now();
   const showBreak = breakDue(breakTimer, now);
   if (showBreak) breakTimer = createBreakTimer(now);
-  renderResult(score, current, progress, praise, newBadges, showBreak);
+  renderResult(score, current, progress, praise, newBadges, showBreak, newlyCollected);
   playTone(score.accuracy >= UNLOCK_ACCURACY ? 'pass' : 'fail');
   showScreen('result');
 }
@@ -293,6 +305,44 @@ function renderGameTile() {
   line.className = 'game-record';
   line.textContent = record === undefined ? '' : `Rekord ${record}`;
   tile.replaceChildren(title, ...(record === undefined ? [] : [line]));
+}
+
+/** Tile „Wissenstexte“: shown once the course is complete (decision 0049). */
+function renderKnowledgeTile() {
+  const tile = byId('knowledge-tile');
+  tile.hidden = !earnedBadgeIds(progress).includes('course');
+  const title = document.createElement('span');
+  title.className = 'tile-title';
+  title.textContent = '📚 Wissenstexte';
+  const line = document.createElement('span');
+  line.className = 'knowledge-count';
+  line.textContent = tileCountText(progress);
+  tile.replaceChildren(title, line);
+}
+
+/** Choice screen of the Wissenstexte. */
+function showKnowledge() {
+  renderChoice(progress, { onBack: showOverview, onCollection: showCollection, onText: startKnowledge });
+  showScreen('knowledge');
+}
+
+/** Collection „Das weiß ich jetzt“. */
+function showCollection() {
+  renderCollection(progress, { onBack: showKnowledge, onRead: showReading });
+  showScreen('collection');
+}
+
+/** Reading view of a collected text. @param {string} id */
+function showReading(id) {
+  renderReading(id, { onBack: showCollection, onType: () => startKnowledge(id) });
+  showScreen('reading');
+}
+
+/** Types a Wissenstext: no stage hint, no „Zeig's mir“ (decision 0049). @param {string} id */
+function startKnowledge(id) {
+  current = { kind: 'knowledge', id };
+  const text = KNOWLEDGE_BY_ID[id];
+  openExercise(text.text, `📚 ${text.title}`, '');
 }
 
 const game = mountMeteorGame({
@@ -377,6 +427,8 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && screen() !== 'lessons') {
     if (screen() === 'exercise' || screen() === 'result') leaveRun();
     else if (screen() === 'planet') leavePlanet();
+    else if (screen() === 'collection') showKnowledge();
+    else if (screen() === 'reading') showCollection();
     else showOverview();
     return;
   }
@@ -398,8 +450,16 @@ byId('show-me').addEventListener('click', () => {
   startDemo();
 });
 byId('result-back').addEventListener('click', leaveRun);
-byId('result-again').addEventListener('click', () => (current.kind === 'course' ? startExercise(current.index) : startAdaptive()));
-byId('result-next').addEventListener('click', () => { if (current.kind === 'course') startExercise(current.index + 1); });
+byId('result-again').addEventListener('click', () => {
+  if (current.kind === 'course') startExercise(current.index);
+  else if (current.kind === 'knowledge') startKnowledge(current.id);
+  else startAdaptive();
+});
+byId('result-next').addEventListener('click', () => {
+  if (current.kind === 'course') startExercise(current.index + 1);
+  else if (current.kind === 'knowledge') startKnowledge(nextKnowledgeText(current.id, progress.knowledge).id);
+});
+byId('knowledge-tile').addEventListener('click', showKnowledge);
 byId('adaptive-tile').addEventListener('click', startAdaptive);
 byId('game-tile').addEventListener('click', startGame);
 byId('game-again').addEventListener('click', startGame);
@@ -456,6 +516,8 @@ initSaveState(() => progress, (imported) => {
   if (screen() === 'lessons') showOverview();
   if (screen() === 'world') showWorld(worldIndex);
   if (screen() === 'planet') showPlanet(planetId);
+  if (screen() === 'knowledge') showKnowledge();
+  if (screen() === 'collection') showCollection();
 });
 
 const soundButton = byId('sound-toggle');

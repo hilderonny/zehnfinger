@@ -3,21 +3,24 @@ import { EXERCISES } from './lessons.js';
 import { MASTER_RUNS, MASTER_SPEED, UNLOCK_ACCURACY, isUnlocked } from './progress.js';
 import { BADGES, starText } from './rewards.js';
 import { percent } from './lesson-overview-view.js';
+import { KNOWLEDGE_BY_ID } from './knowledge-texts.js';
+import { collectedText } from './knowledge-view.js';
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** @typedef {{kind: 'course', index: number} | {kind: 'adaptive', keys: string[]}} Run */
+/** @typedef {{kind: 'course', index: number} | {kind: 'adaptive', keys: string[]} | {kind: 'knowledge', id: string}} Run */
 
 /**
  * @param {{accuracy: number, speed: number}} score
  * @param {Run} run
  * @param {import('./progress.js').Progress} progress progress after recording this result
- * @param {ReturnType<typeof import('./rewards.js').resultPraise>|null} praise null for an adaptive run
+ * @param {ReturnType<typeof import('./rewards.js').resultPraise>|null} praise null for an adaptive or knowledge run
  * @param {string[]} newBadgeIds badges earned by this attempt
  * @param {boolean} showBreak
+ * @param {boolean} [newlyCollected] a knowledge run put its text into the collection (decision 0049)
  */
-export function renderResult(score, run, progress, praise, newBadgeIds, showBreak) {
+export function renderResult(score, run, progress, praise, newBadgeIds, showBreak, newlyCollected = false) {
   const stars = byId('result-stars');
   stars.textContent = praise ? starText(praise.stars) : '';
   stars.hidden = !praise;
@@ -26,7 +29,8 @@ export function renderResult(score, run, progress, praise, newBadgeIds, showBrea
   byId('result-speed').textContent = `Tempo: ${score.speed} Anschläge/Min.`;
   const last = run.kind === 'course' && run.index === EXERCISES.length - 1;
   byId('result-title').textContent = praise?.mastered ? 'Gemeistert!' : 'Geschafft!';
-  byId('result-message').textContent = run.kind === 'adaptive' ? `Geübt: ${run.keys.join(' ')}`
+  byId('result-message').textContent = run.kind === 'knowledge' ? knowledgeMessage(score.accuracy, run.id, newlyCollected)
+    : run.kind === 'adaptive' ? `Geübt: ${run.keys.join(' ')}`
     : score.accuracy < UNLOCK_ACCURACY ? 'Noch einmal üben?'
     : praise?.mastered ? `Diese Übung sitzt. Du hast sie ${MASTER_RUNS}-mal fehlerfrei und flink getippt.`
     : praise?.comeback ? 'Geschafft – du bist drangeblieben!'
@@ -35,6 +39,7 @@ export function renderResult(score, run, progress, praise, newBadgeIds, showBrea
   /** @type {{text: string, master?: boolean}[]} */ const lines = [];
   if (praise?.mastered) lines.push({ text: '🏆 Übung gemeistert', master: true });
   else if (praise?.masterRun) lines.push({ text: `🏆 Meister-Lauf ${praise.masterRun} von ${MASTER_RUNS}`, master: true });
+  if (newlyCollected) lines.push({ text: collectedText(progress) });
   if (praise?.record) lines.push({ text: 'Neuer Rekord!' });
   if (praise && praise.fewerErrors > 0) lines.push({ text: `${praise.fewerErrors} Fehler weniger als beim letzten Mal!` });
   for (const badge of BADGES.filter((b) => newBadgeIds.includes(b.id))) lines.push({ text: `${badge.icon} Neues Abzeichen: ${badge.name}` });
@@ -50,5 +55,13 @@ export function renderResult(score, run, progress, praise, newBadgeIds, showBrea
   }));
 
   byId('result-break').hidden = !showBreak;
-  byId('result-next').hidden = run.kind === 'adaptive' || last || !isUnlocked(progress, run.index + 1);
+  const next = byId('result-next');
+  next.textContent = run.kind === 'knowledge' ? 'Nächster Text' : 'Nächste Übung';
+  next.hidden = run.kind === 'adaptive' || (run.kind === 'course' && (last || !isUnlocked(progress, run.index + 1)));
+}
+
+/** Message after a Wissenstext (decision 0049). @param {number} accuracy @param {string} id @param {boolean} newlyCollected */
+function knowledgeMessage(accuracy, id, newlyCollected) {
+  if (accuracy < UNLOCK_ACCURACY) return 'Mit 90 % Genauigkeit kommt der Text in deine Sammlung.';
+  return newlyCollected ? `🧠 „${KNOWLEDGE_BY_ID[id].title}“ ist jetzt in deiner Sammlung.` : 'Schon in deiner Sammlung.';
 }

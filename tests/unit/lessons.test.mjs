@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES, WORLDS, exerciseTitle, learnedChars } from '../../app/src/lessons.js';
+import { keyHint } from '../../app/src/layout.js';
 
 test('six worlds with 7/5/25/18/12/8 exercises, 75 in all, unique ids', () => {
   assert.deepEqual(WORLDS.map((w) => w.name), ['Grundreihe', 'Zeigefinger-Strecke', 'Obere Reihe', 'Untere Reihe', 'Sonderzeichen', 'Großbuchstaben']);
@@ -42,4 +43,11 @@ test('exerciseTitle names world, lesson and stage', () => {
   assert.equal(exerciseTitle(byId('ei-move-1')), 'Obere Reihe · e i · Bewegung e');
   assert.equal(exerciseTitle(byId('fj')), 'Grundreihe · f j');
   assert.equal(byId('shiftR-move-1').label, 'Bewegung ⇧');
+});
+
+test('capital Ä is learned in Shift links and typed with the left Shift (decision 0049)', () => {
+  const index = EXERCISES.findIndex((e) => e.id === 'shiftL-new');
+  assert.ok(learnedChars(index).has('Ä'));
+  assert.ok(!learnedChars(index - 1).has('Ä'));
+  assert.equal(keyHint('Ä'), 'Großes Ä: linker kleiner Finger hält Umschalt, rechter kleiner Finger tippt');
 });
