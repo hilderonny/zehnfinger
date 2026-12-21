@@ -1,4 +1,6 @@
-# M5: Adaptive practice of weak keys
+# M7: Adaptive practice of weak keys
+
+> Planned before M5/M6 (decision 0029). Before implementing, adapt lesson indices, `practiceChars` and the overview tile to the course structure of M6.
 
 ## 0. Read first
 1. `docs/status.md`, `docs/decisions/README.md`; decisions 0009, 0017, 0019, 0024, 0026. `docs/architecture/overview.md`, `docs/architecture/testing.md`.
@@ -44,7 +46,7 @@
 ## 5. Docs
 - `docs/architecture/overview.md`: `key-stats.js`, adaptive flow, `keys` in progress.
 - `docs/glossary.md`: Adaptive Übung (`generateAdaptiveExercise`, „Schwachstellen üben“), Schwachstelle (`weakestKeys`), Tastenstatistik (`keys`).
-- `docs/status.md`: M5 done; all planned milestones done, later stages need planning.
+- `docs/status.md`: M7 done; all planned milestones done, later stages need planning.
 
 ## 6. Acceptance
 - [ ] `npm run check` green

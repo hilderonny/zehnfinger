@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-20
+- **Note:** lesson order to be replaced by the course in worlds of 0028 (M6).
 
 ## Context
 Details of the course from 0009, decided while planning M2.

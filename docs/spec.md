@@ -51,6 +51,7 @@ Inhalte:
 - Keine Lehrer- oder Klassenverwaltung.
 - Keine Werbung, kein Tracking, keine Analysedienste.
 - Kein Tippen über Touch-Bildschirmtastaturen; ohne Hardware-Tastatur erscheint ein Hinweis.
+- Keine besonderen Barrierefreiheitsfunktionen (z. B. reduzierte Bewegung, Bildschirmleser); nicht die Zielgruppe.
 ## Technische Vorgaben
 - Läuft als PWA auf GitHub Pages.
 - Geräte: aktuelle Desktop-Browser (Chrome, Edge, Firefox, Safari) auf Windows, Mac, Linux und Chromebook. Tablets mit Tastatur sind nicht gezielt getestet.
@@ -69,5 +70,7 @@ Inhalte:
 | M2 | Lektionskurs | Lektionsfolge, erzeugte Texte aus Wortliste, Auswertung (Tempo, Fehler), gespeicherter Fortschritt, Freischalten ab 90 %. |
 | M3 | Speicherstand und Feinschliff | Export/Import, abschaltbare Töne, Hinweis ohne Tastatur. Kern vollständig. |
 | M4 | Belohnungen | Sterne, Abzeichen mit Vitrine, persönliche Rekorde, Pausen-Hinweis, Urkunde. |
-| M5 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
+| M5 | Einstellungen | Einstellungsdialog mit Farbschema, Ton, Speicherstand und „Von vorn beginnen“. |
+| M6 | Kurs in Welten | Lektionen in Welten (Grundreihe, Zeigefinger-Strecke, obere und untere Reihe, Sonderzeichen, Großbuchstaben); pro neuer Taste Stufen von der Bewegung bis zu Wörtern; durchsichtige Finger machen Bewegungen vor; bisheriger Fortschritt bleibt erhalten. |
+| M7 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
 | später | – | Sternenkarte, Spiele, Statistik-Verlauf, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |

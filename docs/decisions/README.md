@@ -48,3 +48,6 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0024](0024-reward-rules.md) | Reward rules: stars, records, break hint, one milestone | accepted |
 | [0025](0025-m4-implementation-details.md) | M4 implementation details | assumption |
 | [0026](0026-adaptive-practice.md) | Adaptive practice of weak keys | accepted |
+| [0027](0027-settings-dialog-and-reset.md) | Settings dialog and reset | accepted |
+| [0028](0028-course-in-worlds-with-stages.md) | Course in worlds with stages and ghost fingers | accepted |
+| [0029](0029-roadmap-after-m4.md) | Milestone order after M4; accessibility is not a goal | accepted |
