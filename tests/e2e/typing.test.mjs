@@ -57,7 +57,7 @@ async function typeExercise(page) {
   for (const char of text) await typeChar(page, char);
 }
 
-test('posture hint shows first and blocks typing until closed', async () => {
+test('posture hint shows on the first start only and blocks typing until closed', async () => {
   const { context, page, errors } = await open();
   assert.equal(await page.isVisible('text=So sitzt du richtig'), true);
   assert.equal(await page.isVisible('#lessons'), false);
@@ -67,6 +67,9 @@ test('posture hint shows first and blocks typing until closed', async () => {
   await page.click('#posture-open');
   assert.equal(await page.isVisible('#posture'), true);
   await page.click('#posture-start');
+  assert.equal(await page.isVisible('#lessons'), true);
+  await page.reload();
+  assert.equal(await page.isVisible('#posture'), false);
   assert.equal(await page.isVisible('#lessons'), true);
   assert.deepEqual(errors, []);
   await context.close();
@@ -121,7 +124,6 @@ test('playing fj shows the result, opens dk, and keeps it after reload', async (
   assert.equal(await page.isVisible('#planet'), true);
   assert.equal(await page.isEnabled('[data-exercise="dk"]'), true);
   await page.reload();
-  await page.click('#posture-start');
   assert.match(await page.textContent('[data-world="w1"]') ?? '', /1\/7 geschafft/);
   await page.click('[data-world="w1"]');
   assert.equal(await page.isEnabled('[data-exercise="dk"]'), true);
@@ -142,7 +144,6 @@ test('progress from the legacy key is migrated; an old tab writing it cannot ove
   await page.evaluate((saved) => localStorage.setItem('zehnfinger.progress.v2', JSON.stringify(saved)),
     { version: 2, totalKeystrokes: 200, exercises, keys: {} });
   await page.reload();
-  await page.click('#posture-start');
   assert.match(await page.textContent('[data-world="w1"]') ?? '', /2\/7 geschafft/);
   assert.deepEqual(errors, []);
   await context.close();
@@ -237,7 +238,6 @@ test('import asks first; cancel keeps the state, replace unlocks and survives re
   await page.click('#settings-close');
   assert.equal(await page.isEnabled('[data-exercise="dk"]'), true);
   await page.reload();
-  await page.click('#posture-start');
   await page.click('[data-world="w1"]');
   assert.equal(await page.isEnabled('[data-exercise="dk"]'), true);
   assert.deepEqual(errors, []);
@@ -431,7 +431,6 @@ test('reset: cancel keeps progress, backup downloads, „Alles löschen“ reset
   await page.click('[data-world="w1"]');
   assert.equal(await page.isDisabled('[data-exercise="dk"]'), true);
   await page.reload();
-  await page.click('#posture-start');
   await page.click('[data-world="w1"]');
   assert.equal(await page.isDisabled('[data-exercise="dk"]'), true);
   assert.equal(await page.getAttribute('html', 'data-theme'), theme);

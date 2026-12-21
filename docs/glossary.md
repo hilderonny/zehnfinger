@@ -32,7 +32,7 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Bildschirmtastatur | `renderKeyboard` (`keyboard-view.js`) | – | Keyboard picture showing the next key and finger. |
 | Farbschema | `theme` | Hell / Dunkel | Light or dark theme (0013). |
 | Erhebung | `BUMP_KEYS` | – | Tactile bump on f and j for the home position. |
-| Haltungshinweis | `posture` | So sitzt du richtig / Haltung | Posture guidance shown at start. |
+| Haltungshinweis | `posture` | So sitzt du richtig / Haltung | Posture guidance shown at the first start (0050). |
 | Wortliste | `WORDS` (`word-list.js`) | – | Built-in list of child-friendly German words. |
 | Speicherstand | `save-state.js`, `readProgress`, `exportFileName` | Speicherstand | Progress file for moving between devices (0022). |
 | Einstellungen | `#settings` | ⚙ Einstellungen | Dialog with theme, sound, save state and reset (0027). |

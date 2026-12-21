@@ -25,3 +25,15 @@ export function loadSound() {
 export function saveSound(on) {
   localStorage.setItem(SOUND_STORAGE_KEY, on ? 'on' : 'off');
 }
+
+/** Set once the posture hint was closed; the hint then no longer opens at start (decision 0050). */
+export const POSTURE_SEEN_STORAGE_KEY = 'zehnfinger.posture-seen';
+
+/** @returns {boolean} */
+export function loadPostureSeen() {
+  return localStorage.getItem(POSTURE_SEEN_STORAGE_KEY) === 'yes';
+}
+
+export function savePostureSeen() {
+  localStorage.setItem(POSTURE_SEEN_STORAGE_KEY, 'yes');
+}

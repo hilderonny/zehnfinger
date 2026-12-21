@@ -6,7 +6,7 @@ import { generateAdaptiveExercise, generateExercise } from './text-generator.js'
 import { scoreSession } from './scoring.js';
 import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordPractice, recordResult, worldUnlocked } from './progress.js';
 import { practiceChars, weakestKeys } from './key-stats.js';
-import { loadProgress, loadSound, saveProgress, saveSound } from './storage.js';
+import { loadPostureSeen, loadProgress, loadSound, savePostureSeen, saveProgress, saveSound } from './storage.js';
 import { playTone, setSoundEnabled } from './audio.js';
 import { exportProgress, initSaveState, resetSaveMessage } from './save-state-view.js';
 import { resetWarningText } from './save-state.js';
@@ -493,6 +493,7 @@ function closePosture() {
   blurActive();
   postureElement.hidden = true;
   document.body.classList.remove('show-posture');
+  savePostureSeen();
 }
 
 function openPosture() {
@@ -508,7 +509,7 @@ byId('posture-open').addEventListener('click', (event) => {
   /** @type {HTMLElement} */ (event.currentTarget).blur();
 });
 
-openPosture();
+if (!loadPostureSeen()) openPosture();
 showOverview();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

@@ -11,6 +11,8 @@ After M1 the owner found the fully coloured keyboard distracting, missed the tac
 - `f` and `j` (`BUMP_KEYS`) show a small bar like the real tactile bump.
 - A posture hint („So sitzt du richtig“: sitting, arms, wrists, curved fingers on the home row, bumps, thumbs, eyes on the screen) shows at every app start and hides the exercise; typing is blocked until „Los geht's“ or Enter. The header button „Haltung“ reopens it. (Every start and the reopen button are Claude's assumptions.)
 
+Note: since 0050 the hint opens automatically only at the first start.
+
 ## Rationale
 Fewer colours focus on what is practised; correct posture from the first keystroke prevents bad habits.
 
