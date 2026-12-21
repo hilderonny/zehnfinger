@@ -2,16 +2,17 @@
 import { EXERCISES, LESSON_BY_ID, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
-import { generateExercise } from './text-generator.js';
+import { generateAdaptiveExercise, generateExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
-import { UNLOCK_ACCURACY, emptyProgress, recordResult } from './progress.js';
+import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordKeyStats, recordPractice, recordResult } from './progress.js';
+import { practiceChars, weakestKeys } from './key-stats.js';
 import { loadProgress, loadSound, saveProgress, saveSound } from './storage.js';
 import { playTone, setSoundEnabled } from './audio.js';
 import { exportProgress, initSaveState, resetSaveMessage } from './save-state-view.js';
 import { resetWarningText } from './save-state.js';
 import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
-import { renderLessonOverview } from './lesson-overview-view.js';
+import { renderAdaptiveTile, renderLessonOverview } from './lesson-overview-view.js';
 import { renderResult } from './result-view.js';
 import { renderWorld } from './world-view.js';
 import { earnedBadgeIds, resultPraise } from './rewards.js';
@@ -34,7 +35,7 @@ const themeButton = byId('theme-toggle');
 const postureElement = byId('posture');
 
 let progress = loadProgress();
-let exerciseIndex = 0;
+/** @type {import('./result-view.js').Run} */ let current = { kind: 'course', index: 0 };
 let worldIndex = 0;
 let session = createSession('');
 let breakTimer = createBreakTimer(performance.now());
@@ -56,8 +57,12 @@ function showScreen(name) {
   document.body.dataset.screen = name;
 }
 
+/** Weak keys among the characters learned up to the highest done exercise (decision 0026). */
+const weakKeys = () => weakestKeys(progress.keys, practiceChars(progress));
+
 function showOverview() {
   renderLessonOverview(byId('lesson-tiles'), progress, showWorld);
+  renderAdaptiveTile(/** @type {HTMLButtonElement} */ (byId('adaptive-tile')), weakKeys());
   byId('certificate-open').hidden = !earnedBadgeIds(progress).includes('course');
   showScreen('lessons');
 }
@@ -122,19 +127,47 @@ function startExercise(index, skipIntro = false) {
     openIntro(exercise.lessonId);
     return;
   }
-  exerciseIndex = index;
+  current = { kind: 'course', index };
   worldIndex = exercise.worldIndex;
-  session = createSession(generateExercise(index, Math.random));
-  byId('exercise-title').textContent = exerciseTitle(exercise);
+  const move = exercise.kind === 'move';
+  openExercise(generateExercise(index, Math.random), exerciseTitle(exercise), move ? moveHint(exercise.keys[0]) : '');
+  if (move) startDemo();
+}
+
+/** Adaptive exercise of the current weak keys; none left → overview (decision 0026). */
+function startAdaptive() {
+  const keys = weakKeys();
+  if (keys.length === 0) {
+    showOverview();
+    return;
+  }
+  current = { kind: 'adaptive', keys };
+  openExercise(generateAdaptiveExercise(keys, doneIndex(progress), Math.random), `Schwachstellen · ${keys.join(' ')}`, '');
+}
+
+/**
+ * Shows the exercise screen for a text; a stage hint also shows „Zeig's mir“.
+ * @param {string} text
+ * @param {string} title
+ * @param {string} stageHintText
+ */
+function openExercise(text, title, stageHintText) {
+  session = createSession(text);
+  byId('exercise-title').textContent = title;
   const stageHint = byId('stage-hint');
-  stageHint.textContent = exercise.kind === 'move' ? moveHint(exercise.keys[0]) : '';
-  stageHint.hidden = exercise.kind !== 'move';
-  byId('show-me').hidden = exercise.kind !== 'move';
+  stageHint.textContent = stageHintText;
+  stageHint.hidden = !stageHintText;
+  byId('show-me').hidden = !stageHintText;
   renderKeyboard(keyboardElement, keysOfText(session.text));
   stopDemo();
   renderExercise();
   showScreen('exercise');
-  if (exercise.kind === 'move') startDemo();
+}
+
+/** Back from an exercise or its result: course runs to their world, adaptive runs to the overview. */
+function leaveRun() {
+  if (current.kind === 'course') showWorld(worldIndex);
+  else showOverview();
 }
 
 /** Vormachen: the ghost fingers type the next 4–6 characters; the cursor stays (decision 0028). */
@@ -182,20 +215,22 @@ function renderExercise() {
 
 function finishExercise() {
   const score = scoreSession(session);
-  const exerciseId = EXERCISES[exerciseIndex].id;
-  const praise = resultPraise(progress.exercises[exerciseId], { ...score, errorCount: session.errorCount });
   const badgesBefore = earnedBadgeIds(progress);
-  progress = recordResult(progress, exerciseId, {
-    ...score,
-    textLength: session.text.length,
-    errorCount: session.errorCount,
-  });
+  /** @type {ReturnType<typeof resultPraise>|null} */ let praise = null;
+  if (current.kind === 'course') {
+    const exerciseId = EXERCISES[current.index].id;
+    praise = resultPraise(progress.exercises[exerciseId], { ...score, errorCount: session.errorCount });
+    progress = recordResult(progress, exerciseId, { ...score, textLength: session.text.length, errorCount: session.errorCount });
+  } else {
+    progress = recordPractice(progress, session.text.length);
+  }
+  progress = recordKeyStats(progress, session.text, session.errorPositions);
   saveProgress(progress);
   const newBadges = earnedBadgeIds(progress).filter((id) => !badgesBefore.includes(id));
   const now = performance.now();
   const showBreak = breakDue(breakTimer, now);
   if (showBreak) breakTimer = createBreakTimer(now);
-  renderResult(score, exerciseIndex, progress, praise, newBadges, showBreak);
+  renderResult(score, current, progress, praise, newBadges, showBreak);
   playTone(score.accuracy >= UNLOCK_ACCURACY ? 'pass' : 'fail');
   showScreen('result');
 }
@@ -212,7 +247,7 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (event.key === 'Escape' && screen() !== 'lessons') {
-    if (screen() === 'exercise' || screen() === 'result') showWorld(worldIndex);
+    if (screen() === 'exercise' || screen() === 'result') leaveRun();
     else showOverview();
     return;
   }
@@ -228,14 +263,15 @@ document.addEventListener('keydown', (event) => {
   if (session.done) finishExercise();
 });
 
-byId('exercise-back').addEventListener('click', () => showWorld(worldIndex));
+byId('exercise-back').addEventListener('click', leaveRun);
 byId('show-me').addEventListener('click', () => {
   blurActive();
   startDemo();
 });
-byId('result-back').addEventListener('click', () => showWorld(worldIndex));
-byId('result-again').addEventListener('click', () => startExercise(exerciseIndex));
-byId('result-next').addEventListener('click', () => startExercise(exerciseIndex + 1));
+byId('result-back').addEventListener('click', leaveRun);
+byId('result-again').addEventListener('click', () => (current.kind === 'course' ? startExercise(current.index) : startAdaptive()));
+byId('result-next').addEventListener('click', () => { if (current.kind === 'course') startExercise(current.index + 1); });
+byId('adaptive-tile').addEventListener('click', startAdaptive);
 byId('world-back').addEventListener('click', showOverview);
 byId('intro-start').addEventListener('click', () => {
   introDialog.close();

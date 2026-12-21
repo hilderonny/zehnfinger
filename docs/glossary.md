@@ -42,4 +42,6 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Gemeistert | `masteryText` | Gemeistert | Lesson typed without errors at least once. |
 | Pausen-Hinweis | `breakDue` (`break-timer.js`) | Zeit für eine Pause! | Shown on the result page after 15 min of practice. |
 | Urkunde | `renderCertificate` | Zehnfinger-Diplom / Urkunde | Printable certificate after the course; name not stored. |
-| Adaptive Übung | `adaptiveExercise` | Schwachstellen üben | Exercise built from error-prone keys. |
+| Adaptive Übung | `generateAdaptiveExercise`, `#adaptive-tile` | Schwachstellen üben | Exercise built from the weak keys (decision 0026). |
+| Schwachstelle | `weakestKeys` | Schwachstellen · k ö g | Key with the highest error rate among the practised keys. |
+| Tastenstatistik | `keys`, `updateKeyStats` | – | Weighted hits and errors per key in the progress. |

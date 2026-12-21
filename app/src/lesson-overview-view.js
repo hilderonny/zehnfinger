@@ -44,3 +44,17 @@ export function renderLessonOverview(container, progress, onOpen) {
     }),
   );
 }
+
+/**
+ * Tile „Schwachstellen üben“ with the weak keys; hidden without weak keys (decision 0026).
+ * @param {HTMLButtonElement} tile
+ * @param {string[]} weakKeys
+ */
+export function renderAdaptiveTile(tile, weakKeys) {
+  tile.hidden = weakKeys.length === 0;
+  tile.replaceChildren(span('tile-title', 'Schwachstellen üben'), ...weakKeys.map((key) => {
+    const kbd = document.createElement('kbd');
+    kbd.textContent = key;
+    return kbd;
+  }));
+}

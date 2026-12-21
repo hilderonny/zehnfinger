@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNLOCK_ACCURACY, emptyProgress, isDone, isUnlocked, parseProgress, readProgress, recordResult, worldSummary, worldUnlocked } from '../../app/src/progress.js';
+import { UNLOCK_ACCURACY, doneIndex, emptyProgress, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, worldSummary, worldUnlocked } from '../../app/src/progress.js';
 import { EXERCISES } from '../../app/src/lessons.js';
+import { serializeProgress } from '../../app/src/save-state.js';
 
 /** @param {number} accuracy @param {number} errorCount @param {number} [speed] */
 const result = (accuracy, errorCount, speed = 50) => ({ accuracy, speed, textLength: 80, errorCount });
@@ -122,4 +123,32 @@ test('entries from before M4 without stars read with derived stars; invalid star
   assert.equal(readProgress(json(old))?.exercises.fj.stars, 2);
   assert.equal(readProgress(json({ ...old, stars: 4 })), null);
   assert.equal(readProgress(json({ ...old, stars: 'x' })), null);
+});
+
+test('recordPractice adds keystrokes only; recordKeyStats stores statistics', () => {
+  const progress = recordResult(emptyProgress(), 'fj', result(1, 0));
+  const practised = recordPractice(progress, 60);
+  assert.equal(practised.totalKeystrokes, 140);
+  assert.deepEqual(practised.exercises, progress.exercises);
+  assert.deepEqual(recordKeyStats(progress, 'fj', [1]).keys, { f: { hits: 1, errors: 0 }, j: { hits: 1, errors: 1 } });
+});
+
+test('keys: missing reads as empty (v1, v2), survive a round trip, invalid keys are rejected', () => {
+  assert.deepEqual(readProgress(JSON.stringify({ version: 2, totalKeystrokes: 0, exercises: {} }))?.keys, {});
+  assert.deepEqual(readProgress(v1({ l01: old }))?.keys, {});
+  const progress = recordKeyStats(emptyProgress(), 'fjö.', [2]);
+  assert.deepEqual(readProgress(serializeProgress(progress)), progress);
+  /** @param {unknown} keys */
+  const json = (keys) => JSON.stringify({ version: 2, totalKeystrokes: 0, exercises: {}, keys });
+  for (const keys of [[], 'x', { f: { hits: 1, errors: 2 } }, { f: { hits: -1, errors: 0 } }, { ' ': { hits: 1, errors: 0 } },
+    { fj: { hits: 1, errors: 0 } }, { F: { hits: 1, errors: 0 } }, { '€': { hits: 1, errors: 0 } }, { f: { hits: 'x', errors: 0 } }, { f: null }]) {
+    assert.equal(readProgress(json(keys)), null, JSON.stringify(keys));
+  }
+});
+
+test('doneIndex: -1 without passed exercises, then the highest passed one', () => {
+  assert.equal(doneIndex(emptyProgress()), -1);
+  assert.equal(doneIndex(recordResult(emptyProgress(), 'fj', result(0.5, 40))), -1);
+  assert.equal(doneIndex(recordResult(emptyProgress(), 'fj', result(1, 0))), 0);
+  assert.equal(doneIndex(recordResult(emptyProgress(), 'sl', result(1, 0))), EXERCISES.findIndex((e) => e.id === 'sl'));
 });

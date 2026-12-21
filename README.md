@@ -5,6 +5,7 @@ Ein Lernprogramm für das Zehnfinger-Tastschreiben für Kinder und Schüler. Es 
 - Lektionen von der Grundreihe bis zur ganzen Tastatur (deutsches QWERTZ-Layout)
 - Bildschirmtastatur zeigt die nächste Taste und den richtigen Finger
 - Tempo und Fehler nach jeder Übung, Fortschritt bleibt im Browser
+- „Schwachstellen üben“: Übungen gezielt für die Tasten mit den meisten Fehlern
 - Sterne, Abzeichen und eine Urkunde zum Ausdrucken – fair, ohne Tagesziele oder Zwang
 - Speicherstand exportieren und auf einem anderen Gerät importieren
 - Keine Anmeldung, keine Werbung, kein Tracking

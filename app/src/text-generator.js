@@ -61,6 +61,48 @@ function fill(next, start = []) {
   return tokens.join(' ');
 }
 
+/** @param {() => number} random */
+const helpers = (random) => ({
+  /** @template T @param {T[]} list @returns {T} */
+  pick: (list) => list[Math.floor(random() * list.length)],
+  /** @param {number} min @param {number} max */
+  between: (min, max) => min + Math.floor(random() * (max - min + 1)),
+});
+
+/**
+ * Drills of `keys` (each tripled first, then random groups, never a strict alternation) up to half the length,
+ * then `words`; drills only with fewer than MIN_WORDS words (decisions 0026, 0028).
+ * @param {string[]} keys
+ * @param {string[]} words
+ * @param {() => number} random
+ */
+function drillThenWords(keys, words, random) {
+  const { pick, between } = helpers(random);
+  const drill = () => {
+    if (random() < 0.4) return pick(keys).repeat(3);
+    let group = '';
+    do group = Array.from({ length: between(2, 4) }, () => pick(keys)).join('');
+    while (isAlternation(group));
+    return group;
+  };
+  const start = fill(drill, keys.map((key) => key.repeat(3))).split(' ');
+  while (start.join(' ').length > MAX_LENGTH / 2) start.pop();
+  if (words.length < MIN_WORDS) return fill(drill, start);
+  return fill(() => pick(words), start);
+}
+
+/**
+ * Adaptive exercise: drills of the weak keys, then learned words that contain one (decision 0026).
+ * @param {string[]} weakKeys lowercase
+ * @param {number} exerciseIndex highest done exercise; its learned characters are allowed
+ * @param {() => number} random
+ * @returns {string}
+ */
+export function generateAdaptiveExercise(weakKeys, exerciseIndex, random) {
+  const words = wordsForExercise(exerciseIndex).filter((word) => weakKeys.some((key) => word.toLowerCase().includes(key)));
+  return drillThenWords(weakKeys, words, random);
+}
+
 /**
  * About 80 characters for the exercise at `index`, shaped by its kind.
  * @param {number} index exercise index in EXERCISES
@@ -70,14 +112,8 @@ function fill(next, start = []) {
 export function generateExercise(index, random) {
   const exercise = EXERCISES[index];
   const keys = exercise.keys;
-  /** @template T @param {T[]} list @returns {T} */
-  const pick = (list) => list[Math.floor(random() * list.length)];
-  /** @param {number} min @param {number} max */
-  const between = (min, max) => min + Math.floor(random() * (max - min + 1));
+  const { pick, between } = helpers(random);
   const learned = [...learnedChars(index)].filter((char) => char !== ' ');
-
-  /** Random drill of the new keys (home-row lessons). */
-  const drill = () => (random() < 0.4 ? pick(keys).repeat(3) : Array.from({ length: between(2, 4) }, () => pick(keys)).join(''));
 
   /** Movement: home key, key, back to the home key, e.g. `fgf`, `fggf`, `fgfgf`. */
   const move = () => {
@@ -108,12 +144,7 @@ export function generateExercise(index, random) {
   if (exercise.kind === 'combo') return fill(combo);
 
   const words = wordsForExercise(index);
-  if (exercise.kind === 'drill') {
-    const start = fill(drill, keys.map((key) => key.repeat(3))).split(' ');
-    while (start.join(' ').length > MAX_LENGTH / 2) start.pop();
-    if (words.length < MIN_WORDS) return fill(drill, start);
-    return fill(() => pick(words), start);
-  }
+  if (exercise.kind === 'drill') return drillThenWords(keys, words, random);
 
   if (words.length < MIN_WORDS) return fill(combo);
   const withNew = words.filter((word) => keys.some((key) => word.includes(key)));

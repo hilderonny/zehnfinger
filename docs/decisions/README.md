@@ -57,3 +57,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0033](0033-speed-badges-from-words.md) | Speed badges count only Wörter exercises | accepted |
 | [0034](0034-perfect-and-star-badge-steps.md) | More steps for „Fehlerfrei“ and „Dreifach-Stern“ | accepted |
 | [0035](0035-m6b-implementation-details.md) | M6b implementation details | assumption |
+| [0036](0036-m7-implementation-details.md) | M7 implementation details | assumption |

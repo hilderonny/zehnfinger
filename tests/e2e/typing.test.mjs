@@ -75,7 +75,7 @@ test('posture hint shows first and blocks typing until closed', async () => {
 test('overview shows six worlds, only Grundreihe open; its world shows fj open and dk locked', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
-  assert.equal(await page.locator('.tile').count(), 6);
+  assert.equal(await page.locator('#lesson-tiles .tile').count(), 6);
   assert.equal(await page.isEnabled('[data-world="w1"]'), true);
   assert.equal(await page.isDisabled('[data-world="w2"]'), true);
   assert.match(await page.textContent('[data-world="w2"]') ?? '', /Gesperrt/);
@@ -168,7 +168,7 @@ test('service worker registers and the app reloads offline', async () => {
   await context.setOffline(true);
   await page.reload();
   await page.click('#posture-start');
-  assert.equal(await page.locator('.tile').count(), 6);
+  assert.equal(await page.locator('#lesson-tiles .tile').count(), 6);
   await startFj(page);
   assert.equal(await page.locator('.key').count() > 40, true);
   assert.equal(await page.locator('.char').count() >= 40, true);
@@ -465,6 +465,32 @@ test('ghost fingers: Vormachen on a move exercise, a key stops it, „Zeig’s m
   assert.equal(await page.getAttribute('body', 'data-demo'), 'running');
   await page.waitForSelector('body:not([data-demo])', { timeout: 8000 });
   assert.equal(await page.locator('.char.typed').count(), 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('adaptive practice: tile after mistakes, exercise of the weak key without stars, credit only keystrokes', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  assert.equal(await page.isVisible('#adaptive-tile'), false);
+  const entry = { bestAccuracy: 0.95, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2 };
+  const saved = { version: 2, totalKeystrokes: 500, exercises: { fj: entry, dk: entry }, keys: { k: { hits: 30, errors: 6 }, f: { hits: 30, errors: 0 } } };
+  await importProgress(page, { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) });
+  assert.equal(await page.textContent('#adaptive-tile kbd'), 'k');
+  await page.click('#adaptive-tile');
+  assert.equal(await page.textContent('#exercise-title'), 'Schwachstellen · k');
+  assert.equal(await page.isVisible('#show-me'), false);
+  assert.match(await page.textContent('#text') ?? '', /k/);
+  await typeExercise(page);
+  assert.equal(await page.textContent('#result-message'), 'Geübt: k');
+  assert.equal(await page.isVisible('#result-stars'), false);
+  assert.equal(await page.isVisible('#result-next'), false);
+  const stored = readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress')));
+  assert.ok((stored?.totalKeystrokes ?? 0) > 500);
+  assert.deepEqual(stored?.exercises, saved.exercises);
+  assert.ok((stored?.keys.k.hits ?? 0) > 27);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lessons'), true);
   assert.deepEqual(errors, []);
   await context.close();
 });

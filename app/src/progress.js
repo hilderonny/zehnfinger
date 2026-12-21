@@ -1,7 +1,8 @@
 // Learning progress: best results per exercise and open rule (decisions 0018, 0019, 0020, 0031). Pure and immutable.
 // This shape is also the export format of the save state file; version 1 (17 lessons) is migrated on reading.
-import { EXERCISES } from './lessons.js';
+import { EXERCISES, learnedChars } from './lessons.js';
 import { starsFor } from './rewards.js';
+import { updateKeyStats } from './key-stats.js';
 
 export const UNLOCK_ACCURACY = 0.9;
 
@@ -16,7 +17,10 @@ export const UNLOCK_ACCURACY = 0.9;
  * @property {number} stars Best star count of one attempt, 0..3 (decision 0024).
  */
 
-/** @typedef {{version: 2, totalKeystrokes: number, exercises: Record<string, LessonProgress>}} Progress */
+/**
+ * @typedef {{version: 2, totalKeystrokes: number, exercises: Record<string, LessonProgress>,
+ *   keys: import('./key-stats.js').KeyStats}} Progress
+ */
 
 /** Exercise that takes over the progress of each lesson of version 1 (decision 0031). */
 export const V1_MIGRATION = /** @type {Record<string, string>} */ ({
@@ -26,10 +30,12 @@ export const V1_MIGRATION = /** @type {Record<string, string>} */ ({
 });
 
 const EXERCISE_IDS = new Set(EXERCISES.map((exercise) => exercise.id));
+/** Characters that may have key statistics: lowercase, no space. */
+const STAT_KEYS = new Set([...learnedChars(EXERCISES.length - 1)].filter((char) => char !== ' ' && char === char.toLowerCase()));
 
 /** @returns {Progress} */
 export function emptyProgress() {
-  return { version: 2, totalKeystrokes: 0, exercises: {} };
+  return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {} };
 }
 
 /**
@@ -58,6 +64,27 @@ export function recordResult(progress, exerciseId, { accuracy, speed, textLength
   };
 }
 
+/**
+ * Key statistics of a finished run (decision 0026).
+ * @param {Progress} progress
+ * @param {string} text
+ * @param {number[]} errorPositions
+ * @returns {Progress}
+ */
+export function recordKeyStats(progress, text, errorPositions) {
+  return { ...progress, keys: updateKeyStats(progress.keys, text, errorPositions) };
+}
+
+/**
+ * An adaptive run only adds its keystrokes (decision 0026).
+ * @param {Progress} progress
+ * @param {number} textLength
+ * @returns {Progress}
+ */
+export function recordPractice(progress, textLength) {
+  return { ...progress, totalKeystrokes: progress.totalKeystrokes + textLength };
+}
+
 /** @param {Progress} progress @param {number} index */
 const passed = (progress, index) => (progress.exercises[EXERCISES[index]?.id]?.bestAccuracy ?? 0) >= UNLOCK_ACCURACY;
 
@@ -77,6 +104,13 @@ export function isUnlocked(progress, index) {
  */
 export function isDone(progress, index) {
   return EXERCISES.some((_, later) => later >= index && passed(progress, later));
+}
+
+/** Highest index of a done exercise, -1 if none. @param {Progress} progress */
+export function doneIndex(progress) {
+  let index = EXERCISES.length - 1;
+  while (index >= 0 && !passed(progress, index)) index -= 1;
+  return index;
 }
 
 /** Index range of a world's exercises in EXERCISES. @param {number} worldIndex */
@@ -165,6 +199,27 @@ function readEntries(entries, knownId) {
   return result;
 }
 
+/** @param {unknown} value */
+const isAmount = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+/**
+ * Checks stored key statistics; missing statistics read as empty, invalid ones as null.
+ * @param {unknown} value
+ * @returns {import('./key-stats.js').KeyStats|null}
+ */
+function readKeys(value) {
+  if (value === undefined) return {};
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  /** @type {import('./key-stats.js').KeyStats} */ const keys = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (!STAT_KEYS.has(key) || typeof entry !== 'object' || entry === null) return null;
+    const { hits, errors } = /** @type {Record<string, unknown>} */ (entry);
+    if (!isAmount(hits) || !isAmount(errors) || /** @type {number} */ (errors) > /** @type {number} */ (hits)) return null;
+    keys[key] = { hits: /** @type {number} */ (hits), errors: /** @type {number} */ (errors) };
+  }
+  return keys;
+}
+
 /**
  * Reads stored or imported progress; version 1 is migrated. Null if it is invalid or of another version.
  * @param {string|null} json
@@ -176,7 +231,8 @@ export function readProgress(json) {
     if (typeof data !== 'object' || data === null || !isCount(data.totalKeystrokes)) return null;
     if (data.version === 2) {
       const entries = readEntries(data.exercises, (id) => EXERCISE_IDS.has(id));
-      return entries && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries) };
+      const keys = readKeys(data.keys);
+      return entries && keys && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys };
     }
     if (data.version !== 1) return null;
     const entries = readEntries(data.lessons, (id) => Object.hasOwn(V1_MIGRATION, id));
@@ -187,7 +243,7 @@ export function readProgress(json) {
       const target = V1_MIGRATION[id];
       exercises[target] = exercises[target] ? mergeEntries(exercises[target], entry) : entry;
     }
-    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises };
+    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises, keys: {} };
   } catch {
     return null;
   }

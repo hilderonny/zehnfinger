@@ -119,6 +119,11 @@ body:not([data-screen="certificate"]) .screen-certificate,
 .tile-keys { font-size: 1.25rem; min-height: 1.9rem; }
 .tile-keys kbd { margin-right: 0.3rem; }
 .tile-status { font-size: 0.95rem; color: var(--muted); }
+.adaptive-tile { flex-direction: row; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; background: var(--accent); color: var(--bg); }
+.adaptive-tile[hidden] { display: none; }
+.adaptive-tile:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+.adaptive-tile .tile-title { color: var(--bg); margin-right: 0.4rem; }
+.adaptive-tile kbd { font-size: 1.2rem; }
 
 /* World screen: a card per lesson, its stages as stations on a path. */
 .world-summary { margin: -0.5rem 0 1rem; color: var(--muted); }

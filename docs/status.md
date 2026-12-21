@@ -12,19 +12,19 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M5 | Settings dialog: theme, sound, save state, reset | [M5-settings](../plans/M5-settings.md) | done |
 | M6a | Course in worlds: worlds, lessons, stages, migration | [M6a-worlds](../plans/M6a-worlds.md) | done |
 | M6b | Ghost fingers: Vormachen, „Zeig's mir“ | [M6b-ghost-fingers](../plans/M6b-ghost-fingers.md) | done |
-| M7 | Adaptive practice | [M7-adaptive](../plans/M7-adaptive.md) | planned |
+| M7 | Adaptive practice | [M7-adaptive](../plans/M7-adaptive.md) | done |
 
 States: open · planned (plan file exists) · in progress · done.
 
 ## Now
-M1–M6 done: course in 6 worlds with 75 exercises (stages, Zeigen card), ghost fingers (Vormachen, „Zeig's mir“), progress v2 with migration of v1, results, rewards, settings dialog (`docs/architecture/overview.md`). Assumptions: 0021, 0023, 0025, 0032, 0035.
+M1–M7 done: course in 6 worlds (75 exercises), ghost fingers, adaptive practice („Schwachstellen üben“), progress v2 with key statistics, rewards, settings (`docs/architecture/overview.md`). Assumptions: 0021, 0023, 0025, 0032, 0035, 0036.
 - Speed badges only from Wörter exercises (0033); 19 badges with steps for Fehlerfrei and Dreifach-Stern (0034).
 - Review M6a, skipped: an old app tab open during the update can overwrite v2 progress with v1 (0032).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).
 
 ## Next
-Implement plan M7 (adaptive practice, adapted to the M6 course). Order: 0029.
+All planned milestones are done. Later stages (games, statistics history, Wikipedia texts) need planning with the owner (`/plan-milestone`).
 
 ## Open questions for the owner
 - Later stages (games, statistics history, Wikipedia texts) are planned only when due.
