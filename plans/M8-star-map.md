@@ -21,8 +21,9 @@
 | Motion | About a third of the stars twinkle (CSS opacity animation, 3–6 s, random delay from a seeded list). Rocket flight once (≈ 1.2 s, Web Animations) when a result opened the first exercise of a new world (map) or lesson (system); in-memory flag in `main.js`, cleared after playing, never stored. |
 | Interaction | Systems, planets and stations are HTML `<button>`s positioned in % over one SVG backdrop (focusable, disabled when locked); SVG only draws sky, routes, bodies and decor. |
 | Labels | Map: „Welt n · Name“ and „done/total · ★ n“. System: keys as `<kbd>` (lesson title if > 4 keys or Shift lesson, as today) and „done/total · ★ n“. Planet: short stage label in a pill (Zeigen, Bewegung, Neue Tasten, Kombination, Wörter; world 1: the drill keys). |
-| Headings | Map keeps „Welten“. System: „Welt n · Name“, summary „done/total geschafft · ★ n“, back button „Sternenkarte“. Planet: „Planet“ + keys as `<kbd>` (world 1: „Planet Grundreihe“), summary „World · done/total geschafft · ★ n“, back button = world name (world 1: „Sternenkarte“). |
-| Navigation | Escape/back: exercise and result → planet; planet → system (world 1: map); system → map. „Nächste Übung“ unchanged. Zeigen station opens the intro dialog as today. |
+| Headings | Map keeps „Welten“. System: „Welt n · Name“, summary „done/total geschafft · ★ n“. Planet: „Planet“ + keys as `<kbd>` (world 1: „Planet Grundreihe“), summary „World · done/total geschafft · ★ n“. |
+| Back with the mouse | Owner choice: on system and planet, a row above the heading with a back button „← <parent>“ (system: „← Sternenkarte“; planet: „← <world name>“, world 1: „← Sternenkarte“) and a breadcrumb trail „Sternenkarte › Obere Reihe › Planet w o“ (all but the last part clickable, last part plain text, `<nav aria-label="Pfad">`). Replaces `#world-back` at the top right. Exercise and result: the „Übersicht“ buttons become „← Planet w o“ (world 1: „← Planet Grundreihe“; adaptive runs: „← Sternenkarte“). Approved mockup `/mnt/project-files/m8-mockups/v3/`. |
+| Navigation | Escape and the back buttons: exercise and result → planet; planet → system (world 1: map); system → map. „Nächste Übung“ unchanged. Zeigen station opens the intro dialog as today. |
 | Size | Scene `viewBox` 1000 × 560 (planet 1000 × 620), scales to the width of `main`; label sizes in `cqi` with `clamp` so they stay readable from 360 px to 64 rem. |
 | Unchanged | Adaptive tile, certificate button, exercise and result screens, ghost fingers, progress v2, save state. |
 
@@ -42,7 +43,7 @@
 - planet: `button.stage[data-exercise="…"]` and `button.stage.intro[data-intro="…"]`, keeping `.tile-stars` and `.stage-medal`.
 `lesson-overview-view.js` keeps `span`, `percent`, `renderAdaptiveTile`; `renderLessonOverview` moves into `star-map-view.js`. `world-view.js` is deleted (helpers it had move to the new view).
 
-**Screens:** `body[data-screen]` gets `planet`; `#world` section is reused for the system, a new `#planet` section (`#planet-title`, `#planet-summary`, `#planet-back`, `#planet-scene`) is added. `main.js` keeps `worldIndex` and adds `lessonId`; `leaveRun` goes to the planet.
+**Screens:** `body[data-screen]` gets `planet`; `#world` section is reused for the system, a new `#planet` section (`#planet-title`, `#planet-summary`, `#planet-back`, `#planet-crumbs`, `#planet-scene`); `#world` gets `#world-crumbs` is added. `main.js` keeps `worldIndex` and adds `lessonId`; `leaveRun` goes to the planet.
 
 ## 3. Steps
 1. `star-map.js` + unit tests (layout bounds, distinct looks, scene states, `newlyOpened`).
@@ -54,7 +55,7 @@
 
 ## 4. Tests
 - `tests/unit/star-map.test.mjs`: all node positions with labels inside the viewBox for 1–7 items; minimum distance between nodes; `planetLook` deterministic and different for neighbours; `mapScene`/`systemScene`/`planetScene` states for empty, partial and full progress (current = first open not done; none when all done); world 1 yields one planet with 7 stations; `newlyOpened` for no change, new lesson, new world.
-- `tests/e2e/typing.test.mjs`: replace `#lesson-tiles .tile` counts by `[data-world]`; world 1 click opens the planet directly; world 2 → `[data-lesson="gh"]` → `[data-exercise="gh-move-1"]`; Escape from the exercise returns to the planet, then system, then map; locked world/planet/station disabled; existing stars/medal/intro assertions keep working via the kept selectors.
+- `tests/e2e/typing.test.mjs`: replace `#lesson-tiles .tile` counts by `[data-world]`; world 1 click opens the planet directly; world 2 → `[data-lesson="gh"]` → `[data-exercise="gh-move-1"]`; Escape from the exercise returns to the planet, then system, then map; back buttons „← …“ and breadcrumb links lead to the same places (planet trail „Sternenkarte“ jumps to the map); locked world/planet/station disabled; existing stars/medal/intro assertions keep working via the kept selectors.
 - `sw-assets` test covers the new and removed files.
 
 ## 5. Docs
