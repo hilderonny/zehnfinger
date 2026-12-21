@@ -17,13 +17,13 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M9 | Small games | – | idea |
 | M10 | Statistics history | – | idea |
 | M11 | Wikipedia texts, knowledge collection | – | idea |
-| M12 | Mastery: „gemeistert“ separate from „geschafft“ (e.g. several runs above a threshold, repetition after a time gap, speed at equal accuracy) | – | idea |
+| M12 | Mastery: „gemeistert“ beside „geschafft“ (repeated runs, time gap, speed) | – | idea |
 | M13 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes | – (agenda: `docs/lessons-learned.md`) | idea |
 
 Only work list, every idea a row, in order (0037). States: idea · planned · in progress · done.
 
 ## Now
-M1–M8 done: star map (`docs/architecture/star-map.md`), 6 worlds (75 exercises), ghost fingers, adaptive practice, progress v2 with key statistics, rewards, settings (`docs/architecture/overview.md`).
+M1–M8 done (`docs/architecture/overview.md`).
 - Review M6a, skipped: an old app tab open during the update can overwrite v2 progress with v1 (0032).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).
