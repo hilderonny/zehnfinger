@@ -70,3 +70,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0046](0046-progress-storage-key-per-version.md) | Progress storage key per format version | assumption |
 | [0047](0047-mastery.md) | Mastery: „Gemeistert“ after 5 fast error-free runs | accepted |
 | [0048](0048-hidden-badges.md) | Badges stay hidden („?“) until first progress | accepted |
+| [0049](0049-knowledge-texts.md) | Wissenstexte: own texts, built in, collection „Das weiß ich jetzt“ | accepted |

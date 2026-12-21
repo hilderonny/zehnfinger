@@ -27,8 +27,8 @@ Bald danach:
 - Kleine Spiele: „Meteoritenschauer“ (fallende Wörter abtippen, Schutzschild, Wellen, persönlicher Rekord), ab Welt 2; je Spiel ein Meilenstein.
 
 Später:
-- Wissenssammlung „Das weiß ich jetzt“ mit den abgetippten Wikipedia-Texten.
-- Wissenstexte: Zusammenfassungen von Wikipedia-Artikeln zum Abtippen, damit man nebenbei etwas lernt.
+- Wissenstexte: 30 kurze, kindgerechte Sachtexte in 6 Themen zum Abtippen, damit man nebenbei etwas lernt; von Claude geschrieben, vom Auftraggeber geprüft, fest eingebaut; offen nach Kursende.
+- Wissenssammlung „Das weiß ich jetzt“: abgetippte Texte (ab 90 %) zum Nachlesen.
 ## Belohnungen
 Grundsätze (fair statt fesselnd):
 - Belohnt wird Können, nicht Zeit oder tägliches Erscheinen.
@@ -55,7 +55,7 @@ Inhalte:
 ## Technische Vorgaben
 - Läuft als PWA auf GitHub Pages.
 - Geräte: aktuelle Desktop-Browser (Chrome, Edge, Firefox, Safari) auf Windows, Mac, Linux und Chromebook. Tablets mit Tastatur sind nicht gezielt getestet.
-- Offline: nach dem ersten Aufruf funktioniert alles ohne Internet (Ausnahme später: Wikipedia-Texte).
+- Offline: nach dem ersten Aufruf funktioniert alles ohne Internet.
 - Speicher: Fortschritt nur lokal im Browser; Export/Import als JSON-Datei. Keine Erinnerung an den Export.
 - Technik: einfaches JavaScript (ES-Module), kein Framework, kein Build-Schritt; Typprüfung per JSDoc-Kommentaren. Selbst geschriebener Service Worker.
 - Tests: Lernlogik ohne Browser mit Node; kurzer Browser-Test mit Playwright.
@@ -75,4 +75,4 @@ Inhalte:
 | M7 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
 | M8 | Sternenkarte | Übersicht als Reise durchs All: Sternenkarte, Sternensystem, Planet; Zurück-Knöpfe und Pfadangabe. |
 | M9 | Meteoritenschauer | Erstes kleines Spiel: Wörter aus gelernten Tasten fallen als Meteoriten; Punkte und persönlicher Rekord. |
-| später | – | Weitere Spiele, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |
+| später | – | Weitere Spiele, Wissenstexte mit Wissenssammlung (M11); werden geplant, wenn es so weit ist. |
