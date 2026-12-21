@@ -13,11 +13,11 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M6a | Course in worlds: worlds, lessons, stages, migration | [M6a-worlds](../plans/M6a-worlds.md) | done |
 | M6b | Ghost fingers: Vormachen, „Zeig's mir“ | [M6b-ghost-fingers](../plans/M6b-ghost-fingers.md) | done |
 | M7 | Adaptive practice | [M7-adaptive](../plans/M7-adaptive.md) | done |
-| M8 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes (Claude projects) | – | idea |
-| M9 | Star map | – | idea |
-| M10 | Small games | – | idea |
-| M11 | Statistics history | – | idea |
-| M12 | Wikipedia texts, knowledge collection | – | idea |
+| M8 | Star map | – | idea |
+| M9 | Small games | – | idea |
+| M10 | Statistics history | – | idea |
+| M11 | Wikipedia texts, knowledge collection | – | idea |
+| M12 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes (Claude projects) | – | idea |
 
 Only work list, every idea a row, in order (0037). States: idea · planned · in progress · done.
 
