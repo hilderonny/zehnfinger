@@ -15,6 +15,7 @@
 | Not counted | Adaptive runs, games. Runs before M10 (no speed per run stored): every exercise starts at 0. |
 | Unlock | Unchanged: „geschafft“ at 90 % (0018). Mastery unlocks nothing. |
 | Old „Gemeistert“ | The once-error-free mark of 0020 is renamed „Fehlerfrei“: tooltip „Fehlerfrei“ or „Fehlerfrei · im 4. Versuch“; its 🏅 stays on stations that are not mastered. |
+| Badge rename | „Grundreihe gemeistert“ (`home-row`) becomes „Grundreihe geschafft“ (owner); id unchanged. Also in `docs/spec.md`. |
 | Symbol | 🏆 (👑 is taken by „Alle Sterne“). |
 | Planet | Mastered station: gold fill (`.space-station.done.mastered`, `--space-gold`), 🏆 at its top left (`.stage-trophy`) instead of 🏅, status line `.stage-master` „Gemeistert“ below the stars. 1–4 runs: `.stage-master` „🏆 n/5“. 0 runs: nothing (mockup 1). |
 | Heads | Planet and system summary append „ · 🏆 n gemeistert“ when n > 0. Star map unchanged. |
