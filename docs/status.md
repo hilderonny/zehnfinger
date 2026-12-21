@@ -9,7 +9,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M2 | Lesson course: lessons, generated texts, scoring, progress, unlock | [M2-lessons](../plans/M2-lessons.md) | done |
 | M3 | Save state and polish: export/import, sounds, no-keyboard hint | [M3-save-state](../plans/M3-save-state.md) | done |
 | M4 | Rewards: stars, badges, records, break hint, certificate | [M4-rewards](../plans/M4-rewards.md) | done |
-| M5 | Adaptive practice | – | open |
+| M5 | Adaptive practice | [M5-adaptive](../plans/M5-adaptive.md) | planned |
 
 States: open · planned (plan file exists) · in progress · done.
 
@@ -19,7 +19,7 @@ M1–M4 done: lesson course, results, progress, export/import, tones, no-keyboar
 - Playwright is pinned to the container's browser (decision 0015, assumption).
 
 ## Next
-Plan M5 adaptive practice: `/plan-milestone M5 adaptive`. M5 needs per-key error data, which progress does not store yet.
+Implement M5: owner says "Setze `plans/M5-adaptive.md` um".
 
 ## Open questions for the owner
 - Later stages (games, statistics history, Wikipedia texts) are planned only when due.

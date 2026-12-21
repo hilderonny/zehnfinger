@@ -47,3 +47,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0023](0023-m3-implementation-details.md) | M3 implementation details | assumption |
 | [0024](0024-reward-rules.md) | Reward rules: stars, records, break hint, one milestone | accepted |
 | [0025](0025-m4-implementation-details.md) | M4 implementation details | assumption |
+| [0026](0026-adaptive-practice.md) | Adaptive practice of weak keys | accepted |
