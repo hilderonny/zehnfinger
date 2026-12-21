@@ -68,3 +68,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0044](0044-world-star-badges.md) | Badge for all stars of a world | assumption |
 | [0045](0045-badge-progress.md) | Progress on unearned badges | assumption |
 | [0046](0046-progress-storage-key-per-version.md) | Progress storage key per format version | assumption |
+| [0047](0047-mastery.md) | Mastery: „Gemeistert“ after 5 fast error-free runs | accepted |
