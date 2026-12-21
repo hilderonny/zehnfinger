@@ -59,3 +59,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0035](0035-m6b-implementation-details.md) | M6b implementation details | assumption |
 | [0036](0036-m7-implementation-details.md) | M7 implementation details | assumption |
 | [0037](0037-milestones-as-only-work-list.md) | Milestone table is the only work list; every idea is a row | accepted |
+| [0038](0038-star-map.md) | Star map: worlds as star systems, lessons as planets, stages as paths | accepted |
