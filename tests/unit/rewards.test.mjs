@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES } from '../../app/src/lessons.js';
 import { emptyProgress } from '../../app/src/progress.js';
-import { BADGES, STAR_SPEED, earnedBadgeIds, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
+import { BADGES, STAR_SPEED, bestPassedSpeed, earnedBadgeIds, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
 
 /** @param {Partial<import('../../app/src/progress.js').LessonProgress>} [fields] @returns {import('../../app/src/progress.js').LessonProgress} */
 const lesson = (fields = {}) => ({
@@ -32,10 +32,11 @@ test('every badge is earned by a finished course with perseverance in every exer
   assert.deepEqual(earnedBadgeIds(progress), BADGES.map((b) => b.id));
 });
 
-test('speed badges ignore exercises below 90 %', () => {
-  const slowPass = { fj: lesson({ bestAccuracy: 0.8, bestSpeed: 200 }) };
+test('speed badges count only Wörter exercises passed with 90 % (decision 0033)', () => {
+  const slowPass = { 'gh-words': lesson({ bestAccuracy: 0.8, bestSpeed: 200 }), fj: lesson({ bestSpeed: 190 }), 'gh-combo': lesson({ bestSpeed: 190 }) };
   assert.ok(!earnedBadgeIds({ ...emptyProgress(), exercises: slowPass }).includes('speed-60'));
-  assert.ok(earnedBadgeIds({ ...emptyProgress(), exercises: { ...slowPass, dk: lesson({ bestSpeed: 60 }) } }).includes('speed-60'));
+  assert.equal(bestPassedSpeed({ ...emptyProgress(), exercises: slowPass }), 0);
+  assert.ok(earnedBadgeIds({ ...emptyProgress(), exercises: { ...slowPass, 'ei-words': lesson({ bestSpeed: 60 }) } }).includes('speed-60'));
 });
 
 test('perseverance counts only exercises that became error-free after attempts with errors', () => {

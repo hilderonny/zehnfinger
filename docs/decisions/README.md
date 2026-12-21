@@ -54,3 +54,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0030](0030-token-efficiency.md) | Token efficiency: quiet checks, one session per milestone, targeted subagents | accepted |
 | [0031](0031-course-table.md) | Course table: worlds, lessons, stages | accepted |
 | [0032](0032-m6a-implementation-details.md) | M6a implementation details | assumption |
+| [0033](0033-speed-badges-from-words.md) | Speed badges count only Wörter exercises | accepted |

@@ -18,6 +18,7 @@ States: open · planned (plan file exists) · in progress · done.
 
 ## Now
 M1–M5 and M6a done: course in 6 worlds with 75 exercises (stages, Zeigen card), progress v2 with migration of v1, results, rewards, settings dialog (`docs/architecture/overview.md`). Assumptions: 0021, 0023, 0025, 0032.
+- Speed badges only from Wörter exercises (0033).
 - Review M6a, skipped: an old app tab open during the update can overwrite v2 progress with v1 (0032).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).

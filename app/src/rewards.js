@@ -29,9 +29,12 @@ const homeRowDone = (progress) => {
   return Array.from({ length: total }, (_, i) => start + i).every((index) => isDone(progress, index));
 };
 
-/** Best speed of exercises passed with at least UNLOCK_ACCURACY. @param {Progress} progress */
+const WORDS_EXERCISE_IDS = new Set(EXERCISES.filter((e) => e.kind === 'words').map((e) => e.id));
+
+/** Best speed of Wörter exercises passed with at least UNLOCK_ACCURACY (decision 0033). @param {Progress} progress */
 export function bestPassedSpeed(progress) {
-  return Math.max(0, ...lessonsOf(progress).filter((l) => l.bestAccuracy >= UNLOCK_ACCURACY).map((l) => l.bestSpeed));
+  return Math.max(0, ...Object.entries(progress.exercises)
+    .filter(([id, l]) => WORDS_EXERCISE_IDS.has(id) && l.bestAccuracy >= UNLOCK_ACCURACY).map(([, l]) => l.bestSpeed));
 }
 
 /** @param {Progress} progress */
@@ -45,9 +48,9 @@ export const BADGES = [
   { id: 'course', icon: '🎓', name: 'Kurs abgeschlossen', howTo: 'Schaffe alle Übungen mit mindestens 90 %.', earned: (p) => isDone(p, EXERCISES.length - 1) },
   { id: 'perfect', icon: '✨', name: 'Fehlerfrei', howTo: 'Tippe eine Übung ohne Fehler.', earned: (p) => lessonsOf(p).some((l) => l.perfectAtAttempt !== null) },
   { id: 'three-stars', icon: '⭐', name: 'Dreifach-Stern', howTo: 'Hol dir 3 Sterne in einer Übung.', earned: (p) => lessonsOf(p).some((l) => l.stars === 3) },
-  { id: 'speed-60', icon: '🐇', name: 'Flinke Finger', howTo: 'Tippe 60 Anschläge pro Minute.', earned: (p) => bestPassedSpeed(p) >= 60 },
-  { id: 'speed-100', icon: '🐆', name: 'Schnelle Finger', howTo: 'Tippe 100 Anschläge pro Minute.', earned: (p) => bestPassedSpeed(p) >= 100 },
-  { id: 'speed-150', icon: '⚡', name: 'Blitzfinger', howTo: 'Tippe 150 Anschläge pro Minute.', earned: (p) => bestPassedSpeed(p) >= 150 },
+  { id: 'speed-60', icon: '🐇', name: 'Flinke Finger', howTo: 'Tippe 60 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 60 },
+  { id: 'speed-100', icon: '🐆', name: 'Schnelle Finger', howTo: 'Tippe 100 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 100 },
+  { id: 'speed-150', icon: '⚡', name: 'Blitzfinger', howTo: 'Tippe 150 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 150 },
   { id: 'keys-1000', icon: '🥉', name: '1.000 Anschläge', howTo: 'Tippe insgesamt 1.000 Anschläge.', earned: (p) => p.totalKeystrokes >= 1000 },
   { id: 'keys-10000', icon: '🥈', name: '10.000 Anschläge', howTo: 'Tippe insgesamt 10.000 Anschläge.', earned: (p) => p.totalKeystrokes >= 10000 },
   { id: 'keys-50000', icon: '🥇', name: '50.000 Anschläge', howTo: 'Tippe insgesamt 50.000 Anschläge.', earned: (p) => p.totalKeystrokes >= 50000 },

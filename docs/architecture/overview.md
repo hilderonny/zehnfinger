@@ -19,7 +19,7 @@ Pure (no DOM, tested with `node --test`):
 - `scoring.js`: `scoreSession` → `{accuracy, speed}` (decision 0018).
 - `progress.js`: `Progress` v2 `{version: 2, totalKeystrokes, exercises}`, `recordResult`, `isUnlocked` (previous passed or a later entry), `isDone`, `worldUnlocked`, `worldSummary`, `parseProgress`, `UNLOCK_ACCURACY` (decisions 0018–0020, 0031); also the save file format. `readProgress` migrates version 1 (`V1_MIGRATION`, l11+l13 merged).
 - `save-state.js`: `exportFileName`, `serializeProgress`, `summarizeProgress`, `summaryText`, `resetWarningText` (export/import file and reset warning, decisions 0022, 0027); `progress.js` `readProgress` returns null for invalid files.
-- `rewards.js`: `starsFor`, `STAR_SPEED`, `BADGES` (icon, name, how-to, `earned`), `earnedBadgeIds`, `masteryText`, `resultPraise`, `bestPassedSpeed`, `starText` (decisions 0019, 0020, 0024); all derived from progress, which stores `stars` per lesson.
+- `rewards.js`: `starsFor`, `STAR_SPEED`, `BADGES` (icon, name, how-to, `earned`), `earnedBadgeIds`, `masteryText`, `resultPraise`, `bestPassedSpeed`, `starText` (decisions 0019, 0020, 0024, 0033: speed only from Wörter exercises); all derived from progress, which stores `stars` per lesson.
 - `break-timer.js`: `createBreakTimer`, `noteActivity`, `breakDue` (15 min practice, 5 min idle resets).
 - `sound.js`: `SOUND_STORAGE_KEY`, `resolveSound`, `TONES`.
 - `theme.js`: `resolveTheme`, `toggleTheme`, `THEME_STORAGE_KEY`.
