@@ -15,7 +15,11 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Übung | `exercise` | Übung | One typing run on a text; its state is a `Session` (`typing-session.js`). |
 | Grundreihe | – | Grundreihe | Keys `asdf jklö`, starting position of the fingers. |
 | Großbuchstabe / Umschalttaste | `ShiftLeft`, `ShiftRight`, `keysForChar` | Großbuchstaben / Umschalt | Capital letter, typed with the Shift key of the opposite pinky (0017). |
-| Übersicht | `renderLessonOverview` | Welten / Übersicht | World tiles; start screen after the posture hint. |
+| Sternenkarte | `renderStarMap`, `mapScene`, `#lesson-tiles` | Welten / Sternenkarte | Start screen: each world a star system on a flight route (0038). |
+| Sternensystem | `renderSystem`, `systemScene`, `#world` | Welt n · Name | A world: its lessons as planets around its sun. |
+| Planet | `renderPlanet`, `planetScene`, `planetId`, `#planet` | Planet e i / Planet Grundreihe | A lesson (world 1: the whole world) with its stations on a path. |
+| Station | `.stage`, `ExerciseStation`, `IntroStation` | Zeigen / Bewegung / … | One exercise or Zeigen on a planet; done ones get a flag. |
+| Rakete | `.rocket`, `flight`, `newlyOpened` | – | Stands beside the next item to play; flies there once when a result opened it. |
 | Ergebnis | `scoreSession`, `renderResult` | Geschafft! | Accuracy and speed after an exercise. |
 | Fortschritt | `Progress`, `zehnfinger.progress` | – | Best results per exercise, total keystrokes (0018–0020, v2). |
 | Freischalten | `isUnlocked`, `isDone`, `UNLOCK_ACCURACY` | Nächste Übung freigeschaltet! | Next exercise opens at 90 % accuracy or when a later one has an entry. |

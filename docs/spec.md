@@ -19,13 +19,13 @@ Kleinste nützliche Version (Kern):
 - Export und Import des Speicherstands als Datei, um auf einem anderen Gerät weiterzumachen.
 - Übungstexte werden erzeugt: zufällige Buchstabenfolgen und echte deutsche Wörter aus einer Wortliste, jeweils nur aus bereits gelernten Tasten.
 - Nächste Lektion wird erst ab Mindestgenauigkeit (z. B. 90 %) freigeschaltet.
+- Sternenkarte als Übersicht: Welten sind Sternensysteme, Lektionen Planeten, Übungen Stationen auf einem Weg über den Planeten; gesperrte Ziele liegen im Nebel, eine Rakete zeigt das nächste Ziel (nur Optik und Navigation).
 
 Bald danach:
 - Adaptive Übung aus den Tasten mit den meisten Fehlern.
 - Belohnungen (siehe „Belohnungen“).
 
 Später:
-- Sternenkarte: Lektionen als Stationen einer Reise durchs All statt Kachelliste (nur Optik).
 - Wissenssammlung „Das weiß ich jetzt“ mit den abgetippten Wikipedia-Texten.
 - Kleine Spiele (z. B. fallende Wörter abtippen).
 - Statistik-Verlauf (Tempo/Fehler über die Zeit).
@@ -73,4 +73,5 @@ Inhalte:
 | M5 | Einstellungen | Einstellungsdialog mit Farbschema, Ton, Speicherstand und „Von vorn beginnen“. |
 | M6 | Kurs in Welten | Lektionen in Welten (Grundreihe, Zeigefinger-Strecke, obere und untere Reihe, Sonderzeichen, Großbuchstaben); pro neuer Taste Stufen von der Bewegung bis zu Wörtern; durchsichtige Finger machen Bewegungen vor; bisheriger Fortschritt bleibt erhalten. |
 | M7 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
-| später | – | Sternenkarte, Spiele, Statistik-Verlauf, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |
+| M8 | Sternenkarte | Übersicht als Reise durchs All: Sternenkarte, Sternensystem, Planet; Zurück-Knöpfe und Pfadangabe. |
+| später | – | Spiele, Statistik-Verlauf, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |

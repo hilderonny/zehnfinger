@@ -62,6 +62,6 @@
 `docs/architecture/overview.md` (modules, screens, navigation), `docs/glossary.md` (Sternenkarte, Sternensystem, Planet, Station, Rakete), `docs/spec.md` (German: Sternenkarte from „Später“ into the description of the overview; milestone row), `README.md` if it describes the overview, decision 0039 (assumption) for implementation details.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app, light and dark, 1200 px and 400 px
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app, light and dark, 1200 px and 400 px
+- [x] Docs and `docs/status.md` updated in the same commit

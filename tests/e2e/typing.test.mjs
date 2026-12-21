@@ -45,7 +45,7 @@ async function typeChar(page, char) {
   await page.evaluate((key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })), char);
 }
 
-/** Opens world 1 and starts the exercise `fj`. @param {import('playwright').Page} page */
+/** Opens world 1 (its single planet) and starts the exercise `fj`. @param {import('playwright').Page} page */
 async function startFj(page) {
   await page.click('[data-world="w1"]');
   await page.click('[data-exercise="fj"]');
@@ -72,16 +72,17 @@ test('posture hint shows first and blocks typing until closed', async () => {
   await context.close();
 });
 
-test('overview shows six worlds, only Grundreihe open; its world shows fj open and dk locked', async () => {
+test('star map shows six worlds, only Grundreihe open; its planet shows fj open and dk locked', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
-  assert.equal(await page.locator('#lesson-tiles .tile').count(), 6);
+  assert.equal(await page.locator('[data-world]').count(), 6);
   assert.equal(await page.isEnabled('[data-world="w1"]'), true);
   assert.equal(await page.isDisabled('[data-world="w2"]'), true);
   assert.match(await page.textContent('[data-world="w2"]') ?? '', /Gesperrt/);
   assert.match(await page.textContent('[data-world="w1"]') ?? '', /0\/7 geschafft/);
   await page.click('[data-world="w1"]');
-  assert.equal(await page.textContent('#world-title'), 'Grundreihe');
+  assert.equal(await page.textContent('#planet-title'), 'Planet Grundreihe');
+  assert.equal(await page.textContent('#planet-back'), '← Sternenkarte');
   assert.equal(await page.isEnabled('[data-exercise="fj"]'), true);
   assert.equal(await page.isDisabled('[data-exercise="dk"]'), true);
   await page.keyboard.press('Escape');
@@ -117,7 +118,7 @@ test('playing fj shows the result, opens dk, and keeps it after reload', async (
   assert.equal(await page.textContent('#result-message'), 'Nächste Übung freigeschaltet!');
   assert.equal(await page.isVisible('#result-next'), true);
   await page.keyboard.press('Escape');
-  assert.equal(await page.isVisible('#world'), true);
+  assert.equal(await page.isVisible('#planet'), true);
   assert.equal(await page.isEnabled('[data-exercise="dk"]'), true);
   await page.reload();
   await page.click('#posture-start');
@@ -129,19 +130,20 @@ test('playing fj shows the result, opens dk, and keeps it after reload', async (
   await context.close();
 });
 
-test('Escape goes from the exercise to the world, then to the overview; „Übersicht“ likewise', async () => {
+test('world 1: Escape and „← …“ go from the exercise to the planet, then to the star map', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
   await startFj(page);
   assert.equal(await page.isVisible('#text'), true);
+  assert.equal(await page.textContent('#exercise-back'), '← Planet Grundreihe');
   await page.keyboard.press('Escape');
-  assert.equal(await page.isVisible('#world'), true);
+  assert.equal(await page.isVisible('#planet'), true);
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#lessons'), true);
   await startFj(page);
   await page.click('#exercise-back');
-  assert.equal(await page.isVisible('#world'), true);
-  await page.click('#world-back');
+  assert.equal(await page.isVisible('#planet'), true);
+  await page.click('#planet-back');
   assert.equal(await page.isVisible('#lessons'), true);
   assert.deepEqual(errors, []);
   await context.close();
@@ -168,7 +170,7 @@ test('service worker registers and the app reloads offline', async () => {
   await context.setOffline(true);
   await page.reload();
   await page.click('#posture-start');
-  assert.equal(await page.locator('#lesson-tiles .tile').count(), 6);
+  assert.equal(await page.locator('[data-world]').count(), 6);
   await startFj(page);
   assert.equal(await page.locator('.key').count() > 40, true);
   assert.equal(await page.locator('.char').count() >= 40, true);
@@ -401,6 +403,7 @@ test('a version 1 file with l01–l05 opens gh-move-1 with the card; „Los geht
   await importProgress(page, progressFile({}, 5));
   assert.equal(await page.isEnabled('[data-world="w2"]'), true);
   await page.click('[data-world="w2"]');
+  await page.click('[data-lesson="gh"]');
   assert.equal(await page.isEnabled('[data-exercise="gh-move-1"]'), true);
   await page.click('[data-exercise="gh-move-1"]');
   assert.equal(await page.isVisible('#intro'), true);
@@ -428,7 +431,8 @@ test('„Nächste Übung“ from home goes to world 2', async () => {
   await typeExercise(page);
   await page.click('#result-next');
   assert.equal(await page.isVisible('#intro'), true);
-  assert.equal(await page.textContent('#world-title'), 'Zeigefinger-Strecke');
+  assert.equal(await page.textContent('#planet-title'), 'Planet gh');
+  assert.match(await page.textContent('#planet-summary') ?? '', /^Zeigefinger-Strecke · 0\/5 geschafft/);
   await page.click('#intro-start');
   assert.equal(await page.textContent('#exercise-title'), 'Zeigefinger-Strecke · g h · Bewegung g');
   assert.deepEqual(errors, []);
@@ -446,6 +450,7 @@ test('ghost fingers: Vormachen on a move exercise, a key stops it, „Zeig’s m
   await page.keyboard.press('Escape');
   await importProgress(page, progressFile({}, 5));
   await page.click('[data-world="w2"]');
+  await page.click('[data-lesson="gh"]');
   await page.click('[data-exercise="gh-move-1"]');
   assert.equal(await page.locator('#intro .ghost-finger').count(), 8);
   await page.waitForFunction(() => document.querySelector('#intro-keyboard')?.getAnimations({ subtree: true }).length);
@@ -490,6 +495,48 @@ test('adaptive practice: tile after mistakes, exercise of the weak key without s
   assert.deepEqual(stored?.exercises, saved.exercises);
   assert.ok((stored?.keys.k.hits ?? 0) > 27);
   await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lessons'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('star system and planet: Escape chain, back buttons and breadcrumbs; locked items are disabled', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await importProgress(page, progressFile({}, 6)); // l01–l06: up to lesson ei
+  await page.click('[data-world="w3"]');
+  assert.equal(await page.textContent('#world-title'), 'Welt 3 · Obere Reihe');
+  assert.equal(await page.textContent('#world-crumbs'), 'Sternenkarte›Obere Reihe');
+  assert.equal(await page.isEnabled('[data-lesson="ru"]'), true);
+  assert.equal(await page.isDisabled('[data-lesson="tz"]'), true);
+  assert.equal(await page.getAttribute('[data-lesson="tz"]', 'title'), 'Planet t z – gesperrt');
+  assert.equal(await page.isDisabled('[data-world="w4"]'), true);
+  await page.click('[data-lesson="ru"]');
+  assert.equal(await page.textContent('#planet-back'), '← Obere Reihe');
+  assert.equal(await page.isDisabled('[data-exercise="ru-new"]'), true);
+  await page.click('[data-intro="ru"]');
+  await page.click('#intro-close');
+  await page.click('[data-exercise="ru-move-1"]');
+  await page.click('#intro-start');
+  assert.equal(await page.textContent('#exercise-back'), '← Planet r u');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#planet'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#world'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lessons'), true);
+  await page.click('[data-world="w3"]');
+  await page.click('[data-lesson="ei"]');
+  await page.click('#planet-crumbs >> text=Obere Reihe');
+  assert.equal(await page.isVisible('#world'), true);
+  await page.click('[data-lesson="ei"]');
+  await page.click('#planet-crumbs >> text=Sternenkarte');
+  assert.equal(await page.isVisible('#lessons'), true);
+  await page.click('[data-world="w3"]');
+  await page.click('#world-crumbs >> text=Sternenkarte');
+  assert.equal(await page.isVisible('#lessons'), true);
+  await page.click('[data-world="w3"]');
+  await page.click('#world-back');
   assert.equal(await page.isVisible('#lessons'), true);
   assert.deepEqual(errors, []);
   await context.close();

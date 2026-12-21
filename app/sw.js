@@ -1,6 +1,6 @@
 // Service worker: caches every file of app/ for offline use (cache-first).
 // Bump CACHE when a file changes; tests/unit/sw-assets.test.mjs checks that ASSETS lists every file in app/.
-const CACHE = 'zehnfinger-v13';
+const CACHE = 'zehnfinger-v14';
 const ASSETS = [
   './',
   'icons/icon-192.png',
@@ -27,12 +27,13 @@ const ASSETS = [
   'src/save-state.js',
   'src/scoring.js',
   'src/sound.js',
+  'src/star-map-view.js',
+  'src/star-map.js',
   'src/storage.js',
   'src/text-generator.js',
   'src/theme.js',
   'src/typing-session.js',
   'src/word-list.js',
-  'src/world-view.js',
   'styles.css',
   'sw.js',
 ];

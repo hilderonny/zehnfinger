@@ -1,5 +1,5 @@
-// Wires screens (world overview, world, exercise, result, badges, certificate), intro card, settings dialog, keyboard input and posture hint to the DOM.
-import { EXERCISES, LESSON_BY_ID, exerciseTitle } from './lessons.js';
+// Wires screens (star map, star system, planet, exercise, result, badges, certificate), intro card, settings dialog, keyboard input and posture hint to the DOM.
+import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { generateAdaptiveExercise, generateExercise } from './text-generator.js';
@@ -12,9 +12,10 @@ import { exportProgress, initSaveState, resetSaveMessage } from './save-state-vi
 import { resetWarningText } from './save-state.js';
 import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
-import { renderAdaptiveTile, renderLessonOverview } from './lesson-overview-view.js';
+import { renderAdaptiveTile } from './lesson-overview-view.js';
 import { renderResult } from './result-view.js';
-import { renderWorld } from './world-view.js';
+import { planetName, renderCrumbs, renderPlanet, renderPlanetHead, renderStarMap, renderSystem, renderSystemHead } from './star-map-view.js';
+import { isSinglePlanetWorld, newlyOpened, planetOf } from './star-map.js';
 import { earnedBadgeIds, resultPraise } from './rewards.js';
 import { breakDue, createBreakTimer, noteActivity } from './break-timer.js';
 import { renderBadges } from './badges-view.js';
@@ -22,7 +23,7 @@ import { demoLength, demoSteps } from './ghost-fingers.js';
 import { mountGhostFingers } from './ghost-view.js';
 import { renderCertificate } from './certificate-view.js';
 
-/** @typedef {'lessons'|'world'|'exercise'|'result'|'badges'|'certificate'} Screen */
+/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'badges'|'certificate'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -37,6 +38,9 @@ const postureElement = byId('posture');
 let progress = loadProgress();
 /** @type {import('./result-view.js').Run} */ let current = { kind: 'course', index: 0 };
 let worldIndex = 0;
+let planetId = 'w1';
+/** What the last result opened; the rocket flies there once on the next view of the map or system (0038). Never stored. */
+/** @type {{worldIndex?: number, lessonId?: string}} */ let flight = {};
 let session = createSession('');
 let breakTimer = createBreakTimer(performance.now());
 const ghosts = mountGhostFingers(keyboardElement);
@@ -61,17 +65,49 @@ function showScreen(name) {
 const weakKeys = () => weakestKeys(progress.keys, practiceChars(progress));
 
 function showOverview() {
-  renderLessonOverview(byId('lesson-tiles'), progress, showWorld);
+  renderStarMap(byId('lesson-tiles'), progress, showWorld, flight.worldIndex);
+  delete flight.worldIndex;
   renderAdaptiveTile(/** @type {HTMLButtonElement} */ (byId('adaptive-tile')), weakKeys());
   byId('certificate-open').hidden = !earnedBadgeIds(progress).includes('course');
   showScreen('lessons');
 }
 
-/** @param {number} index */
+/** A world: its star system, or for world 1 directly its single planet. @param {number} index */
 function showWorld(index) {
   worldIndex = index;
-  renderWorld(byId('world-lessons'), index, progress, startExercise, openIntro);
+  if (isSinglePlanetWorld(index)) {
+    showPlanet(WORLDS[index].id);
+    return;
+  }
+  renderSystemHead(byId('world-title'), byId('world-summary'), index, progress);
+  renderCrumbs(byId('world-crumbs'), [{ label: 'Sternenkarte', onClick: showOverview }, { label: WORLDS[index].name }]);
+  renderSystem(byId('world-scene'), index, progress, showPlanet, flight.lessonId);
+  delete flight.lessonId;
   showScreen('world');
+}
+
+/** @param {string} id lesson id, or world id of a single-planet world */
+function showPlanet(id) {
+  planetId = id;
+  const exercise = EXERCISES.find((e) => planetOf(e) === id) ?? EXERCISES[0];
+  worldIndex = exercise.worldIndex;
+  const world = WORLDS[worldIndex];
+  const single = isSinglePlanetWorld(worldIndex);
+  byId('planet-back').textContent = single ? '← Sternenkarte' : `← ${world.name}`;
+  renderCrumbs(byId('planet-crumbs'), [
+    { label: 'Sternenkarte', onClick: showOverview },
+    ...(single ? [] : [{ label: world.name, onClick: () => showWorld(worldIndex) }]),
+    { label: planetName(id) },
+  ]);
+  renderPlanetHead(byId('planet-title'), byId('planet-summary'), id, progress);
+  renderPlanet(byId('planet-scene'), id, progress, startExercise, openIntro);
+  showScreen('planet');
+}
+
+/** Back from a planet: to its system, for world 1 to the map. */
+function leavePlanet() {
+  if (isSinglePlanetWorld(worldIndex)) showOverview();
+  else showWorld(worldIndex);
 }
 
 /** Index of the first Bewegung exercise of a lesson. @param {string} lessonId */
@@ -123,12 +159,13 @@ function startExercise(index, skipIntro = false) {
   const exercise = EXERCISES[index];
   if (!skipIntro && LESSON_BY_ID[exercise.lessonId].intro && index === firstMoveIndex(exercise.lessonId)
     && !(exercise.id in progress.exercises)) {
-    showWorld(exercise.worldIndex);
+    showPlanet(planetOf(exercise));
     openIntro(exercise.lessonId);
     return;
   }
   current = { kind: 'course', index };
   worldIndex = exercise.worldIndex;
+  planetId = planetOf(exercise);
   const move = exercise.kind === 'move';
   openExercise(generateExercise(index, Math.random), exerciseTitle(exercise), move ? moveHint(exercise.keys[0]) : '');
   if (move) startDemo();
@@ -159,14 +196,17 @@ function openExercise(text, title, stageHintText) {
   stageHint.hidden = !stageHintText;
   byId('show-me').hidden = !stageHintText;
   renderKeyboard(keyboardElement, keysOfText(session.text));
+  const back = current.kind === 'course' ? `← ${planetName(planetId)}` : '← Sternenkarte';
+  byId('exercise-back').textContent = back;
+  byId('result-back').textContent = back;
   stopDemo();
   renderExercise();
   showScreen('exercise');
 }
 
-/** Back from an exercise or its result: course runs to their world, adaptive runs to the overview. */
+/** Back from an exercise or its result: course runs to their planet, adaptive runs to the star map. */
 function leaveRun() {
-  if (current.kind === 'course') showWorld(worldIndex);
+  if (current.kind === 'course') showPlanet(planetId);
   else showOverview();
 }
 
@@ -220,7 +260,9 @@ function finishExercise() {
   if (current.kind === 'course') {
     const exerciseId = EXERCISES[current.index].id;
     praise = resultPraise(progress.exercises[exerciseId], { ...score, errorCount: session.errorCount });
+    const before = progress;
     progress = recordResult(progress, exerciseId, { ...score, textLength: session.text.length, errorCount: session.errorCount });
+    flight = { ...flight, ...newlyOpened(before, progress) };
   } else {
     progress = recordPractice(progress, session.text.length);
   }
@@ -248,6 +290,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key === 'Escape' && screen() !== 'lessons') {
     if (screen() === 'exercise' || screen() === 'result') leaveRun();
+    else if (screen() === 'planet') leavePlanet();
     else showOverview();
     return;
   }
@@ -273,6 +316,7 @@ byId('result-again').addEventListener('click', () => (current.kind === 'course' 
 byId('result-next').addEventListener('click', () => { if (current.kind === 'course') startExercise(current.index + 1); });
 byId('adaptive-tile').addEventListener('click', startAdaptive);
 byId('world-back').addEventListener('click', showOverview);
+byId('planet-back').addEventListener('click', leavePlanet);
 byId('intro-start').addEventListener('click', () => {
   introDialog.close();
   startExercise(firstMoveIndex(introLessonId), true);
@@ -316,6 +360,7 @@ initSaveState(() => progress, (imported) => {
   saveProgress(progress);
   if (screen() === 'lessons') showOverview();
   if (screen() === 'world') showWorld(worldIndex);
+  if (screen() === 'planet') showPlanet(planetId);
 });
 
 const soundButton = byId('sound-toggle');

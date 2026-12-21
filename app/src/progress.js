@@ -132,13 +132,27 @@ export function worldUnlocked(progress, worldIndex) {
  */
 export function worldSummary(progress, worldIndex) {
   const { start, total } = worldRange(worldIndex);
+  return summary(progress, Array.from({ length: total }, (_, i) => start + i));
+}
+
+/**
+ * @param {Progress} progress
+ * @param {string} lessonId
+ * @returns {{done: number, total: number, stars: number}}
+ */
+export function lessonSummary(progress, lessonId) {
+  return summary(progress, EXERCISES.flatMap((exercise, index) => (exercise.lessonId === lessonId ? [index] : [])));
+}
+
+/** @param {Progress} progress @param {number[]} indices */
+function summary(progress, indices) {
   let done = 0;
   let stars = 0;
-  for (let index = start; index < start + total; index += 1) {
+  for (const index of indices) {
     if (isDone(progress, index)) done += 1;
     stars += progress.exercises[EXERCISES[index].id]?.stars ?? 0;
   }
-  return { done, total, stars };
+  return { done, total: indices.length, stars };
 }
 
 /** @param {unknown} value */

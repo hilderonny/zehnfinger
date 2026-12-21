@@ -48,16 +48,26 @@
       <p id="keyboard-hint" class="notice" hidden>Zum Üben brauchst du eine echte Tastatur.</p>
       <button id="adaptive-tile" class="tile adaptive-tile" type="button" hidden></button>
       <h2 id="lessons-title">Welten</h2>
-      <div id="lesson-tiles" class="tiles"></div>
+      <div id="lesson-tiles"></div>
       <p class="certificate-open"><button id="certificate-open" type="button" hidden>🎓 Urkunde</button></p>
     </section>
     <section id="world" class="screen screen-world" aria-labelledby="world-title">
-      <div class="exercise-head">
-        <h2 id="world-title"></h2>
-        <button id="world-back" class="ghost" type="button">Übersicht</button>
+      <div class="crumb-row">
+        <button id="world-back" class="ghost" type="button">← Sternenkarte</button>
+        <nav id="world-crumbs" class="crumbs" aria-label="Pfad"></nav>
       </div>
+      <h2 id="world-title"></h2>
       <p id="world-summary" class="world-summary"></p>
-      <div id="world-lessons" class="world-lessons"></div>
+      <div id="world-scene"></div>
+    </section>
+    <section id="planet" class="screen screen-planet" aria-labelledby="planet-title">
+      <div class="crumb-row">
+        <button id="planet-back" class="ghost" type="button"></button>
+        <nav id="planet-crumbs" class="crumbs" aria-label="Pfad"></nav>
+      </div>
+      <h2 id="planet-title"></h2>
+      <p id="planet-summary" class="world-summary"></p>
+      <div id="planet-scene"></div>
     </section>
     <section class="screen screen-exercise" aria-label="Übung">
       <div class="exercise">
