@@ -1,10 +1,10 @@
-// Wires screens (star map, star system, planet, exercise, result, badges, certificate), intro card, settings dialog, keyboard input and posture hint to the DOM.
+// Wires screens (star map, star system, planet, exercise, result, game, badges, certificate), intro card, settings dialog, keyboard input and posture hint to the DOM.
 import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { generateAdaptiveExercise, generateExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
-import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordKeyStats, recordPractice, recordResult } from './progress.js';
+import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordPractice, recordResult, worldUnlocked } from './progress.js';
 import { practiceChars, weakestKeys } from './key-stats.js';
 import { loadProgress, loadSound, saveProgress, saveSound } from './storage.js';
 import { playTone, setSoundEnabled } from './audio.js';
@@ -22,8 +22,10 @@ import { renderBadges } from './badges-view.js';
 import { demoLength, demoSteps } from './ghost-fingers.js';
 import { mountGhostFingers } from './ghost-view.js';
 import { renderCertificate } from './certificate-view.js';
+import { destroyedText, gameWords } from './meteor-game.js';
+import { mountMeteorGame } from './meteor-view.js';
 
-/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'badges'|'certificate'} Screen */
+/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'game'|'badges'|'certificate'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -58,6 +60,7 @@ function blurActive() {
 function showScreen(name) {
   blurActive();
   if (name !== 'exercise') stopDemo();
+  if (name !== 'game') game.stop();
   document.body.dataset.screen = name;
 }
 
@@ -68,6 +71,7 @@ function showOverview() {
   renderStarMap(byId('lesson-tiles'), progress, showWorld, flight.worldIndex);
   delete flight.worldIndex;
   renderAdaptiveTile(/** @type {HTMLButtonElement} */ (byId('adaptive-tile')), weakKeys());
+  renderGameTile();
   byId('certificate-open').hidden = !earnedBadgeIds(progress).includes('course');
   showScreen('lessons');
 }
@@ -277,6 +281,84 @@ function finishExercise() {
   showScreen('result');
 }
 
+/** Tile „Meteoritenschauer“: shown once world 1 is done and keys are learned, with the record if there is one (decision 0040). */
+function renderGameTile() {
+  const tile = byId('game-tile');
+  tile.hidden = !worldUnlocked(progress, 1) || practiceChars(progress).size === 0;
+  const record = progress.games.meteor?.record;
+  const title = document.createElement('span');
+  title.className = 'tile-title';
+  title.textContent = '☄️ Meteoritenschauer';
+  const line = document.createElement('span');
+  line.className = 'game-record';
+  line.textContent = record === undefined ? '' : `Rekord ${record}`;
+  tile.replaceChildren(title, ...(record === undefined ? [] : [line]));
+}
+
+const game = mountMeteorGame({
+  scene: byId('game-scene'),
+  keyboard: byId('game-keyboard'),
+  hint: byId('game-hint'),
+  again: byId('game-again'),
+  resume: byId('game-resume'),
+  leave: byId('game-leave'),
+  onEnd: finishGame,
+});
+
+function startGame() {
+  const chars = practiceChars(progress);
+  showScreen('game');
+  game.start(gameWords(progress), new Set([...chars].flatMap((char) => keysForChar(char))));
+}
+
+/** Round end: keystrokes, key statistics and record are saved now, never during play (plan M9). @param {import('./meteor-game.js').GameState} state */
+function finishGame(state) {
+  const { text, errors } = destroyedText(state);
+  progress = recordPractice(progress, state.correct);
+  if (text) progress = recordKeyStats(progress, text, errors);
+  const recorded = recordGameRecord(progress, 'meteor', state.points);
+  progress = recorded.progress;
+  saveProgress(progress);
+  const now = performance.now();
+  const showBreak = breakDue(breakTimer, now);
+  if (showBreak) breakTimer = createBreakTimer(now);
+  game.showEnd({ points: state.points, previous: recorded.previous, record: progress.games.meteor?.record ?? 0, showBreak });
+  playTone('pass');
+}
+
+/** Keys on the game screen: play, pause (Escape) and round end (decision 0040). @param {KeyboardEvent} event */
+function gameKey(event) {
+  const phase = game.phase();
+  if (event.key === 'Escape') {
+    if (phase === 'playing') game.pause();
+    else showOverview();
+    return;
+  }
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (phase === 'over') {
+    if (event.key === 'Enter') startGame();
+    return;
+  }
+  if (phase === 'paused') {
+    if (event.key === 'Enter' || /^\p{L}$/u.test(event.key)) {
+      event.preventDefault();
+      game.resume();
+    }
+    return;
+  }
+  if (event.key !== 'Shift' && event.key.length !== 1) return;
+  if (event.key === ' ' && document.activeElement instanceof HTMLButtonElement) return;
+  event.preventDefault();
+  game.key(event.key);
+}
+
+/** Leaving the tab or the window pauses a running round. */
+function pauseGame() {
+  if (screen() === 'game') game.pause();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+window.addEventListener('blur', pauseGame);
+
 const keyboardHint = byId('keyboard-hint');
 keyboardHint.hidden = matchMedia('(any-pointer: fine)').matches;
 
@@ -286,6 +368,10 @@ document.addEventListener('keydown', (event) => {
   if (document.querySelector('dialog[open]')) return;
   if (!postureElement.hidden) {
     if (event.key === 'Enter') closePosture();
+    return;
+  }
+  if (screen() === 'game') {
+    gameKey(event);
     return;
   }
   if (event.key === 'Escape' && screen() !== 'lessons') {
@@ -315,6 +401,14 @@ byId('result-back').addEventListener('click', leaveRun);
 byId('result-again').addEventListener('click', () => (current.kind === 'course' ? startExercise(current.index) : startAdaptive()));
 byId('result-next').addEventListener('click', () => { if (current.kind === 'course') startExercise(current.index + 1); });
 byId('adaptive-tile').addEventListener('click', startAdaptive);
+byId('game-tile').addEventListener('click', startGame);
+byId('game-again').addEventListener('click', startGame);
+byId('game-resume').addEventListener('click', () => {
+  blurActive();
+  game.resume();
+});
+byId('game-back').addEventListener('click', showOverview);
+byId('game-leave').addEventListener('click', showOverview);
 byId('world-back').addEventListener('click', showOverview);
 byId('planet-back').addEventListener('click', leavePlanet);
 byId('intro-start').addEventListener('click', () => {
@@ -338,6 +432,7 @@ byId('certificate-print').addEventListener('click', () => window.print());
 const settingsDialog = /** @type {HTMLDialogElement} */ (byId('settings'));
 const resetDialog = /** @type {HTMLDialogElement} */ (byId('reset-confirm'));
 byId('settings-open').addEventListener('click', () => {
+  pauseGame();
   resetSaveMessage();
   settingsDialog.showModal();
 });
@@ -401,6 +496,7 @@ function closePosture() {
 }
 
 function openPosture() {
+  pauseGame();
   postureElement.hidden = false;
   document.body.classList.add('show-posture');
   byId('posture-start').focus();

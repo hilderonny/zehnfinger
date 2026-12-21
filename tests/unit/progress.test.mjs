@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNLOCK_ACCURACY, doneIndex, emptyProgress, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, worldSummary, worldUnlocked } from '../../app/src/progress.js';
+import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, worldSummary, worldUnlocked } from '../../app/src/progress.js';
 import { EXERCISES } from '../../app/src/lessons.js';
 import { serializeProgress } from '../../app/src/save-state.js';
 
@@ -151,4 +151,27 @@ test('doneIndex: -1 without passed exercises, then the highest passed one', () =
   assert.equal(doneIndex(recordResult(emptyProgress(), 'fj', result(0.5, 40))), -1);
   assert.equal(doneIndex(recordResult(emptyProgress(), 'fj', result(1, 0))), 0);
   assert.equal(doneIndex(recordResult(emptyProgress(), 'sl', result(1, 0))), EXERCISES.findIndex((e) => e.id === 'sl'));
+});
+
+test('game records: missing reads as {}, valid ones round-trip, invalid ones make the file invalid', () => {
+  const json = (/** @type {unknown} */ games) => JSON.stringify({ version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games });
+  assert.deepEqual(readProgress(JSON.stringify({ version: 2, totalKeystrokes: 0, exercises: {} }))?.games, {});
+  assert.deepEqual(emptyProgress().games, {});
+  const saved = { ...emptyProgress(), games: { meteor: { record: 1240 } } };
+  assert.deepEqual(readProgress(serializeProgress(saved)), saved);
+  for (const games of [null, [], { meteor: { record: -1 } }, { meteor: { record: 1.5 } }, { meteor: {} }, { tetris: { record: 3 } }]) {
+    assert.equal(readProgress(json(games)), null, JSON.stringify(games));
+  }
+});
+
+test('recordGameRecord keeps the higher value and returns the previous record', () => {
+  const first = recordGameRecord(emptyProgress(), 'meteor', 300);
+  assert.equal(first.previous, null);
+  assert.deepEqual(first.progress.games, { meteor: { record: 300 } });
+  const lower = recordGameRecord(first.progress, 'meteor', 120);
+  assert.equal(lower.previous, 300);
+  assert.equal(lower.progress.games.meteor?.record, 300);
+  const higher = recordGameRecord(lower.progress, 'meteor', 450);
+  assert.equal(higher.previous, 300);
+  assert.equal(higher.progress.games.meteor?.record, 450);
 });

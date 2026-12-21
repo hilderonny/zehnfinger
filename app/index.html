@@ -46,7 +46,10 @@
     </section>
     <section id="lessons" class="screen screen-lessons" aria-labelledby="lessons-title">
       <p id="keyboard-hint" class="notice" hidden>Zum Üben brauchst du eine echte Tastatur.</p>
-      <button id="adaptive-tile" class="tile adaptive-tile" type="button" hidden></button>
+      <div class="tile-row">
+        <button id="adaptive-tile" class="tile adaptive-tile" type="button" hidden></button>
+        <button id="game-tile" class="tile game-tile" type="button" hidden></button>
+      </div>
       <h2 id="lessons-title">Welten</h2>
       <div id="lesson-tiles"></div>
       <p class="certificate-open"><button id="certificate-open" type="button" hidden>🎓 Urkunde</button></p>
@@ -82,6 +85,22 @@
       </div>
       <div id="keyboard" class="keyboard"></div>
       <p id="hint" class="hint"></p>
+    </section>
+    <section id="game" class="screen screen-game" aria-label="Meteoritenschauer">
+      <div class="exercise">
+        <div class="exercise-head">
+          <h2>Meteoritenschauer</h2>
+          <button id="game-back" class="ghost" type="button">← Sternenkarte</button>
+        </div>
+        <div id="game-scene" class="space-scene game-scene"></div>
+      </div>
+      <div id="game-keyboard" class="keyboard"></div>
+      <p id="game-hint" class="hint">Tippe das Wort auf einem Meteoriten, um ihn zu zerstören.</p>
+      <div class="actions game-actions">
+        <button id="game-again" type="button" hidden>Nochmal</button>
+        <button id="game-resume" type="button" hidden>Weiter</button>
+        <button id="game-leave" class="ghost" type="button" hidden>← Sternenkarte</button>
+      </div>
     </section>
     <section id="result" class="screen screen-result result" aria-labelledby="result-title">
       <h2 id="result-title">Geschafft!</h2>

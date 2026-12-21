@@ -63,6 +63,6 @@ Meteor x: random in 80–920, at least 120 from the meteors spawned last 2 s if 
 `docs/glossary.md` (Spiel, Meteoritenschauer, Meteor, Schutzschild, Welle, Rekord), `docs/architecture/overview.md` (new modules, screen `game`), `docs/spec.md` (Funktionen: game moves from „Später“ to the list; Ausbaustufen row M9), `README.md` if it lists features, `docs/status.md`.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app (light and dark), matches the mockups
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app (light and dark), matches the mockups
+- [x] Docs and `docs/status.md` updated in the same commit

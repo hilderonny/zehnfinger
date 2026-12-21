@@ -7,3 +7,4 @@ Read this index, then only the topic file the task needs. One topic per file; ru
 | `overview.md` | folder layout, pure vs. DOM modules, theme, service worker and offline, deploy |
 | `testing.md` | running and extending tests, Playwright locally and in CI |
 | `star-map.md` | Sternenkarte, Sternensystem, Planet: layout, states, rocket, space styling |
+| `meteor-game.md` | game „Meteoritenschauer“: rules module, scene, loop, keys, saving |

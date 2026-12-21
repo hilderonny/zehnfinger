@@ -24,10 +24,10 @@ Kleinste nützliche Version (Kern):
 Bald danach:
 - Adaptive Übung aus den Tasten mit den meisten Fehlern.
 - Belohnungen (siehe „Belohnungen“).
+- Kleine Spiele: „Meteoritenschauer“ (fallende Wörter abtippen, Schutzschild, Wellen, persönlicher Rekord), ab Welt 2; je Spiel ein Meilenstein.
 
 Später:
 - Wissenssammlung „Das weiß ich jetzt“ mit den abgetippten Wikipedia-Texten.
-- Kleine Spiele (z. B. fallende Wörter abtippen).
 - Statistik-Verlauf (Tempo/Fehler über die Zeit).
 - Wissenstexte: Zusammenfassungen von Wikipedia-Artikeln zum Abtippen, damit man nebenbei etwas lernt.
 ## Belohnungen
@@ -74,4 +74,5 @@ Inhalte:
 | M6 | Kurs in Welten | Lektionen in Welten (Grundreihe, Zeigefinger-Strecke, obere und untere Reihe, Sonderzeichen, Großbuchstaben); pro neuer Taste Stufen von der Bewegung bis zu Wörtern; durchsichtige Finger machen Bewegungen vor; bisheriger Fortschritt bleibt erhalten. |
 | M7 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
 | M8 | Sternenkarte | Übersicht als Reise durchs All: Sternenkarte, Sternensystem, Planet; Zurück-Knöpfe und Pfadangabe. |
-| später | – | Spiele, Statistik-Verlauf, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |
+| M9 | Meteoritenschauer | Erstes kleines Spiel: Wörter aus gelernten Tasten fallen als Meteoriten; Punkte und persönlicher Rekord. |
+| später | – | Weitere Spiele, Statistik-Verlauf, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |

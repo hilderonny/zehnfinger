@@ -62,3 +62,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0038](0038-star-map.md) | Star map: worlds as star systems, lessons as planets, stages as paths | accepted |
 | [0039](0039-m8-implementation-details.md) | M8 implementation details | assumption |
 | [0040](0040-small-games.md) | Small games: Meteoritenschauer first, one game per milestone | accepted |
+| [0041](0041-m9-implementation-details.md) | M9 implementation details | assumption |

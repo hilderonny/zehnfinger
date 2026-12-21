@@ -541,3 +541,42 @@ test('star system and planet: Escape chain, back buttons and breadcrumbs; locked
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Meteoritenschauer: tile after world 1, a typed word gives points, Escape pauses and leaves, round end saves the record', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  /** @type {string[]} */ const errors = [];
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.clock.install();
+  await page.goto(url);
+  await page.click('#posture-start');
+  assert.equal(await page.isVisible('#game-tile'), false);
+  const entry = { bestAccuracy: 0.97, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 1, everFailed: false, stars: 2 };
+  const exercises = Object.fromEntries(['fj', 'dk', 'fjdk', 'sl', 'fjdksl', 'ao', 'home'].map((id) => [id, entry]));
+  const saved = { version: 2, totalKeystrokes: 500, exercises, keys: {} };
+  await importProgress(page, { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) });
+  assert.equal(await page.textContent('#game-tile'), '☄️ Meteoritenschauer');
+
+  await page.click('#game-tile');
+  await page.clock.runFor(500);
+  const word = (await page.getAttribute('#game-scene .meteor', 'data-word')) ?? '';
+  assert.match(word, /^[a-zö]{2,8}$/);
+  for (const char of word) await typeChar(page, char);
+  await page.clock.runFor(100);
+  assert.equal(await page.textContent('#game-scene .game-points'), String(10 * word.length));
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#game-resume'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lessons'), true);
+  assert.equal(readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress')))?.totalKeystrokes, 500);
+
+  await page.click('#game-tile');
+  await page.clock.runFor(60000);
+  assert.match(await page.textContent('#game-scene .game-panel') ?? '', /Der Schutzschild ist leer!0 PunkteRekord 0/);
+  assert.equal(await page.isVisible('#game-again'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.textContent('#game-tile .game-record'), 'Rekord 0');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

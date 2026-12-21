@@ -49,3 +49,9 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Adaptive Übung | `generateAdaptiveExercise`, `#adaptive-tile` | Schwachstellen üben | Exercise built from the weak keys (decision 0026). |
 | Schwachstelle | `weakestKeys` | Schwachstellen · k ö g | Key with the highest error rate among the practised keys. |
 | Tastenstatistik | `keys`, `updateKeyStats` | – | Weighted hits and errors per key in the progress. |
+| Spiel | `games`, `GAME_IDS`, `#game-tile` | – | Small typing game beside the course; one per milestone (0040). |
+| Meteoritenschauer | `meteor`, `meteor-game.js`, screen `game` | ☄️ Meteoritenschauer | Game: falling words are typed to destroy them. |
+| Meteor | `Meteor`, `.meteor[data-word]` | – | Falling rock carrying one word. |
+| Schutzschild | `shield`, `SHIELD` | Schutzschild ◆◆◆ | 3 points; a meteor on the ground costs one; empty ends the round. |
+| Welle | `wave`, `waveParams` | Welle n | Group of meteors; each wave is faster and larger. |
+| Spielrekord | `games.meteor.record`, `recordGameRecord` | Rekord n / Neuer Rekord! | Best points of a game; distinct from the lesson Rekord. |

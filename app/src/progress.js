@@ -19,8 +19,15 @@ export const UNLOCK_ACCURACY = 0.9;
 
 /**
  * @typedef {{version: 2, totalKeystrokes: number, exercises: Record<string, LessonProgress>,
- *   keys: import('./key-stats.js').KeyStats}} Progress
+ *   keys: import('./key-stats.js').KeyStats, games: Games}} Progress
  */
+
+/** Personal records of the small games (decision 0040); a game appears after its first round. */
+/** @typedef {{meteor?: {record: number}}} Games */
+/** @typedef {keyof Games} GameId */
+
+/** Ids of the small games. @type {GameId[]} */
+export const GAME_IDS = ['meteor'];
 
 /** Exercise that takes over the progress of each lesson of version 1 (decision 0031). */
 export const V1_MIGRATION = /** @type {Record<string, string>} */ ({
@@ -35,7 +42,7 @@ const STAT_KEYS = new Set([...learnedChars(EXERCISES.length - 1)].filter((char) 
 
 /** @returns {Progress} */
 export function emptyProgress() {
-  return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {} };
+  return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: {} };
 }
 
 /**
@@ -83,6 +90,19 @@ export function recordKeyStats(progress, text, errorPositions) {
  */
 export function recordPractice(progress, textLength) {
   return { ...progress, totalKeystrokes: progress.totalKeystrokes + textLength };
+}
+
+/**
+ * Keeps the best points of a game round as its record (decision 0040).
+ * @param {Progress} progress
+ * @param {GameId} game
+ * @param {number} points
+ * @returns {{progress: Progress, previous: number|null}} previous: the record before this round, null if none
+ */
+export function recordGameRecord(progress, game, points) {
+  const previous = progress.games[game]?.record ?? null;
+  const record = Math.max(previous ?? 0, points);
+  return { progress: { ...progress, games: { ...progress.games, [game]: { record } } }, previous };
 }
 
 /** @param {Progress} progress @param {number} index */
@@ -235,6 +255,24 @@ function readKeys(value) {
 }
 
 /**
+ * Checks stored game records; missing reads as empty, invalid as null.
+ * @param {unknown} value
+ * @returns {Games|null}
+ */
+function readGames(value) {
+  if (value === undefined) return {};
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  /** @type {Games} */ const games = {};
+  for (const [id, entry] of Object.entries(value)) {
+    if (!GAME_IDS.includes(/** @type {GameId} */ (id)) || typeof entry !== 'object' || entry === null) return null;
+    const { record } = /** @type {Record<string, unknown>} */ (entry);
+    if (!isCount(record)) return null;
+    games[/** @type {GameId} */ (id)] = { record: /** @type {number} */ (record) };
+  }
+  return games;
+}
+
+/**
  * Reads stored or imported progress; version 1 is migrated. Null if it is invalid or of another version.
  * @param {string|null} json
  * @returns {Progress|null}
@@ -246,7 +284,9 @@ export function readProgress(json) {
     if (data.version === 2) {
       const entries = readEntries(data.exercises, (id) => EXERCISE_IDS.has(id));
       const keys = readKeys(data.keys);
-      return entries && keys && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys };
+      const games = readGames(data.games);
+      return entries && keys && games
+        && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys, games };
     }
     if (data.version !== 1) return null;
     const entries = readEntries(data.lessons, (id) => Object.hasOwn(V1_MIGRATION, id));
@@ -257,7 +297,7 @@ export function readProgress(json) {
       const target = V1_MIGRATION[id];
       exercises[target] = exercises[target] ? mergeEntries(exercises[target], entry) : entry;
     }
-    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises, keys: {} };
+    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises, keys: {}, games: {} };
   } catch {
     return null;
   }
