@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES } from '../../app/src/lessons.js';
 import { emptyProgress } from '../../app/src/progress.js';
-import { BADGES, STAR_SPEED, bestPassedSpeed, earnedBadgeIds, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
+import { BADGES, STAR_SPEED, bestPassedSpeed, earnedBadgeIds, keystrokeTotalText, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
 
 /** @param {Partial<import('../../app/src/progress.js').LessonProgress>} [fields] @returns {import('../../app/src/progress.js').LessonProgress} */
 const lesson = (fields = {}) => ({
@@ -93,4 +93,9 @@ test('Fehlerfrei and Dreifach-Stern steps count different exercises (decision 00
   assert.ok(ids(5, { stars: 3 }).includes('three-stars-5'));
   assert.ok(!ids(19, { stars: 3 }).includes('three-stars-20'));
   assert.ok(ids(20, { stars: 3 }).includes('three-stars-20'));
+});
+
+test('keystroke total line uses German thousands separators', () => {
+  assert.equal(keystrokeTotalText(0), 'Bisher getippt: 0 Anschläge');
+  assert.equal(keystrokeTotalText(12345), 'Bisher getippt: 12.345 Anschläge');
 });

@@ -1,8 +1,9 @@
 // Badge showcase (DOM, decisions 0019, 0020): every badge, unearned ones with how to earn them.
-import { BADGES, earnedBadgeIds } from './rewards.js';
+import { BADGES, earnedBadgeIds, keystrokeTotalText } from './rewards.js';
 
-/** @param {HTMLElement} container @param {import('./progress.js').Progress} progress */
-export function renderBadges(container, progress) {
+/** @param {HTMLElement} container @param {HTMLElement} total @param {import('./progress.js').Progress} progress */
+export function renderBadges(container, total, progress) {
+  total.textContent = keystrokeTotalText(progress.totalKeystrokes);
   const earned = earnedBadgeIds(progress);
   container.replaceChildren(...BADGES.map((badge) => {
     const done = earned.includes(badge.id);

@@ -64,3 +64,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0040](0040-small-games.md) | Small games: Meteoritenschauer first, one game per milestone | accepted |
 | [0041](0041-m9-implementation-details.md) | M9 implementation details | assumption |
 | [0042](0042-changing-keys-in-drills.md) | Changing keys in drills: no triple runs, third drill line | accepted |
+| [0043](0043-badge-keystroke-total.md) | Keystroke total on the badge showcase | assumption |

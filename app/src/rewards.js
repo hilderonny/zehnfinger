@@ -7,6 +7,16 @@ import { UNLOCK_ACCURACY, isDone, worldRange } from './progress.js';
 
 export const STAR_SPEED = 20;
 
+/** German thousands separator: 12345 → „12.345“. @param {number} count @returns {string} */
+export function formatCount(count) {
+  return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** Line above the badge showcase (assumption 0043). @param {number} totalKeystrokes @returns {string} */
+export function keystrokeTotalText(totalKeystrokes) {
+  return `Bisher getippt: ${formatCount(totalKeystrokes)} Anschläge`;
+}
+
 /**
  * Stars of one attempt: 1 from 90 %; 2 from 95 % and 3 from 98 %, each with at least STAR_SPEED.
  * @param {{accuracy: number, speed: number}} result

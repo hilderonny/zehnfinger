@@ -418,7 +418,7 @@ byId('intro-start').addEventListener('click', () => {
 byId('intro-close').addEventListener('click', () => introDialog.close());
 byId('badges-back').addEventListener('click', showOverview);
 byId('badges-open').addEventListener('click', () => {
-  renderBadges(byId('badge-grid'), progress);
+  renderBadges(byId('badge-grid'), byId('badges-total'), progress);
   showScreen('badges');
 });
 byId('certificate-back').addEventListener('click', showOverview);

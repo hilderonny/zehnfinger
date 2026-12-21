@@ -1,7 +1,7 @@
 // Save state file for moving progress between devices (decisions 0007, 0022). Pure.
 import { EXERCISES, WORLDS } from './lessons.js';
 import { isUnlocked } from './progress.js';
-import { earnedBadgeIds } from './rewards.js';
+import { earnedBadgeIds, formatCount } from './rewards.js';
 
 /** @param {Date} date local date @returns {string} */
 export function exportFileName(date) {
@@ -26,8 +26,7 @@ export function summarizeProgress(progress) {
 
 /** @param {{reachedWorld: string, totalKeystrokes: number}} summary @returns {string} */
 export function summaryText({ reachedWorld, totalKeystrokes }) {
-  const count = String(totalKeystrokes).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${reachedWorld} erreicht · ${count} Anschläge`;
+  return `${reachedWorld} erreicht · ${formatCount(totalKeystrokes)} Anschläge`;
 }
 
 /**
