@@ -39,7 +39,7 @@ test('Bewegung tokens start and end with the home key and contain the key', () =
   });
 });
 
-test('Neue Tasten: no strict alternation, no group twice in a row', () => {
+test('Neue Tasten: strict alternation only with two keys and never twice in a row, no group twice in a row', () => {
   assert.equal(isAlternation('ghgh'), true);
   assert.equal(isAlternation('ghg'), true);
   assert.equal(isAlternation('gh'), false);
@@ -48,7 +48,8 @@ test('Neue Tasten: no strict alternation, no group twice in a row', () => {
     if (exercise.kind !== 'new') return;
     const groups = text.split(' ');
     groups.forEach((group, i) => {
-      assert.ok(!isAlternation(group) && group !== groups[i - 1], where);
+      assert.ok(group !== groups[i - 1], where);
+      if (isAlternation(group)) assert.ok(exercise.keys.length === 2 && !isAlternation(groups[i - 1] ?? 'ff'), where);
       assert.ok([...group].every((c) => exercise.keys.includes(c)), where);
     });
   });
@@ -77,6 +78,20 @@ const afterStart = (text, keys) => {
   const start = keys.map((key) => key.repeat(3)).join(' ');
   return text.startsWith(start) ? text.slice(start.length) : text;
 };
+
+test('two-key drills alternate sometimes, never twice in a row (0042)', () => {
+  let alternations = 0;
+  eachText((exercise, text, where) => {
+    if (exercise.kind !== 'drill') return;
+    const groups = text.split(' ');
+    groups.forEach((group, i) => {
+      if (!isAlternation(group)) return;
+      alternations += 1;
+      assert.ok(exercise.keys.length === 2 && !isAlternation(groups[i - 1]), where);
+    });
+  });
+  assert.ok(alternations > 0);
+});
 
 test('only the tripled start has a character three times in a row, spaces ignored (0042)', () => {
   assert.equal(hasTripleRun('fff'), true);
@@ -118,7 +133,7 @@ test('adaptive text: learned characters, every weak key, drills then words conta
       assert.ok(!text.includes('  ') && text.trim() === text, where);
       assert.ok(weak.every((key) => text.includes(key)), where);
       for (const token of text.split(' ')) {
-        assert.ok(!isAlternation(token), where);
+        if (isAlternation(token)) assert.ok(weak.length === 2, where);
         if (words.has(token)) assert.ok(weak.some((key) => token.toLowerCase().includes(key)), where);
         else if (weak.length > 1) assert.ok([...token].every((char) => weak.includes(char)), where);
         else assert.ok(token === weak[0].repeat(3) || token.includes(weak[0]) && [...token].every((char) => weak.includes(char) || 'asdfjklö'.includes(char)), where);

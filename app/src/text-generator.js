@@ -46,6 +46,16 @@ export function isAlternation(group) {
 }
 
 /**
+ * Strict alternations are allowed only with exactly two keys, since they leave few other groups,
+ * and never twice in a row (0042).
+ * @param {string} group
+ * @param {string[]} keys
+ * @param {string|undefined} previous
+ */
+const alternationForbidden = (group, keys, previous) =>
+  isAlternation(group) && (keys.length !== 2 || previous === undefined || isAlternation(previous));
+
+/**
  * True if a character follows itself three or more times, spaces ignored, e.g. `fff`, `ff f`, `f f f`.
  * Such runs turn into hammering one key; the learning effect comes from changing keys.
  * @param {string} text
@@ -57,7 +67,7 @@ export function hasTripleRun(text) {
 /**
  * Tokens joined by single spaces, at most `max` characters; added tokens never make a triple run (hasTripleRun),
  * so only `start` may hold one. Stops after 20 tokens in a row that did not fit.
- * @param {() => string} next
+ * @param {(previous: string|undefined) => string} next gets the last token so far
  * @param {string[]} [start]
  * @param {number} [max]
  */
@@ -65,7 +75,7 @@ function fill(next, start = [], max = MAX_LENGTH) {
   const tokens = [...start];
   let length = tokens.join(' ').length;
   for (let misses = 0; misses < 20;) {
-    const token = next();
+    const token = next(tokens.at(-1));
     const added = tokens.length === 0 ? token.length : length + 1 + token.length;
     const tail = (tokens.at(-1) ?? '').slice(-2);
     if (added > max || token === tokens.at(-1) || hasTripleRun(tail + token)) { misses += 1; continue; }
@@ -85,7 +95,7 @@ const helpers = (random) => ({
 });
 
 /**
- * Drills of `keys` (each tripled first, then random groups, never a strict alternation, never a triple run)
+ * Drills of `keys` (each tripled first, then random groups, strict alternation only per alternationForbidden, no triple run)
  * up to half of `max`, then `words`; drills only with fewer than MIN_WORDS words (decisions 0026, 0028, 0042).
  * A single key is drilled together with `partners`, since one key alone can only be hammered.
  * @param {string[]} keys
@@ -96,10 +106,11 @@ const helpers = (random) => ({
 function drillThenWords(keys, words, random, { partners = [], max = MAX_LENGTH } = {}) {
   const { pick, between } = helpers(random);
   const pool = keys.length > 1 ? keys : [...keys, ...partners.filter((char) => !keys.includes(char))];
-  const drill = () => {
+  /** @param {string|undefined} previous */
+  const drill = (previous) => {
     let group = '';
     do group = Array.from({ length: between(2, 4) }, () => pick(pool)).join('');
-    while (isAlternation(group) || hasTripleRun(group) || !keys.some((key) => group.includes(key)));
+    while (alternationForbidden(group, pool, previous) || hasTripleRun(group) || !keys.some((key) => group.includes(key)));
     return group;
   };
   const start = fill(drill, keys.map((key) => key.repeat(3)), max).split(' ');
@@ -141,13 +152,11 @@ export function generateExercise(index, random) {
     return pick([home + key + home, home + key + key + home, home + key + home + key + home]);
   };
 
-  /** @type {string|undefined} */ let lastGroup;
-  /** Random group of new keys, never a strict alternation and never the previous group again. */
-  const newGroup = () => {
+  /** Random group of new keys, a strict alternation only as alternationForbidden allows, never the previous group. */
+  const newGroup = (/** @type {string|undefined} */ previous) => {
     let group = '';
     do group = Array.from({ length: between(2, 5) }, () => pick(keys)).join('');
-    while (isAlternation(group) || group === lastGroup);
-    lastGroup = group;
+    while (alternationForbidden(group, keys, previous) || hasTripleRun(group) || group === previous);
     return group;
   };
 
