@@ -8,7 +8,7 @@
 Target group is children.
 
 ## Decision
-1–3 stars per lesson and badges (M4). Quiet sounds on errors and lesson end, switchable off (M3). Games, statistics history and Wikipedia texts come later; Wikipedia texts only from a vetted list of child-friendly articles.
+1–3 stars per lesson and badges (M4). Quiet sounds on errors and lesson end, switchable off (M3). Games and Wikipedia texts come later (statistics history dropped by the owner, 2026-12-21); Wikipedia texts only from a vetted list of child-friendly articles.
 
 ## Rationale
 Visible progress motivates; a vetted list avoids unsuitable content.

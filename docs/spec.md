@@ -28,7 +28,6 @@ Bald danach:
 
 Später:
 - Wissenssammlung „Das weiß ich jetzt“ mit den abgetippten Wikipedia-Texten.
-- Statistik-Verlauf (Tempo/Fehler über die Zeit).
 - Wissenstexte: Zusammenfassungen von Wikipedia-Artikeln zum Abtippen, damit man nebenbei etwas lernt.
 ## Belohnungen
 Grundsätze (fair statt fesselnd):
@@ -75,4 +74,4 @@ Inhalte:
 | M7 | Adaptive Übung | Gezieltes Üben der Tasten mit vielen Fehlern. |
 | M8 | Sternenkarte | Übersicht als Reise durchs All: Sternenkarte, Sternensystem, Planet; Zurück-Knöpfe und Pfadangabe. |
 | M9 | Meteoritenschauer | Erstes kleines Spiel: Wörter aus gelernten Tasten fallen als Meteoriten; Punkte und persönlicher Rekord. |
-| später | – | Weitere Spiele, Statistik-Verlauf, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |
+| später | – | Weitere Spiele, Wikipedia-Texte mit Wissenssammlung (kindgerechte, geprüfte Artikelauswahl); werden geplant, wenn es so weit ist. |
