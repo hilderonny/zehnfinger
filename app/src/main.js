@@ -1,13 +1,14 @@
-// Wires screens (lesson overview, exercise, result, save state, badges, certificate), keyboard input, posture hint, theme and sound to the DOM.
+// Wires screens (lesson overview, exercise, result, badges, certificate), settings dialog, keyboard input and posture hint to the DOM.
 import { LESSONS } from './lessons.js';
 import { keyHint, keysForChar, keysOfText } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { generateExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
-import { UNLOCK_ACCURACY, recordResult } from './progress.js';
+import { UNLOCK_ACCURACY, emptyProgress, recordResult } from './progress.js';
 import { loadProgress, loadSound, saveProgress, saveSound } from './storage.js';
 import { playTone, setSoundEnabled } from './audio.js';
-import { initSaveState, resetSaveMessage } from './save-state-view.js';
+import { exportProgress, initSaveState, resetSaveMessage } from './save-state-view.js';
+import { resetWarningText } from './save-state.js';
 import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
 import { renderLessonOverview } from './lesson-overview-view.js';
@@ -17,7 +18,7 @@ import { breakDue, createBreakTimer, noteActivity } from './break-timer.js';
 import { renderBadges } from './badges-view.js';
 import { renderCertificate } from './certificate-view.js';
 
-/** @typedef {'lessons'|'exercise'|'result'|'save'|'badges'|'certificate'} Screen */
+/** @typedef {'lessons'|'exercise'|'result'|'badges'|'certificate'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -134,7 +135,6 @@ byId('exercise-back').addEventListener('click', showOverview);
 byId('result-back').addEventListener('click', showOverview);
 byId('result-again').addEventListener('click', () => startLesson(lessonIndex));
 byId('result-next').addEventListener('click', () => startLesson(lessonIndex + 1));
-byId('save-back').addEventListener('click', showOverview);
 byId('badges-back').addEventListener('click', showOverview);
 byId('badges-open').addEventListener('click', () => {
   renderBadges(byId('badge-grid'), progress);
@@ -148,13 +148,30 @@ byId('certificate-open').addEventListener('click', () => {
 });
 byId('certificate-name').addEventListener('input', () => renderCertificate(progress));
 byId('certificate-print').addEventListener('click', () => window.print());
-byId('save-open').addEventListener('click', () => {
+const settingsDialog = /** @type {HTMLDialogElement} */ (byId('settings'));
+const resetDialog = /** @type {HTMLDialogElement} */ (byId('reset-confirm'));
+byId('settings-open').addEventListener('click', () => {
   resetSaveMessage();
-  showScreen('save');
+  settingsDialog.showModal();
+});
+byId('settings-close').addEventListener('click', () => settingsDialog.close());
+byId('reset-button').addEventListener('click', () => {
+  byId('reset-summary').textContent = resetWarningText(progress);
+  resetDialog.showModal();
+});
+byId('reset-save').addEventListener('click', () => exportProgress(progress));
+byId('reset-cancel').addEventListener('click', () => resetDialog.close());
+byId('reset-confirm-button').addEventListener('click', () => {
+  progress = emptyProgress();
+  saveProgress(progress);
+  resetDialog.close();
+  settingsDialog.close();
+  showOverview();
 });
 initSaveState(() => progress, (imported) => {
   progress = imported;
   saveProgress(progress);
+  if (screen() === 'lessons') showOverview();
 });
 
 const soundButton = byId('sound-toggle');

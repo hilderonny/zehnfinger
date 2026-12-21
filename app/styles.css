@@ -92,7 +92,6 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 body:not([data-screen="lessons"]) .screen-lessons,
 body:not([data-screen="exercise"]) .screen-exercise,
 body:not([data-screen="result"]) .screen-result,
-body:not([data-screen="save"]) .screen-save,
 body:not([data-screen="badges"]) .screen-badges,
 body:not([data-screen="certificate"]) .screen-certificate,
 .show-posture .screen { display: none; }
@@ -259,6 +258,15 @@ input[type="text"] {
 .certificate p { margin: 0 0 0.75rem; }
 .certificate-title { font-size: 2.25rem; font-weight: 700; color: var(--accent); }
 .certificate-line { font-size: 1.4rem; }
+
+h3 { margin: 0 0 0.5rem; font-size: 1.1rem; color: var(--accent); }
+.settings { max-width: 34rem; width: calc(100% - 2rem); }
+.settings-section { padding: 0 0 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.settings-section p { margin: 0 0 0.75rem; }
+.settings .save-message { margin: 0.75rem 0 0; min-height: 0; }
+.settings-close { justify-content: flex-end; }
+.dialog .actions { flex-wrap: wrap; }
+button.danger { background: var(--error); border-color: var(--error); color: var(--bg); }
 
 @media print {
   body * { visibility: hidden; }

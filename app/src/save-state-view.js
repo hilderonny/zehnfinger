@@ -1,4 +1,4 @@
-// Save state panel: export to and import from a JSON file (DOM, decision 0022).
+// Save state in the settings dialog: export to and import from a JSON file (DOM, decisions 0022, 0027).
 import { readProgress } from './progress.js';
 import { exportFileName, serializeProgress, summarizeProgress, summaryText } from './save-state.js';
 
@@ -17,12 +17,7 @@ export function initSaveState(getProgress, onImport) {
   let pending = null;
 
   byId('export-button').addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob([serializeProgress(getProgress())], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = exportFileName(new Date());
-    link.click();
-    URL.revokeObjectURL(url);
+    exportProgress(getProgress());
     message.textContent = '';
   });
 
@@ -55,7 +50,17 @@ export function initSaveState(getProgress, onImport) {
   });
 }
 
-/** Resets the message when the panel opens. */
+/** Downloads the progress as a save state file. @param {import('./progress.js').Progress} progress */
+export function exportProgress(progress) {
+  const url = URL.createObjectURL(new Blob([serializeProgress(progress)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = exportFileName(new Date());
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Resets the message when the settings dialog opens. */
 export function resetSaveMessage() {
   byId('save-message').textContent = '';
 }

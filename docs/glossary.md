@@ -24,6 +24,8 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Haltungshinweis | `posture` | So sitzt du richtig / Haltung | Posture guidance shown at start. |
 | Wortliste | `WORDS` (`word-list.js`) | – | Built-in list of child-friendly German words. |
 | Speicherstand | `save-state.js`, `readProgress`, `exportFileName` | Speicherstand | Progress file for moving between devices (0022). |
+| Einstellungen | `#settings` | ⚙ Einstellungen | Dialog with theme, sound, save state and reset (0027). |
+| Von vorn beginnen | `resetWarningText`, `#reset-confirm` | Von vorn beginnen / Alles löschen | Resets progress only; warns and offers a backup first. |
 | Ton | `playTone`, `TONES`, `zehnfinger.sound` | Ton an / Ton aus | Quiet tones on errors and at exercise end. |
 | Tastatur-Hinweis | `#keyboard-hint` | Zum Üben brauchst du eine echte Tastatur. | Shown on devices without a fine pointer. |
 | Stern | `starsFor`, `stars` | ★★☆ | 0–3 per attempt by accuracy and speed; a lesson keeps the best (0024). |

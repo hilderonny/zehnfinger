@@ -2,6 +2,9 @@
 
 Finished milestone detail, newest first. Never required reading; search it when history matters.
 
+## M5 settings (2026-12-21)
+- Settings dialog replaces the save screen and header toggles; reset with warning and backup button. Plan: `plans/M5-settings.md`.
+
 ## M4 rewards (2026-12-20)
 - Stars (`stars` in progress), badges and showcase, records, perseverance praise, break hint, certificate (`rewards.js`, `break-timer.js`, `badges-view.js`, `certificate-view.js`). Plan: `plans/M4-rewards.md`; assumptions: 0025.
 

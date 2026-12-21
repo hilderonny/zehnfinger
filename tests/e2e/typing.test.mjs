@@ -130,6 +130,8 @@ test('Escape and „Übersicht“ return from the exercise to the overview', asy
 test('theme button switches the theme and the choice survives a reload', async () => {
   const { context, page, errors } = await open();
   const before = await page.getAttribute('html', 'data-theme');
+  await page.click('#posture-start');
+  await page.click('#settings-open');
   await page.click('#theme-toggle');
   const after = await page.getAttribute('html', 'data-theme');
   assert.notEqual(after, before);
@@ -168,7 +170,7 @@ const IMPORT_FILE = {
 test('export downloads the progress as a file named by date', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
-  await page.click('#save-open');
+  await page.click('#settings-open');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export-button')]);
   assert.match(download.suggestedFilename(), /^zehnfinger-speicherstand-\d{4}-\d{2}-\d{2}\.json$/);
   const { readFile } = await import('node:fs/promises');
@@ -180,18 +182,18 @@ test('export downloads the progress as a file named by date', async () => {
 test('import asks first; cancel keeps the state, replace unlocks and survives reload', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
-  await page.click('#save-open');
+  await page.click('#settings-open');
   await page.setInputFiles('#import-file', IMPORT_FILE);
   await page.waitForSelector('#import-confirm[open]');
   assert.equal(await page.textContent('#import-summary'), 'Lektion 2 erreicht · 3.200 Anschläge – deinen aktuellen Stand ersetzen?');
   await page.click('#import-cancel');
-  await page.click('#save-back');
+  await page.click('#settings-close');
   assert.equal(await page.isDisabled('[data-lesson="l02"]'), true);
-  await page.click('#save-open');
+  await page.click('#settings-open');
   await page.setInputFiles('#import-file', IMPORT_FILE);
   await page.click('#import-replace');
   assert.equal(await page.textContent('#save-message'), 'Speicherstand geladen.');
-  await page.click('#save-back');
+  await page.click('#settings-close');
   assert.equal(await page.isEnabled('[data-lesson="l02"]'), true);
   await page.reload();
   await page.click('#posture-start');
@@ -203,7 +205,7 @@ test('import asks first; cancel keeps the state, replace unlocks and survives re
 test('an invalid file shows a message and changes nothing', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
-  await page.click('#save-open');
+  await page.click('#settings-open');
   await page.setInputFiles('#import-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"version":9}') });
   await page.waitForFunction(() => document.getElementById('save-message')?.textContent !== '');
   assert.equal(await page.textContent('#save-message'), 'Diese Datei ist kein Zehnfinger-Speicherstand.');
@@ -219,6 +221,7 @@ test('sound button toggles and the choice survives a reload; tones cause no erro
   await page.click('[data-lesson="l01"]');
   await page.keyboard.press('x');
   await page.keyboard.press('Escape');
+  await page.click('#settings-open');
   await page.click('#sound-toggle');
   assert.equal(await page.textContent('#sound-toggle'), '🔇 Ton aus');
   await page.reload();
@@ -252,10 +255,10 @@ function progressFile(lessonFields, count, totalKeystrokes = 1500) {
 
 /** @param {import('playwright').Page} page @param {ReturnType<typeof progressFile>} file */
 async function importProgress(page, file) {
-  await page.click('#save-open');
+  await page.click('#settings-open');
   await page.setInputFiles('#import-file', file);
   await page.click('#import-replace');
-  await page.click('#save-back');
+  await page.click('#settings-close');
 }
 
 test('lesson 1 gives stars on the result page and the tile', async () => {
@@ -317,6 +320,51 @@ test('break hint shows on the result page after 15 minutes of practice', async (
   await page.click('#result-again');
   await typeExercise(page);
   assert.equal(await page.isVisible('#result-break'), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('header has three buttons; Escape closes the settings dialog and keeps the screen', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  assert.deepEqual(await page.locator('header button').allTextContents(), ['Abzeichen', 'Haltung', '⚙ Einstellungen']);
+  await page.click('[data-lesson="l01"]');
+  await page.click('#settings-open');
+  assert.equal(await page.isVisible('#settings'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#settings'), false);
+  assert.equal(await page.isVisible('#text'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('reset: cancel keeps progress, backup downloads, „Alles löschen“ resets only progress', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await importProgress(page, progressFile({}, 1));
+  await page.click('#settings-open');
+  await page.click('#theme-toggle');
+  await page.click('#sound-toggle');
+  const theme = await page.getAttribute('html', 'data-theme');
+  await page.click('#reset-button');
+  assert.equal(await page.textContent('#reset-summary'), 'Gelöscht werden: Lektion 2 erreicht · 1.500 Anschläge · 3 Abzeichen.');
+  await page.click('#reset-cancel');
+  await page.click('#settings-close');
+  assert.equal(await page.isEnabled('[data-lesson="l02"]'), true);
+
+  await page.click('#settings-open');
+  await page.click('#reset-button');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#reset-save')]);
+  assert.match(download.suggestedFilename(), /^zehnfinger-speicherstand-/);
+  assert.equal(await page.isVisible('#reset-confirm'), true);
+  await page.click('#reset-confirm-button');
+  assert.equal(await page.isVisible('#settings'), false);
+  assert.equal(await page.isDisabled('[data-lesson="l02"]'), true);
+  await page.reload();
+  await page.click('#posture-start');
+  assert.equal(await page.isDisabled('[data-lesson="l02"]'), true);
+  assert.equal(await page.getAttribute('html', 'data-theme'), theme);
+  assert.equal(await page.textContent('#sound-toggle'), '🔇 Ton aus');
   assert.deepEqual(errors, []);
   await context.close();
 });

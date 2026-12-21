@@ -26,10 +26,8 @@
     <h1>Zehnfinger</h1>
     <div class="actions">
       <button id="badges-open" class="ghost" type="button">Abzeichen</button>
-      <button id="save-open" class="ghost" type="button">Speicherstand</button>
       <button id="posture-open" class="ghost" type="button">Haltung</button>
-      <button id="sound-toggle" class="ghost" type="button" aria-label="Töne ein- oder ausschalten"></button>
-      <button id="theme-toggle" class="ghost" type="button" aria-label="Farbschema wechseln"></button>
+      <button id="settings-open" class="ghost" type="button">⚙ Einstellungen</button>
     </div>
   </header>
   <main>
@@ -103,17 +101,44 @@
         <button id="certificate-back" class="ghost" type="button">Übersicht</button>
       </div>
     </section>
-    <section id="save" class="screen screen-save panel" aria-labelledby="save-title">
-      <h2 id="save-title">Speicherstand</h2>
-      <p>Speichere deinen Fortschritt als Datei, um auf einem anderen Gerät weiterzumachen.</p>
-      <div class="actions">
-        <button id="export-button" type="button">Als Datei speichern</button>
-        <button id="import-button" type="button">Aus Datei laden</button>
-        <button id="save-back" class="ghost" type="button">Übersicht</button>
+    <dialog id="settings" class="dialog settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Einstellungen</h2>
+      <section class="settings-section">
+        <h3>Farbschema</h3>
+        <button id="theme-toggle" class="ghost" type="button" aria-label="Farbschema wechseln"></button>
+      </section>
+      <section class="settings-section">
+        <h3>Ton</h3>
+        <button id="sound-toggle" class="ghost" type="button" aria-label="Töne ein- oder ausschalten"></button>
+      </section>
+      <section class="settings-section">
+        <h3>Speicherstand</h3>
+        <p>Speichere deinen Fortschritt als Datei, um auf einem anderen Gerät weiterzumachen.</p>
+        <div class="actions">
+          <button id="export-button" type="button">Als Datei speichern</button>
+          <button id="import-button" type="button">Aus Datei laden</button>
+        </div>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <p id="save-message" class="save-message" role="status"></p>
+      </section>
+      <section class="settings-section">
+        <h3>Von vorn beginnen</h3>
+        <button id="reset-button" class="danger" type="button">Von vorn beginnen</button>
+      </section>
+      <div class="actions settings-close">
+        <button id="settings-close" class="ghost" type="button">Schließen</button>
       </div>
-      <input id="import-file" type="file" accept=".json,application/json" hidden>
-      <p id="save-message" class="save-message" role="status"></p>
-    </section>
+    </dialog>
+    <dialog id="reset-confirm" class="dialog" aria-labelledby="reset-title">
+      <h2 id="reset-title">Von vorn beginnen?</h2>
+      <p id="reset-summary"></p>
+      <p>Speichere vorher deinen Stand als Datei, wenn du ihn behalten willst.</p>
+      <div class="actions">
+        <button id="reset-save" type="button">Als Datei speichern</button>
+        <button id="reset-confirm-button" class="danger" type="button">Alles löschen</button>
+        <button id="reset-cancel" class="ghost" type="button">Abbrechen</button>
+      </div>
+    </dialog>
     <dialog id="import-confirm" class="dialog" aria-labelledby="import-title">
       <h2 id="import-title">Speicherstand laden</h2>
       <p id="import-summary"></p>

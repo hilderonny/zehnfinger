@@ -1,6 +1,7 @@
 // Save state file for moving progress between devices (decisions 0007, 0022). Pure.
 import { LESSONS } from './lessons.js';
 import { isUnlocked } from './progress.js';
+import { earnedBadgeIds } from './rewards.js';
 
 /** @param {Date} date local date @returns {string} */
 export function exportFileName(date) {
@@ -27,4 +28,13 @@ export function summarizeProgress(progress) {
 export function summaryText({ reachedLesson, totalKeystrokes }) {
   const count = String(totalKeystrokes).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `Lektion ${reachedLesson} erreicht · ${count} Anschläge`;
+}
+
+/**
+ * Warning before „Von vorn beginnen“: what the reset deletes (decision 0027).
+ * @param {import('./progress.js').Progress} progress
+ * @returns {string}
+ */
+export function resetWarningText(progress) {
+  return `Gelöscht werden: ${summaryText(summarizeProgress(progress))} · ${earnedBadgeIds(progress).length} Abzeichen.`;
 }

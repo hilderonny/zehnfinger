@@ -44,6 +44,6 @@
 - `docs/status.md`: M5 done.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app: settings dialog in both themes, import over the dialog, reset with backup button
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app: settings dialog in both themes, import over the dialog, reset with backup button
+- [x] Docs and `docs/status.md` updated in the same commit
