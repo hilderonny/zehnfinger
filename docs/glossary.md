@@ -21,7 +21,7 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Station | `.stage`, `ExerciseStation`, `IntroStation` | Zeigen / Bewegung / … | One exercise or Zeigen on a planet; done ones get a flag. |
 | Rakete | `.rocket`, `flight`, `newlyOpened` | – | Stands beside the next item to play; flies there once when a result opened it. |
 | Ergebnis | `scoreSession`, `renderResult` | Geschafft! | Accuracy and speed after an exercise. |
-| Fortschritt | `Progress`, `zehnfinger.progress` | – | Best results per exercise, total keystrokes (0018–0020, v2). |
+| Fortschritt | `Progress`, `zehnfinger.progress.v2` | – | Best results per exercise, total keystrokes (0018–0020, v2). |
 | Freischalten | `isUnlocked`, `isDone`, `UNLOCK_ACCURACY` | Nächste Übung freigeschaltet! | Next exercise opens at 90 % accuracy or when a later one has an entry. |
 | Anschlag | `keystroke` | Anschlag | One typed character. |
 | Tempo | `speed` | Anschläge/Min. | Text length per minute from the first keystroke to completion. |

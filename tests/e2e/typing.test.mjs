@@ -130,6 +130,24 @@ test('playing fj shows the result, opens dk, and keeps it after reload', async (
   await context.close();
 });
 
+test('progress from the legacy key is migrated; an old tab writing it cannot overwrite newer progress (0046)', async () => {
+  const { context, page, errors } = await open();
+  const entry = { bestAccuracy: 0.97, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 1, everFailed: false, stars: 2 };
+  await page.evaluate((lessons) => localStorage.setItem('zehnfinger.progress',
+    JSON.stringify({ version: 1, totalKeystrokes: 100, lessons })), { l01: entry });
+  await page.reload();
+  await page.click('#posture-start');
+  assert.match(await page.textContent('[data-world="w1"]') ?? '', /1\/7 geschafft/);
+  const exercises = { fj: entry, dk: entry };
+  await page.evaluate((saved) => localStorage.setItem('zehnfinger.progress.v2', JSON.stringify(saved)),
+    { version: 2, totalKeystrokes: 200, exercises, keys: {} });
+  await page.reload();
+  await page.click('#posture-start');
+  assert.match(await page.textContent('[data-world="w1"]') ?? '', /2\/7 geschafft/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('world 1: Escape and „← …“ go from the exercise to the planet, then to the star map', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
@@ -493,7 +511,7 @@ test('adaptive practice: tile after mistakes, exercise of the weak key without s
   assert.equal(await page.textContent('#result-message'), 'Geübt: k');
   assert.equal(await page.isVisible('#result-stars'), false);
   assert.equal(await page.isVisible('#result-next'), false);
-  const stored = readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress')));
+  const stored = readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress.v2')));
   assert.ok((stored?.totalKeystrokes ?? 0) > 500);
   assert.deepEqual(stored?.exercises, saved.exercises);
   assert.ok((stored?.keys.k.hits ?? 0) > 27);
@@ -572,7 +590,7 @@ test('Meteoritenschauer: tile after world 1, a typed word gives points, Escape p
   assert.equal(await page.isVisible('#game-resume'), true);
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#lessons'), true);
-  assert.equal(readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress')))?.totalKeystrokes, 500);
+  assert.equal(readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress.v2')))?.totalKeystrokes, 500);
 
   await page.click('#game-tile');
   await page.clock.runFor(60000);

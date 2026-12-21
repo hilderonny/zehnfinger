@@ -305,9 +305,12 @@ export function readProgress(json) {
 
 /**
  * Reads stored progress; anything invalid or of another version gives empty progress.
+ * The legacy value (older storage key) counts only while the current one is missing or invalid, so an old
+ * app tab that still writes the legacy key cannot overwrite newer progress (decision 0046).
  * @param {string|null} json
+ * @param {string|null} [legacyJson]
  * @returns {Progress}
  */
-export function parseProgress(json) {
-  return readProgress(json) ?? emptyProgress();
+export function parseProgress(json, legacyJson = null) {
+  return readProgress(json) ?? readProgress(legacyJson) ?? emptyProgress();
 }

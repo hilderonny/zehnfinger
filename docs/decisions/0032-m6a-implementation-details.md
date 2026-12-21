@@ -14,7 +14,7 @@ The M6a plan left small details open.
 - World tiles show „Welt n“, the name, „x/y geschafft“ and „★ n“. The world screen is a learning path (owner: the table layout looked like a spreadsheet): a card per lesson with its keys, stages as round stations on a dotted line with a symbol (👀 Zeigen, the key for Bewegung, ✨ Neue Tasten, 🔀 Kombination, 📖 Wörter), done stations filled, the next one pulsing, locked ones grey; stars below. World 1 is one path of its seven exercises. „Gemeistert …“ (0020) is a 🏅 on the station with the text as tooltip.
 - The card opens on top of the world screen; „Übersicht“ on exercise and result returns to the world.
 - Migration: „Grundreihe gemeistert“ needs the new `home` exercise; a v1 save with only l01–l04 loses the badge until `home` (or later) is passed.
-- Known edge: an old app version open in another tab during the update still writes version 1 progress, which overwrites the migrated entries. Not handled; it ends when that tab reloads.
+- Known edge: an old app version open in another tab during the update still writes version 1 progress, which overwrites the migrated entries. Fixed by 0046 (storage key per format version).
 
 ## Rationale
 Smallest choices that satisfy the plan and the course table of 0031.

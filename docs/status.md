@@ -25,6 +25,5 @@ Only work list, every idea a row, in order (0037). States: idea · planned · in
 
 ## Now
 M1–M9 done (`docs/architecture/overview.md`); M9 game: `docs/architecture/meteor-game.md`, assumptions 0041. Next: M10.
-- Review M6a, skipped: an old app tab open during the update can overwrite v2 progress with v1 (0032).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).

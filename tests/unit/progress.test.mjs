@@ -102,6 +102,15 @@ test('parseProgress round-trips and survives garbage and other versions', () => 
   }
 });
 
+test('legacy key: read only while the current value is missing or invalid (0046)', () => {
+  const current = recordResult(emptyProgress(), 'fj', result(0.95, 4));
+  const legacy = v1({ l01: old, l02: old });
+  assert.deepEqual(parseProgress(JSON.stringify(current), legacy), current);
+  assert.deepEqual(parseProgress(null, legacy), readProgress(legacy));
+  assert.deepEqual(parseProgress('{', legacy), readProgress(legacy));
+  assert.deepEqual(parseProgress(null, '{'), emptyProgress());
+});
+
 test('readProgress returns null for invalid input and the progress for valid input', () => {
   const progress = recordResult(emptyProgress(), 'fj', result(0.95, 4));
   assert.deepEqual(readProgress(JSON.stringify(progress)), progress);
