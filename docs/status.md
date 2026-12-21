@@ -24,7 +24,7 @@ M1–M6 done: course in 6 worlds with 75 exercises (stages, Zeigen card), ghost 
 - Playwright is pinned to the container's browser (decision 0015, assumption).
 
 ## Next
-Adapt plan M7 (adaptive practice) to the M6 course with `/plan-milestone`, then implement it. Order: 0029.
+Implement plan M7 (adaptive practice, adapted to the M6 course). Order: 0029.
 
 ## Open questions for the owner
 - Later stages (games, statistics history, Wikipedia texts) are planned only when due.

@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-21
-- **Note:** milestone renamed from M5 to M7 in 0029.
+- **Note:** milestone renamed from M5 to M7 in 0029. With the M6 open rule, „unlocked“ means the highest done exercise (plan M7).
 
 ## Context
 Details of the adaptive practice of 0009, decided while planning M5.
