@@ -327,6 +327,9 @@ test('showcase lists 28 badges and marks the earned ones', async () => {
   assert.match(await page.textContent('[data-badge="speed-100"]') ?? '', /Tippe 100 Anschläge pro Minute in einer Wörter-Übung\./);
   assert.equal(await page.textContent('[data-badge="keys-10000"] .badge-progress'), '1.500 / 10.000');
   assert.equal(await page.locator('[data-badge="keys-1000"] .badge-progress').count(), 0);
+  // Badges without any progress show only a question mark (0048).
+  assert.equal(await page.textContent('[data-badge="keys-10000"] .badge-name'), '10.000 Anschläge');
+  assert.equal(await page.textContent('[data-badge="mastered-10"]'), '?');
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#lessons'), true);
   await page.click('[data-world="w1"]');

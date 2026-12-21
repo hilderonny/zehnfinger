@@ -349,6 +349,8 @@ kbd {
 .badge-done { font-size: 0.9rem; }
 .badge-bar { height: 0.4rem; margin: 0.6rem 0 0.25rem; background: var(--border); border-radius: 0.2rem; overflow: hidden; }
 .badge-bar > div { height: 100%; background: var(--accent); }
+.hidden-badge { display: flex; align-items: center; justify-content: center; min-height: 9rem; }
+.badge-mystery { font-size: 4.5rem; font-weight: 700; line-height: 1; color: var(--muted); opacity: 0.5; }
 .badge-progress { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 
 .certificate-open { margin: 1rem 0 0; }

@@ -20,7 +20,7 @@ Pure (no DOM, tested with `node --test`):
 - `progress.js`: `Progress` v2 `{version: 2, totalKeystrokes, exercises, keys, games}`, `recordGameRecord`, `recordResult`, `recordKeyStats`, `recordPractice`, `doneIndex` (highest passed, −1), `isUnlocked` (previous passed or a later entry), `isDone`, `worldUnlocked`, `worldSummary`, `lessonSummary`, `parseProgress`, `UNLOCK_ACCURACY`, `isMasterRun`, `isMastered` (decisions 0018–0020, 0031, 0047); also the save file format. `readProgress` migrates version 1 (`V1_MIGRATION`, l11+l13 merged).
 - `key-stats.js`: `updateKeyStats`, `weakestKeys`, `practiceChars` (learned up to `doneIndex`); decisions 0026, 0036.
 - `save-state.js`: `exportFileName`, `serializeProgress`, `summarizeProgress`, `summaryText`, `resetWarningText` (decisions 0022, 0027); `progress.js` `readProgress` returns null for invalid files.
-- `rewards.js`: `starsFor`, `STAR_SPEED`, `BADGES` (icon, name, how-to, `earned`), `earnedBadgeIds`, `perfectText`, `resultPraise`, `bestPassedSpeed`, `starText` (decisions 0019, 0020, 0024, 0033: speed from Wörter exercises, 0034, 0044, 0047: 28 badges; 0045: `count`/`target`, `badgeProgress`); all derived from progress.
+- `rewards.js`: `starsFor`, `STAR_SPEED`, `BADGES` (icon, name, how-to, `earned`), `earnedBadgeIds`, `perfectText`, `resultPraise`, `bestPassedSpeed`, `starText` (decisions 0019, 0020, 0024, 0033: speed from Wörter exercises, 0034, 0044, 0047: 28 badges; 0045: `count`/`target`, `badgeProgress`; 0048); all derived from progress.
 - `break-timer.js`: `createBreakTimer`, `noteActivity`, `breakDue` (15 min practice, 5 min idle resets).
 - `sound.js`: `SOUND_STORAGE_KEY`, `resolveSound`, `TONES`.
 - `theme.js`: `resolveTheme`, `toggleTheme`, `THEME_STORAGE_KEY`.

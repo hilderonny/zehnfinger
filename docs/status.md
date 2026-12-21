@@ -23,6 +23,6 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 Only work list, every idea a row, in order (0037). States: idea · planned · in progress · done.
 
 ## Now
-M1–M10 done (`docs/architecture/overview.md`); M9 game: `docs/architecture/meteor-game.md`, assumptions 0041; M10 mastery: decision 0047 (`masterRuns` per exercise, missing → 0). Next: M11 Wikipedia texts (idea, needs planning).
+M1–M10 done (`docs/architecture/overview.md`); M9 game: `docs/architecture/meteor-game.md`, assumptions 0041; M10 mastery: decision 0047 (`masterRuns` per exercise, missing → 0); badges without progress show only „?“ (0048). Next: M11 Wikipedia texts (idea, needs planning).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).

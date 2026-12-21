@@ -1,4 +1,4 @@
-// Badge showcase (DOM, decisions 0019, 0020): every badge, unearned ones with how to earn them.
+// Badge showcase (DOM, decisions 0019, 0020, 0048): every badge, unearned ones with how to earn them, untouched ones as „?“.
 import { BADGES, badgeProgress, keystrokeTotalText } from './rewards.js';
 
 /** @param {HTMLElement} container @param {HTMLElement} total @param {import('./progress.js').Progress} progress */
@@ -7,8 +7,17 @@ export function renderBadges(container, total, progress) {
   container.replaceChildren(...BADGES.map((badge) => {
     const { current, target, earned: done, text: progressText } = badgeProgress(badge, progress);
     const card = document.createElement('div');
-    card.className = done ? 'badge earned' : 'badge';
     card.dataset.badge = badge.id;
+    if (!done && current === 0) {
+      // Hidden until the first progress: only a big question mark (decision 0048).
+      card.className = 'badge hidden-badge';
+      const mark = document.createElement('div');
+      mark.className = 'badge-mystery';
+      mark.textContent = '?';
+      card.append(mark);
+      return card;
+    }
+    card.className = done ? 'badge earned' : 'badge';
     const icon = document.createElement('div');
     icon.className = 'badge-icon';
     icon.setAttribute('aria-hidden', 'true');
