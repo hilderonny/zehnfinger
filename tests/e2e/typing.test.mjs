@@ -297,12 +297,12 @@ test('fj gives stars on the result page and the stage button', async () => {
   await context.close();
 });
 
-test('showcase lists 19 badges and marks the earned ones', async () => {
+test('showcase lists 25 badges and marks the earned ones', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
   await importProgress(page, progressFile({ perfectAtAttempt: 2 }, 5));
   await page.click('#badges-open');
-  assert.equal(await page.locator('.badge').count(), 19);
+  assert.equal(await page.locator('.badge').count(), 25);
   assert.equal(await page.textContent('#badges-total'), 'Bisher getippt: 1.500 Anschläge');
   const earned = await page.locator('.badge.earned').evaluateAll((els) => els.map((el) => /** @type {HTMLElement} */ (el).dataset.badge));
   assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'three-stars-5', 'speed-60', 'keys-1000', 'persevere-1', 'persevere-5']);

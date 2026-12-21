@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXERCISES } from '../../app/src/lessons.js';
+import { EXERCISES, WORLDS } from '../../app/src/lessons.js';
 import { emptyProgress } from '../../app/src/progress.js';
 import { BADGES, STAR_SPEED, bestPassedSpeed, earnedBadgeIds, keystrokeTotalText, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
 
@@ -20,8 +20,8 @@ test('starsFor: 90 % for one star, 95/98 % with minimum speed for two/three', ()
 });
 
 test('every badge has id, icon, name and how-to; none is earned with empty progress', () => {
-  assert.equal(BADGES.length, 19);
-  assert.equal(new Set(BADGES.map((b) => b.id)).size, 19);
+  assert.equal(BADGES.length, 25);
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, 25);
   for (const badge of BADGES) assert.ok(badge.icon && badge.name && badge.howTo, badge.id);
   assert.deepEqual(earnedBadgeIds(emptyProgress()), []);
 });
@@ -93,6 +93,18 @@ test('Fehlerfrei and Dreifach-Stern steps count different exercises (decision 00
   assert.ok(ids(5, { stars: 3 }).includes('three-stars-5'));
   assert.ok(!ids(19, { stars: 3 }).includes('three-stars-20'));
   assert.ok(ids(20, { stars: 3 }).includes('three-stars-20'));
+});
+
+test('world star badge needs 3 stars in every exercise of that world (assumption 0044)', () => {
+  const world = (/** @type {number} */ worldIndex, /** @type {number} */ lastStars) => {
+    const list = EXERCISES.filter((e) => e.worldIndex === worldIndex);
+    return Object.fromEntries(list.map((e, i) => [e.id, lesson({ stars: i === list.length - 1 ? lastStars : 3 })]));
+  };
+  assert.ok(earnedBadgeIds({ ...emptyProgress(), exercises: world(1, 3) }).includes('stars-w2'));
+  assert.ok(!earnedBadgeIds({ ...emptyProgress(), exercises: world(1, 2) }).includes('stars-w2'));
+  assert.ok(!earnedBadgeIds({ ...emptyProgress(), exercises: world(1, 3) }).includes('stars-w1'));
+  assert.equal(BADGES.filter((b) => b.id.startsWith('stars-')).length, WORLDS.length);
+  assert.equal(BADGES.find((b) => b.id === 'stars-w1')?.name, 'Alle Sterne: Grundreihe');
 });
 
 test('keystroke total line uses German thousands separators', () => {

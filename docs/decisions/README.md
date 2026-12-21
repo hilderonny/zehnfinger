@@ -65,3 +65,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0041](0041-m9-implementation-details.md) | M9 implementation details | assumption |
 | [0042](0042-changing-keys-in-drills.md) | Changing keys in drills: no triple runs, third drill line | accepted |
 | [0043](0043-badge-keystroke-total.md) | Keystroke total on the badge showcase | assumption |
+| [0044](0044-world-star-badges.md) | Badge for all stars of a world | assumption |

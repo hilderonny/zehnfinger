@@ -1,6 +1,6 @@
 // Stars, badges and praise (decisions 0019, 0020, 0024). Pure; everything is derived from progress.
-import { EXERCISES } from './lessons.js';
-import { UNLOCK_ACCURACY, isDone, worldRange } from './progress.js';
+import { EXERCISES, WORLDS } from './lessons.js';
+import { UNLOCK_ACCURACY, isDone, worldRange, worldSummary } from './progress.js';
 
 /** @typedef {import('./progress.js').Progress} Progress */
 /** @typedef {import('./progress.js').LessonProgress} LessonProgress */
@@ -58,6 +58,18 @@ const persevered = (progress) => lessonsOf(progress).filter((l) => (l.perfectAtA
 
 /** @typedef {{id: string, icon: string, name: string, howTo: string, earned: (progress: Progress) => boolean}} Badge */
 
+/** Every exercise of a world has 3 stars (assumption 0044). @param {Progress} progress @param {number} worldIndex */
+export function worldAllStars(progress, worldIndex) {
+  const { total, stars } = worldSummary(progress, worldIndex);
+  return stars === total * 3;
+}
+
+/** One badge per world for all its stars (assumption 0044). @type {Badge[]} */
+const WORLD_STAR_BADGES = WORLDS.map((world, worldIndex) => ({
+  id: `stars-${world.id}`, icon: '👑', name: `Alle Sterne: ${world.name}`,
+  howTo: `Hol dir 3 Sterne in jeder Übung der Welt ${world.name}.`, earned: (p) => worldAllStars(p, worldIndex),
+}));
+
 /** @type {Badge[]} */
 export const BADGES = [
   { id: 'home-row', icon: '🏠', name: 'Grundreihe gemeistert', howTo: 'Schaffe die Welt Grundreihe mit mindestens 90 %.', earned: homeRowDone },
@@ -70,6 +82,7 @@ export const BADGES = [
   { id: 'three-stars-5', icon: '🌟', name: 'Sternensammler', howTo: 'Hol dir 3 Sterne in 5 verschiedenen Übungen.', earned: (p) => threeStars(p) >= 5 },
   { id: 'three-stars-10', icon: '🌠', name: 'Sternschnuppe', howTo: 'Hol dir 3 Sterne in 10 verschiedenen Übungen.', earned: (p) => threeStars(p) >= 10 },
   { id: 'three-stars-20', icon: '🌌', name: 'Sternenhimmel', howTo: 'Hol dir 3 Sterne in 20 verschiedenen Übungen.', earned: (p) => threeStars(p) >= 20 },
+  ...WORLD_STAR_BADGES,
   { id: 'speed-60', icon: '🐇', name: 'Flinke Finger', howTo: 'Tippe 60 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 60 },
   { id: 'speed-100', icon: '🐆', name: 'Schnelle Finger', howTo: 'Tippe 100 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 100 },
   { id: 'speed-150', icon: '⚡', name: 'Blitzfinger', howTo: 'Tippe 150 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 150 },
