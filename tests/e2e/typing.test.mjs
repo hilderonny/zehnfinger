@@ -307,7 +307,7 @@ test('showcase lists 13 badges and marks the earned ones', async () => {
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#lessons'), true);
   await page.click('[data-world="w1"]');
-  assert.match(await page.textContent('[data-exercise="fj"]') ?? '', /Gemeistert · im 2\. Versuch fehlerfrei/);
+  assert.equal(await page.getAttribute('[data-exercise="fj"] .stage-medal', 'title'), 'Gemeistert · im 2. Versuch fehlerfrei');
   assert.deepEqual(errors, []);
   await context.close();
 });
