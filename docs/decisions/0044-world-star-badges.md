@@ -7,7 +7,7 @@
 The owner wants a badge for each world finished with the maximum number of stars.
 
 ## Decision
-- One badge per world (6), earned when every exercise of the world has 3 stars (`worldAllStars`, from `worldSummary`).
+- One badge per world (6), earned when every exercise of the world has 3 stars (stars from `worldSummary` reach 3 × exercises).
 - Icon 👑 for all, name „Alle Sterne: <Weltname>“, how-to „Hol dir 3 Sterne in jeder Übung der Welt <Weltname>.“
 - Listed after the Dreifach-Stern steps (0034); 25 badges in all. Ids `stars-w1` … `stars-w6`, derived from `WORLDS`, so a new world gets its badge automatically.
 

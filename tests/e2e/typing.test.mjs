@@ -307,6 +307,8 @@ test('showcase lists 25 badges and marks the earned ones', async () => {
   const earned = await page.locator('.badge.earned').evaluateAll((els) => els.map((el) => /** @type {HTMLElement} */ (el).dataset.badge));
   assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'three-stars-5', 'speed-60', 'keys-1000', 'persevere-1', 'persevere-5']);
   assert.match(await page.textContent('[data-badge="speed-100"]') ?? '', /Tippe 100 Anschläge pro Minute in einer Wörter-Übung\./);
+  assert.equal(await page.textContent('[data-badge="keys-10000"] .badge-progress'), '1.500 / 10.000');
+  assert.equal(await page.locator('[data-badge="keys-1000"] .badge-progress').count(), 0);
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#lessons'), true);
   await page.click('[data-world="w1"]');

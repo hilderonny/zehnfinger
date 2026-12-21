@@ -342,6 +342,9 @@ kbd {
 .badge.earned .badge-icon { filter: none; opacity: 1; }
 .badge.earned .badge-name, .badge-done { color: var(--accent); }
 .badge-done { font-size: 0.9rem; }
+.badge-bar { height: 0.4rem; margin: 0.6rem 0 0.25rem; background: var(--border); border-radius: 0.2rem; overflow: hidden; }
+.badge-bar > div { height: 100%; background: var(--accent); }
+.badge-progress { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 
 .certificate-open { margin: 1rem 0 0; }
 input[type="text"] {

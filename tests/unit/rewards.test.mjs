@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES, WORLDS } from '../../app/src/lessons.js';
 import { emptyProgress } from '../../app/src/progress.js';
-import { BADGES, STAR_SPEED, bestPassedSpeed, earnedBadgeIds, keystrokeTotalText, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
+import { BADGES, STAR_SPEED, badgeProgress, bestPassedSpeed, earnedBadgeIds, keystrokeTotalText, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
 
 /** @param {Partial<import('../../app/src/progress.js').LessonProgress>} [fields] @returns {import('../../app/src/progress.js').LessonProgress} */
 const lesson = (fields = {}) => ({
@@ -105,6 +105,17 @@ test('world star badge needs 3 stars in every exercise of that world (assumption
   assert.ok(!earnedBadgeIds({ ...emptyProgress(), exercises: world(1, 3) }).includes('stars-w1'));
   assert.equal(BADGES.filter((b) => b.id.startsWith('stars-')).length, WORLDS.length);
   assert.equal(BADGES.find((b) => b.id === 'stars-w1')?.name, 'Alle Sterne: Grundreihe');
+});
+
+test('badge progress counts towards the target, capped and with separators (assumption 0045)', () => {
+  const badge = (/** @type {string} */ id) => /** @type {import('../../app/src/rewards.js').Badge} */ (BADGES.find((b) => b.id === id));
+  const progress = { ...emptyProgress(), totalKeystrokes: 1500, exercises: { fj: lesson({ perfectAtAttempt: 3, stars: 3 }), dk: lesson({ bestSpeed: 45.7 }) } };
+  assert.deepEqual(badgeProgress(badge('keys-10000'), progress), { current: 1500, target: 10000, earned: false, text: '1.500 / 10.000' });
+  assert.equal(badgeProgress(badge('keys-1000'), progress).text, '1.000 / 1.000');
+  assert.equal(badgeProgress(badge('persevere-5'), progress).text, '1 / 5');
+  assert.equal(badgeProgress(badge('home-row'), progress).text, '2 / 7');
+  assert.equal(badgeProgress(badge('stars-w1'), progress).text, '5 / 21');
+  assert.equal(badgeProgress(badge('course'), progress).text, `2 / ${EXERCISES.length}`);
 });
 
 test('keystroke total line uses German thousands separators', () => {
