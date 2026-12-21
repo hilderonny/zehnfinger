@@ -52,3 +52,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0028](0028-course-in-worlds-with-stages.md) | Course in worlds with stages and ghost fingers | accepted |
 | [0029](0029-roadmap-after-m4.md) | Milestone order after M4; accessibility is not a goal | accepted |
 | [0030](0030-token-efficiency.md) | Token efficiency: quiet checks, one session per milestone, targeted subagents | accepted |
+| [0031](0031-course-table.md) | Course table: worlds, lessons, stages | accepted |

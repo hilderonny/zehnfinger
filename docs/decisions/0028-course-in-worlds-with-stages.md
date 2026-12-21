@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-21
-- **Note:** replaces the lesson order of 0017 once M6 is implemented; details are planned in M6.
+- **Note:** replaces the lesson order of 0017 once M6 is implemented; course table in 0031.
 
 ## Context
 The owner found the step from lesson 4 to lesson 5 too big: lessons 1–4 need no finger movement and invite memorising two alternating letters, while lesson 5 brings a new movement and combinations with all earlier keys at once.
