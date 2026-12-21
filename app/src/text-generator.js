@@ -4,6 +4,8 @@ import { homeKeyOf } from './layout.js';
 import { WORDS } from './word-list.js';
 
 export const MAX_LENGTH = 80;
+/** Grundreihe drills get a third line of changing keys after the tripled start (0042). */
+export const DRILL_LENGTH = 120;
 const MIN_WORDS = 10;
 const MIN_NEW_KEY_WORDS = 5;
 const NEW_KEY_SHARE = 0.7;
@@ -44,19 +46,32 @@ export function isAlternation(group) {
 }
 
 /**
- * Tokens joined by single spaces, at most MAX_LENGTH characters; stops after 20 tokens that did not fit.
+ * True if a character follows itself three or more times, spaces ignored, e.g. `fff`, `ff f`, `f f f`.
+ * Such runs turn into hammering one key; the learning effect comes from changing keys.
+ * @param {string} text
+ */
+export function hasTripleRun(text) {
+  return /(.)\1\1/u.test(text.replaceAll(' ', ''));
+}
+
+/**
+ * Tokens joined by single spaces, at most `max` characters; added tokens never make a triple run (hasTripleRun),
+ * so only `start` may hold one. Stops after 20 tokens in a row that did not fit.
  * @param {() => string} next
  * @param {string[]} [start]
+ * @param {number} [max]
  */
-function fill(next, start = []) {
+function fill(next, start = [], max = MAX_LENGTH) {
   const tokens = [...start];
   let length = tokens.join(' ').length;
   for (let misses = 0; misses < 20;) {
     const token = next();
     const added = tokens.length === 0 ? token.length : length + 1 + token.length;
-    if (added > MAX_LENGTH || token === tokens.at(-1)) { misses += 1; continue; }
+    const tail = (tokens.at(-1) ?? '').slice(-2);
+    if (added > max || token === tokens.at(-1) || hasTripleRun(tail + token)) { misses += 1; continue; }
     tokens.push(token);
     length = added;
+    misses = 0;
   }
   return tokens.join(' ');
 }
@@ -70,25 +85,27 @@ const helpers = (random) => ({
 });
 
 /**
- * Drills of `keys` (each tripled first, then random groups, never a strict alternation) up to half the length,
- * then `words`; drills only with fewer than MIN_WORDS words (decisions 0026, 0028).
+ * Drills of `keys` (each tripled first, then random groups, never a strict alternation, never a triple run)
+ * up to half of `max`, then `words`; drills only with fewer than MIN_WORDS words (decisions 0026, 0028, 0042).
+ * A single key is drilled together with `partners`, since one key alone can only be hammered.
  * @param {string[]} keys
  * @param {string[]} words
  * @param {() => number} random
+ * @param {{partners?: string[], max?: number}} [options]
  */
-function drillThenWords(keys, words, random) {
+function drillThenWords(keys, words, random, { partners = [], max = MAX_LENGTH } = {}) {
   const { pick, between } = helpers(random);
+  const pool = keys.length > 1 ? keys : [...keys, ...partners.filter((char) => !keys.includes(char))];
   const drill = () => {
-    if (random() < 0.4) return pick(keys).repeat(3);
     let group = '';
-    do group = Array.from({ length: between(2, 4) }, () => pick(keys)).join('');
-    while (isAlternation(group));
+    do group = Array.from({ length: between(2, 4) }, () => pick(pool)).join('');
+    while (isAlternation(group) || hasTripleRun(group) || !keys.some((key) => group.includes(key)));
     return group;
   };
-  const start = fill(drill, keys.map((key) => key.repeat(3))).split(' ');
-  while (start.join(' ').length > MAX_LENGTH / 2) start.pop();
-  if (words.length < MIN_WORDS) return fill(drill, start);
-  return fill(() => pick(words), start);
+  const start = fill(drill, keys.map((key) => key.repeat(3)), max).split(' ');
+  while (start.join(' ').length > max / 2) start.pop();
+  if (words.length < MIN_WORDS) return fill(drill, start, max);
+  return fill(() => pick(words), start, max);
 }
 
 /**
@@ -100,11 +117,13 @@ function drillThenWords(keys, words, random) {
  */
 export function generateAdaptiveExercise(weakKeys, exerciseIndex, random) {
   const words = wordsForExercise(exerciseIndex).filter((word) => weakKeys.some((key) => word.toLowerCase().includes(key)));
-  return drillThenWords(weakKeys, words, random);
+  const learned = learnedChars(exerciseIndex);
+  const homeRow = [...'asdfjklö'].filter((char) => learned.has(char));
+  return drillThenWords(weakKeys, words, random, { partners: homeRow });
 }
 
 /**
- * About 80 characters for the exercise at `index`, shaped by its kind.
+ * About 80 characters (Grundreihe drills 120) for the exercise at `index`, shaped by its kind.
  * @param {number} index exercise index in EXERCISES
  * @param {() => number} random
  * @returns {string}
@@ -144,7 +163,7 @@ export function generateExercise(index, random) {
   if (exercise.kind === 'combo') return fill(combo);
 
   const words = wordsForExercise(index);
-  if (exercise.kind === 'drill') return drillThenWords(keys, words, random);
+  if (exercise.kind === 'drill') return drillThenWords(keys, words, random, { max: DRILL_LENGTH });
 
   if (words.length < MIN_WORDS) return fill(combo);
   const withNew = words.filter((word) => keys.some((key) => word.includes(key)));

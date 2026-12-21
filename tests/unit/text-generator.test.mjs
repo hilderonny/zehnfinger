@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { EXERCISES, learnedChars } from '../../app/src/lessons.js';
 import { homeKeyOf } from '../../app/src/layout.js';
 import { WORDS } from '../../app/src/word-list.js';
-import { createRandom, generateAdaptiveExercise, generateExercise, isAlternation, wordsForExercise } from '../../app/src/text-generator.js';
+import { DRILL_LENGTH, createRandom, generateAdaptiveExercise, generateExercise, hasTripleRun, isAlternation, wordsForExercise } from '../../app/src/text-generator.js';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 
@@ -17,10 +17,11 @@ function eachText(check) {
   });
 }
 
-test('every exercise and seed: 40–80 learned characters, single spaces', () => {
-  eachText((_, text, where, index) => {
+test('every exercise and seed: 40–80 learned characters (drills up to 120), single spaces', () => {
+  eachText((exercise, text, where, index) => {
     const allowed = learnedChars(index);
-    assert.ok(text.length >= 40 && text.length <= 80, where);
+    assert.ok(text.length >= 40 && text.length <= (exercise.kind === 'drill' ? DRILL_LENGTH : 80), where);
+    if (exercise.kind === 'drill') assert.ok(text.length > 100, where);
     assert.ok([...text].every((char) => allowed.has(char)), where);
     assert.ok(!text.includes('  ') && text.trim() === text, where);
   });
@@ -71,11 +72,38 @@ test('Wörter exercises with at least 10 words use words', () => {
   assert.ok(SEEDS.some((seed) => /[,.-]/.test(generateExercise(punct, createRandom(seed)))));
 });
 
+/** Drills start with each key tripled; the rest must not hold a triple run. @param {string} text @param {string[]} keys */
+const afterStart = (text, keys) => {
+  const start = keys.map((key) => key.repeat(3)).join(' ');
+  return text.startsWith(start) ? text.slice(start.length) : text;
+};
+
+test('only the tripled start has a character three times in a row, spaces ignored (0042)', () => {
+  assert.equal(hasTripleRun('fff'), true);
+  assert.equal(hasTripleRun('ff f'), true);
+  assert.equal(hasTripleRun('f f f'), true);
+  assert.equal(hasTripleRun('ff jf'), false);
+  eachText((exercise, text, where) => {
+    if (exercise.kind === 'drill') assert.ok(text.startsWith(exercise.keys.map((key) => key.repeat(3)).join(' ')), where);
+    assert.ok(!hasTripleRun(afterStart(text, exercise.keys)), where);
+  });
+  for (const seed of Array.from({ length: 200 }, (_, i) => i)) {
+    const text = generateExercise(0, createRandom(seed));
+    assert.ok(!hasTripleRun(afterStart(text, ['f', 'j'])) && text.length > 100, `fj seed ${seed}: ${text}`);
+  }
+  for (const weak of [['k'], ['f', 'j'], ['a']]) {
+    for (const seed of SEEDS) {
+      const text = generateAdaptiveExercise(weak, 2, createRandom(seed));
+      assert.ok(!hasTripleRun(afterStart(text, weak)) && text.length >= 40, `${weak} seed ${seed}: ${text}`);
+    }
+  }
+});
+
 test('same seed gives the same text', () => {
   assert.equal(generateExercise(10, createRandom(7)), generateExercise(10, createRandom(7)));
 });
 
-test('adaptive text: learned characters, every weak key, drills then words containing a weak key', () => {
+test('adaptive text: learned characters, every weak key, drills then words containing a weak key; a single weak key drills with the home row', () => {
   const at = (/** @type {string} */ id) => EXERCISES.findIndex((e) => e.id === id);
   const capitals = EXERCISES.length - 1; // the last world teaches capitals
   const cases = [[['k'], at('dk')], [['k', 'ö', 'g'], at('gh-words')], [['e'], capitals], [['a', 'n'], capitals],
@@ -92,7 +120,8 @@ test('adaptive text: learned characters, every weak key, drills then words conta
       for (const token of text.split(' ')) {
         assert.ok(!isAlternation(token), where);
         if (words.has(token)) assert.ok(weak.some((key) => token.toLowerCase().includes(key)), where);
-        else assert.ok([...token].every((char) => weak.includes(char)), where);
+        else if (weak.length > 1) assert.ok([...token].every((char) => weak.includes(char)), where);
+        else assert.ok(token === weak[0].repeat(3) || token.includes(weak[0]) && [...token].every((char) => weak.includes(char) || 'asdfjklö'.includes(char)), where);
       }
     }
   }

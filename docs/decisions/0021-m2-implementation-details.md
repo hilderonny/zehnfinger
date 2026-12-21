@@ -2,6 +2,7 @@
 
 - **Status:** assumption
 - **Date:** 2026-12-20
+- **Note:** drill shape replaced by 0042.
 
 ## Context
 The M2 plan left small details open.
