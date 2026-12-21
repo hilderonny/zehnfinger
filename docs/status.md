@@ -24,7 +24,8 @@ M1–M7 done: course in 6 worlds (75 exercises), ghost fingers, adaptive practic
 - Playwright is pinned to the container's browser (decision 0015, assumption).
 
 ## Next
-All planned milestones are done. Later stages (games, statistics history, Wikipedia texts) need planning with the owner (`/plan-milestone`).
+1. Lessons-learned session with the owner: compare this project with its template repo `kiprojektvorlage`; decide which process changes (e.g. Claude projects, not single sessions) belong in the template.
+2. Turn the ideas (games, statistics history, Wikipedia texts) into milestones (`/plan-milestone`).
 
 ## Open questions for the owner
-- Later stages (games, statistics history, Wikipedia texts) are planned only when due.
+None.
