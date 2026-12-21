@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LESSONS } from '../../app/src/lessons.js';
+import { EXERCISES } from '../../app/src/lessons.js';
 import { emptyProgress } from '../../app/src/progress.js';
 import { BADGES, STAR_SPEED, earnedBadgeIds, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
 
@@ -26,22 +26,22 @@ test('every badge has id, icon, name and how-to; none is earned with empty progr
   assert.deepEqual(earnedBadgeIds(emptyProgress()), []);
 });
 
-test('every badge is earned by a finished course with perseverance in every lesson', () => {
-  const lessons = Object.fromEntries(LESSONS.map((l) => [l.id, lesson({ bestAccuracy: 1, bestSpeed: 160, perfectAtAttempt: 2, stars: 3 })]));
-  const progress = { ...emptyProgress(), totalKeystrokes: 50000, lessons };
+test('every badge is earned by a finished course with perseverance in every exercise', () => {
+  const exercises = Object.fromEntries(EXERCISES.map((l) => [l.id, lesson({ bestAccuracy: 1, bestSpeed: 160, perfectAtAttempt: 2, stars: 3 })]));
+  const progress = { ...emptyProgress(), totalKeystrokes: 50000, exercises };
   assert.deepEqual(earnedBadgeIds(progress), BADGES.map((b) => b.id));
 });
 
-test('speed badges ignore lessons below 90 %', () => {
-  const slowPass = { l01: lesson({ bestAccuracy: 0.8, bestSpeed: 200 }) };
-  assert.ok(!earnedBadgeIds({ ...emptyProgress(), lessons: slowPass }).includes('speed-60'));
-  assert.ok(earnedBadgeIds({ ...emptyProgress(), lessons: { ...slowPass, l02: lesson({ bestSpeed: 60 }) } }).includes('speed-60'));
+test('speed badges ignore exercises below 90 %', () => {
+  const slowPass = { fj: lesson({ bestAccuracy: 0.8, bestSpeed: 200 }) };
+  assert.ok(!earnedBadgeIds({ ...emptyProgress(), exercises: slowPass }).includes('speed-60'));
+  assert.ok(earnedBadgeIds({ ...emptyProgress(), exercises: { ...slowPass, dk: lesson({ bestSpeed: 60 }) } }).includes('speed-60'));
 });
 
-test('perseverance counts only lessons that became error-free after attempts with errors', () => {
+test('perseverance counts only exercises that became error-free after attempts with errors', () => {
   const ids = (/** @type {(number|null)[]} */ values) => earnedBadgeIds({
     ...emptyProgress(),
-    lessons: Object.fromEntries(values.map((v, i) => [LESSONS[i].id, lesson({ perfectAtAttempt: v })])),
+    exercises: Object.fromEntries(values.map((v, i) => [EXERCISES[i].id, lesson({ perfectAtAttempt: v })])),
   });
   assert.ok(!ids([1, null]).includes('persevere-1'));
   assert.ok(ids([1, 3]).includes('persevere-1'));
@@ -68,4 +68,13 @@ test('resultPraise: no record on the first attempt; record, fewer errors and com
   assert.equal(resultPraise(failed, { accuracy: 0.92, speed: 40, errorCount: 6 }).comeback, true);
   assert.equal(resultPraise(failed, { accuracy: 0.85, speed: 40, errorCount: 12 }).comeback, false);
   assert.equal(resultPraise(lesson({ everFailed: true }), { accuracy: 0.92, speed: 40, errorCount: 6 }).comeback, false);
+});
+
+test('home-row badge = world 1 done; course badge = last exercise done', () => {
+  const entry = { home: lesson() };
+  assert.deepEqual(earnedBadgeIds({ ...emptyProgress(), exercises: entry }), ['home-row']);
+  assert.ok(!earnedBadgeIds({ ...emptyProgress(), exercises: { ao: lesson() } }).includes('home-row'));
+  const ids = earnedBadgeIds({ ...emptyProgress(), exercises: { 'caps-words': lesson() } });
+  assert.ok(ids.includes('home-row') && ids.includes('course'));
+  assert.equal(BADGES.find((b) => b.id === 'course')?.howTo, 'Schaffe alle Übungen mit mindestens 90 %.');
 });

@@ -4,14 +4,18 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 
 | German term | Identifier | UI label | Meaning |
 |---|---|---|---|
-| Lektion | `LESSONS`, `lessonId` (`l01`…`l17`) | Lektion | One step of the fixed course; introduces new keys (`lessons.js`). |
+| Welt | `WORLDS`, `worldIndex`, `#world` | Welten / Welt n | Group of lessons (Grundreihe … Großbuchstaben, 0031). |
+| Lektion | `Lesson`, `lessonId` (`gh`, `ei`, …) | – (row title, e.g. „e i“) | New keys of a world with their stages (`lessons.js`); v1 ids `l01`…`l17` only in migration. |
+| Stufe | `ExerciseKind`, `EXERCISES` | Bewegung / Neue Tasten / Kombination / Wörter | One exercise of a lesson. |
+| Bewegung | `kind: 'move'`, `moveHint`, `HOME_KEY` | Bewegung e | Finger from home key to the new key and back (`ded`). |
+| Zeigen / Erklärkarte | `#intro`, `Lesson.intro` | Zeigen / Los geht's | Card explaining the movement; not typed, never blocks. |
 | Übung | `exercise` | Übung | One typing run on a text; its state is a `Session` (`typing-session.js`). |
 | Grundreihe | – | Grundreihe | Keys `asdf jklö`, starting position of the fingers. |
 | Großbuchstabe / Umschalttaste | `ShiftLeft`, `ShiftRight`, `keysForChar` | Großbuchstaben / Umschalt | Capital letter, typed with the Shift key of the opposite pinky (0017). |
-| Übersicht | `renderLessonOverview` | Übersicht | Lesson tiles; start screen after the posture hint. |
+| Übersicht | `renderLessonOverview` | Welten / Übersicht | World tiles; start screen after the posture hint. |
 | Ergebnis | `scoreSession`, `renderResult` | Geschafft! | Accuracy and speed after an exercise. |
-| Fortschritt | `Progress`, `zehnfinger.progress` | – | Best results per lesson, total keystrokes (0018–0020). |
-| Freischalten | `isUnlocked`, `UNLOCK_ACCURACY` | Nächste Lektion freigeschaltet! | Next lesson opens at 90 % accuracy. |
+| Fortschritt | `Progress`, `zehnfinger.progress` | – | Best results per exercise, total keystrokes (0018–0020, v2). |
+| Freischalten | `isUnlocked`, `isDone`, `UNLOCK_ACCURACY` | Nächste Übung freigeschaltet! | Next exercise opens at 90 % accuracy or when a later one has an entry. |
 | Anschlag | `keystroke` | Anschlag | One typed character. |
 | Tempo | `speed` | Anschläge/Min. | Text length per minute from the first keystroke to completion. |
 | Fehler | `errorCount` | Fehler | Wrong keystrokes in an exercise. |

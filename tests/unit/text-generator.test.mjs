@@ -1,29 +1,74 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LESSONS, learnedChars } from '../../app/src/lessons.js';
-import { createRandom, generateExercise } from '../../app/src/text-generator.js';
+import { EXERCISES, learnedChars } from '../../app/src/lessons.js';
+import { homeKeyOf } from '../../app/src/layout.js';
+import { WORDS } from '../../app/src/word-list.js';
+import { createRandom, generateExercise, isAlternation, wordsForExercise } from '../../app/src/text-generator.js';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 
-test('every lesson and seed: 40–80 characters of learned chars, single spaces, all new keys', () => {
-  LESSONS.forEach((lesson, index) => {
-    const allowed = learnedChars(index);
+/** @param {(exercise: import('../../app/src/lessons.js').Exercise, text: string, where: string, index: number) => void} check */
+function eachText(check) {
+  EXERCISES.forEach((exercise, index) => {
     for (const seed of SEEDS) {
       const text = generateExercise(index, createRandom(seed));
-      const where = `${lesson.id} seed ${seed}: ${text}`;
-      assert.ok(text.length >= 40 && text.length <= 80, where);
-      assert.ok([...text].every((char) => allowed.has(char)), where);
-      assert.ok(!text.includes('  ') && text.trim() === text, where);
-      for (const key of lesson.newKeys) assert.ok(text.includes(key), `${where} lacks ${key}`);
-      if (lesson.shift) assert.ok(/\p{Lu}/u.test(text), where);
+      check(exercise, text, `${exercise.id} seed ${seed}: ${text}`, index);
+    }
+  });
+}
+
+test('every exercise and seed: 40–80 learned characters, single spaces', () => {
+  eachText((_, text, where, index) => {
+    const allowed = learnedChars(index);
+    assert.ok(text.length >= 40 && text.length <= 80, where);
+    assert.ok([...text].every((char) => allowed.has(char)), where);
+    assert.ok(!text.includes('  ') && text.trim() === text, where);
+  });
+});
+
+test('Bewegung tokens start and end with the home key and contain the key', () => {
+  eachText((exercise, text, where) => {
+    if (exercise.kind !== 'move') return;
+    for (const token of text.split(' ')) {
+      const key = exercise.keys.find((k) => token.includes(k));
+      assert.ok(key !== undefined && token.length >= 3 && token.length <= 5, where);
+      const home = homeKeyOf(key);
+      assert.ok(token.startsWith(/** @type {string} */ (home)) && token.endsWith(/** @type {string} */ (home)), where);
     }
   });
 });
 
-test('lessons with enough words contain words in the second half', () => {
-  const text = generateExercise(8, createRandom(5));
-  const second = text.slice(text.length / 2).split(' ');
-  assert.ok(second.some((token) => /[a-zäöüß]{2,}/.test(token) && new Set(token).size > 2), text);
+test('Neue Tasten: no strict alternation, no group twice in a row', () => {
+  assert.equal(isAlternation('ghgh'), true);
+  assert.equal(isAlternation('ghg'), true);
+  assert.equal(isAlternation('gh'), false);
+  assert.equal(isAlternation('ghhg'), false);
+  eachText((exercise, text, where) => {
+    if (exercise.kind !== 'new') return;
+    const groups = text.split(' ');
+    groups.forEach((group, i) => {
+      assert.ok(!isAlternation(group) && group !== groups[i - 1], where);
+      assert.ok([...group].every((c) => exercise.keys.includes(c)), where);
+    });
+  });
+});
+
+test('every Kombination group has a new key', () => {
+  eachText((exercise, text, where) => {
+    if (exercise.kind !== 'combo') return;
+    for (const group of text.split(' ')) assert.ok(exercise.keys.some((k) => group.includes(k)), where);
+  });
+});
+
+test('Wörter exercises with at least 10 words use words', () => {
+  const words = new Set(WORDS);
+  eachText((exercise, text, where, index) => {
+    if (exercise.kind !== 'words' || wordsForExercise(index).length < 10) return;
+    const tokens = text.split(/[ ,.-]+/).filter(Boolean);
+    assert.ok(tokens.every((token) => words.has(token)), where);
+  });
+  const punct = EXERCISES.findIndex((e) => e.id === 'punct-words');
+  assert.ok(SEEDS.some((seed) => /[,.-]/.test(generateExercise(punct, createRandom(seed)))));
 });
 
 test('same seed gives the same text', () => {

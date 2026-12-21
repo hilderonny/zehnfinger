@@ -1,6 +1,6 @@
-// Learning progress: best results per lesson and unlock rule (decisions 0018, 0019, 0020). Pure and immutable.
-// This shape is also the export format of M3.
-import { LESSONS } from './lessons.js';
+// Learning progress: best results per exercise and open rule (decisions 0018, 0019, 0020, 0031). Pure and immutable.
+// This shape is also the export format of the save state file; version 1 (17 lessons) is migrated on reading.
+import { EXERCISES } from './lessons.js';
 import { starsFor } from './rewards.js';
 
 export const UNLOCK_ACCURACY = 0.9;
@@ -16,21 +16,30 @@ export const UNLOCK_ACCURACY = 0.9;
  * @property {number} stars Best star count of one attempt, 0..3 (decision 0024).
  */
 
-/** @typedef {{version: 1, totalKeystrokes: number, lessons: Record<string, LessonProgress>}} Progress */
+/** @typedef {{version: 2, totalKeystrokes: number, exercises: Record<string, LessonProgress>}} Progress */
+
+/** Exercise that takes over the progress of each lesson of version 1 (decision 0031). */
+export const V1_MIGRATION = /** @type {Record<string, string>} */ ({
+  l01: 'fj', l02: 'dk', l03: 'sl', l04: 'ao', l05: 'gh-words', l06: 'ei-words', l07: 'ru-words', l08: 'tz-words',
+  l09: 'wo-words', l10: 'qp-words', l11: 'cx-words', l12: 'vm-words', l13: 'cx-words', l14: 'y-words',
+  l15: 'bn-words', l16: 'umlaut-words', l17: 'caps-words',
+});
+
+const EXERCISE_IDS = new Set(EXERCISES.map((exercise) => exercise.id));
 
 /** @returns {Progress} */
 export function emptyProgress() {
-  return { version: 1, totalKeystrokes: 0, lessons: {} };
+  return { version: 2, totalKeystrokes: 0, exercises: {} };
 }
 
 /**
  * @param {Progress} progress
- * @param {string} lessonId
+ * @param {string} exerciseId
  * @param {{accuracy: number, speed: number, textLength: number, errorCount: number}} result
  * @returns {Progress}
  */
-export function recordResult(progress, lessonId, { accuracy, speed, textLength, errorCount }) {
-  const previous = progress.lessons[lessonId];
+export function recordResult(progress, exerciseId, { accuracy, speed, textLength, errorCount }) {
+  const previous = progress.exercises[exerciseId];
   const attempts = (previous?.attempts ?? 0) + 1;
   /** @type {LessonProgress} */
   const lesson = {
@@ -45,18 +54,57 @@ export function recordResult(progress, lessonId, { accuracy, speed, textLength, 
   return {
     ...progress,
     totalKeystrokes: progress.totalKeystrokes + textLength,
-    lessons: { ...progress.lessons, [lessonId]: lesson },
+    exercises: { ...progress.exercises, [exerciseId]: lesson },
   };
 }
 
+/** @param {Progress} progress @param {number} index */
+const passed = (progress, index) => (progress.exercises[EXERCISES[index]?.id]?.bestAccuracy ?? 0) >= UNLOCK_ACCURACY;
+
 /**
- * The first lesson is always open; every other one opens when the previous lesson reached UNLOCK_ACCURACY.
+ * An exercise is open if it is the first, the previous one is passed, or it or any later exercise has an entry.
  * @param {Progress} progress
  * @param {number} index
  */
 export function isUnlocked(progress, index) {
-  if (index === 0) return true;
-  return (progress.lessons[LESSONS[index - 1]?.id]?.bestAccuracy ?? 0) >= UNLOCK_ACCURACY;
+  return index === 0 || passed(progress, index - 1) || EXERCISES.slice(index).some((e) => e.id in progress.exercises);
+}
+
+/**
+ * An exercise is done if it or any later exercise is passed.
+ * @param {Progress} progress
+ * @param {number} index
+ */
+export function isDone(progress, index) {
+  return EXERCISES.some((_, later) => later >= index && passed(progress, later));
+}
+
+/** Index range of a world's exercises in EXERCISES. @param {number} worldIndex */
+export function worldRange(worldIndex) {
+  const start = EXERCISES.findIndex((exercise) => exercise.worldIndex === worldIndex);
+  const total = EXERCISES.filter((exercise) => exercise.worldIndex === worldIndex).length;
+  return { start, total };
+}
+
+/** A world opens with its first exercise. @param {Progress} progress @param {number} worldIndex */
+export function worldUnlocked(progress, worldIndex) {
+  return isUnlocked(progress, worldRange(worldIndex).start);
+}
+
+/**
+ * @param {Progress} progress
+ * @param {number} worldIndex
+ * @returns {{done: number, total: number, stars: number}}
+ */
+export function worldSummary(progress, worldIndex) {
+  const { start, total } = worldRange(worldIndex);
+  let done = 0;
+  let stars = 0;
+  for (let index = start; index < start + total; index += 1) {
+    if (isDone(progress, index)) done += 1;
+    stars += progress.exercises[EXERCISES[index].id]?.stars ?? 0;
+  }
+  return { done, total, stars };
 }
 
 /** @param {unknown} value */
@@ -83,23 +131,63 @@ function readLesson(value) {
 }
 
 /**
- * Reads stored or imported progress; null if it is invalid or of another version.
+ * Two old lessons on one exercise (l11 and l13 → cx-words): best values, attempts summed (decision 0031).
+ * @param {LessonProgress} first the earlier old lesson
+ * @param {LessonProgress} second
+ * @returns {LessonProgress}
+ */
+function mergeEntries(first, second) {
+  return {
+    bestAccuracy: Math.max(first.bestAccuracy, second.bestAccuracy),
+    bestSpeed: Math.max(first.bestSpeed, second.bestSpeed),
+    attempts: first.attempts + second.attempts,
+    perfectAtAttempt: first.perfectAtAttempt ?? second.perfectAtAttempt,
+    lastErrorCount: second.lastErrorCount,
+    everFailed: first.everFailed || second.everFailed,
+    stars: Math.max(first.stars, second.stars),
+  };
+}
+
+/**
+ * Checks the entries of a stored object; null if any id is unknown or any entry is invalid.
+ * @param {unknown} entries
+ * @param {(id: string) => boolean} knownId
+ * @returns {[string, LessonProgress][]|null}
+ */
+function readEntries(entries, knownId) {
+  if (typeof entries !== 'object' || entries === null || Array.isArray(entries)) return null;
+  /** @type {[string, LessonProgress][]} */ const result = [];
+  for (const [id, value] of Object.entries(entries)) {
+    const entry = readLesson(value);
+    if (!knownId(id) || entry === null) return null;
+    result.push([id, entry]);
+  }
+  return result;
+}
+
+/**
+ * Reads stored or imported progress; version 1 is migrated. Null if it is invalid or of another version.
  * @param {string|null} json
  * @returns {Progress|null}
  */
 export function readProgress(json) {
   try {
     const data = JSON.parse(json ?? '');
-    if (typeof data !== 'object' || data === null || data.version !== 1 || !isCount(data.totalKeystrokes)) return null;
-    if (typeof data.lessons !== 'object' || data.lessons === null || Array.isArray(data.lessons)) return null;
-    const ids = new Set(LESSONS.map((lesson) => lesson.id));
-    /** @type {Record<string, LessonProgress>} */ const lessons = {};
-    for (const [id, value] of Object.entries(data.lessons)) {
-      const lesson = readLesson(value);
-      if (!ids.has(id) || lesson === null) return null;
-      lessons[id] = lesson;
+    if (typeof data !== 'object' || data === null || !isCount(data.totalKeystrokes)) return null;
+    if (data.version === 2) {
+      const entries = readEntries(data.exercises, (id) => EXERCISE_IDS.has(id));
+      return entries && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries) };
     }
-    return { version: 1, totalKeystrokes: data.totalKeystrokes, lessons };
+    if (data.version !== 1) return null;
+    const entries = readEntries(data.lessons, (id) => Object.hasOwn(V1_MIGRATION, id));
+    if (entries === null) return null;
+    entries.sort(([a], [b]) => a.localeCompare(b));
+    /** @type {Record<string, LessonProgress>} */ const exercises = {};
+    for (const [id, entry] of entries) {
+      const target = V1_MIGRATION[id];
+      exercises[target] = exercises[target] ? mergeEntries(exercises[target], entry) : entry;
+    }
+    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises };
   } catch {
     return null;
   }

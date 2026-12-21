@@ -1,31 +1,45 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LESSONS, learnedChars } from '../../app/src/lessons.js';
+import { EXERCISES, WORLDS, exerciseTitle, learnedChars } from '../../app/src/lessons.js';
 
-test('17 lessons with ids l01 to l17, the last one is the Shift lesson', () => {
-  assert.equal(LESSONS.length, 17);
-  assert.deepEqual(LESSONS.map((lesson) => lesson.id), Array.from({ length: 17 }, (_, i) => `l${String(i + 1).padStart(2, '0')}`));
-  assert.deepEqual(LESSONS.filter((lesson) => lesson.shift).map((lesson) => lesson.id), ['l17']);
+test('six worlds with 7/5/25/18/12/8 exercises, 75 in all, unique ids', () => {
+  assert.deepEqual(WORLDS.map((w) => w.name), ['Grundreihe', 'Zeigefinger-Strecke', 'Obere Reihe', 'Untere Reihe', 'Sonderzeichen', 'Großbuchstaben']);
+  assert.deepEqual(WORLDS.map((w) => w.lessons.flatMap((l) => l.exercises).length), [7, 5, 25, 18, 12, 8]);
+  assert.equal(EXERCISES.length, 75);
+  assert.equal(new Set(EXERCISES.map((e) => e.id)).size, 75);
+  EXERCISES.forEach((e) => assert.equal(WORLDS[e.worldIndex].lessons.some((l) => l.id === e.lessonId), true, e.id));
 });
 
-test('every letter and äöüß,.- is introduced exactly once', () => {
-  const introduced = LESSONS.flatMap((lesson) => lesson.newKeys).sort();
-  assert.deepEqual(introduced, [...'abcdefghijklmnopqrstuvwxyzäöüß,.-'].sort());
-});
-
-test('learnedChars grows monotonically and contains space from lesson 1', () => {
-  for (let index = 1; index < LESSONS.length; index += 1) {
-    const before = learnedChars(index - 1);
-    const now = learnedChars(index);
-    assert.ok([...before].every((char) => now.has(char)), `lesson ${index + 1}`);
-    assert.ok(now.size > before.size, `lesson ${index + 1}`);
+test('every letter and äöüß,.- has exactly one Bewegung exercise or first appears in a home-row drill', () => {
+  const w1 = new Set(EXERCISES.filter((e) => e.kind === 'drill').flatMap((e) => e.keys));
+  for (const char of 'abcdefghijklmnopqrstuvwxyzäöüß,.-') {
+    const moves = EXERCISES.filter((e) => e.kind === 'move' && e.keys.includes(char)).length;
+    assert.equal(w1.has(char) ? moves === 0 : moves === 1, true, char);
   }
-  assert.deepEqual([...learnedChars(0)].sort(), [' ', 'f', 'j']);
 });
 
-test('uppercase letters only from the Shift lesson on', () => {
-  const hasUpper = (/** @type {number} */ index) => [...learnedChars(index)].some((char) => char !== char.toLowerCase());
-  LESSONS.forEach((lesson, index) => assert.equal(hasUpper(index), lesson.shift, lesson.id));
-  const last = learnedChars(LESSONS.length - 1);
-  assert.ok(last.has('A') && last.has('Ä') && last.has('Z'));
+test('one Bewegung exercise per new key; a one-key lesson has no Neue Tasten', () => {
+  for (const lesson of WORLDS.slice(1, 5).flatMap((w) => w.lessons)) {
+    const keys = lesson.exercises.find((e) => e.kind === 'words')?.keys ?? [];
+    assert.deepEqual(lesson.exercises.filter((e) => e.kind === 'move').map((e) => e.keys), keys.map((k) => [k]), lesson.id);
+    assert.equal(lesson.exercises.some((e) => e.kind === 'new'), keys.length > 1, lesson.id);
+    assert.equal(lesson.intro, true, lesson.id);
+  }
+  assert.deepEqual(WORLDS[5].lessons.map((l) => l.intro), [true, true, false, false]);
+  assert.ok(WORLDS[0].lessons.every((l) => !l.intro && l.exercises.length === 1));
+});
+
+test('capitals only in world 6; learnedChars grows monotonically', () => {
+  EXERCISES.forEach((e, index) => {
+    const chars = learnedChars(index);
+    assert.equal([...chars].some((c) => c !== c.toLowerCase()), e.worldIndex === 5, e.id);
+    if (index > 0) assert.ok([...learnedChars(index - 1)].every((c) => chars.has(c)), e.id);
+  });
+});
+
+test('exerciseTitle names world, lesson and stage', () => {
+  const byId = (/** @type {string} */ id) => /** @type {import('../../app/src/lessons.js').Exercise} */ (EXERCISES.find((e) => e.id === id));
+  assert.equal(exerciseTitle(byId('ei-move-1')), 'Obere Reihe · e i · Bewegung e');
+  assert.equal(exerciseTitle(byId('fj')), 'Grundreihe · f j');
+  assert.equal(byId('shiftR-move-1').label, 'Bewegung ⇧');
 });

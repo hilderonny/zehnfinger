@@ -87,3 +87,40 @@ export function keyHint(char) {
   }
   return `Großes ${char}: ${FINGER_LABEL[FINGER_OF_KEY[shift]]} hält Umschalt, ${FINGER_LABEL[FINGER_OF_KEY[key]]} tippt`;
 }
+
+/** Home key of each finger except the thumbs (decision 0028: every reach returns here). */
+export const HOME_KEY = /** @type {Record<Exclude<Finger, 'thumb'>, string>} */ ({
+  leftPinky: 'a', leftRing: 's', leftMiddle: 'd', leftIndex: 'f',
+  rightIndex: 'j', rightMiddle: 'k', rightRing: 'l', rightPinky: 'ö',
+});
+
+/**
+ * Home key the finger of a key returns to; for a capital its lowercase letter. Undefined for space and unknown keys.
+ * @param {string} key
+ * @returns {string|undefined}
+ */
+export function homeKeyOf(key) {
+  const [letter, shift] = keysForChar(key);
+  if (shift !== undefined) return letter;
+  const finger = FINGER_OF_KEY[key];
+  return finger === undefined || finger === 'thumb' ? undefined : HOME_KEY[finger];
+}
+
+/** @param {string} text */
+const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
+
+/**
+ * German hint for a movement exercise (decision 0028): the finger goes to the key and back; for a capital the Shift key.
+ * @param {string} key
+ * @returns {string}
+ */
+export function moveHint(key) {
+  const [letter, shift] = keysForChar(key);
+  if (letter === undefined) return '';
+  const finger = FINGER_LABEL[FINGER_OF_KEY[letter]];
+  if (shift !== undefined) {
+    return `${capitalize(FINGER_LABEL[FINGER_OF_KEY[shift]])} drückt ⇧, ${finger} tippt ${letter} – dann beide zurück.`;
+  }
+  const home = homeKeyOf(letter);
+  return `${capitalize(finger)} von ${home} nach ${letter} – und zurück auf ${home}. Die anderen Finger bleiben liegen.`;
+}

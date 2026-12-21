@@ -46,9 +46,16 @@
     </section>
     <section id="lessons" class="screen screen-lessons" aria-labelledby="lessons-title">
       <p id="keyboard-hint" class="notice" hidden>Zum Üben brauchst du eine echte Tastatur.</p>
-      <h2 id="lessons-title">Lektionen</h2>
+      <h2 id="lessons-title">Welten</h2>
       <div id="lesson-tiles" class="tiles"></div>
       <p class="certificate-open"><button id="certificate-open" type="button" hidden>🎓 Urkunde</button></p>
+    </section>
+    <section id="world" class="screen screen-world" aria-labelledby="world-title">
+      <div class="exercise-head">
+        <h2 id="world-title"></h2>
+        <button id="world-back" class="ghost" type="button">Übersicht</button>
+      </div>
+      <div id="world-lessons" class="world-lessons"></div>
     </section>
     <section class="screen screen-exercise" aria-label="Übung">
       <div class="exercise">
@@ -56,6 +63,7 @@
           <h2 id="exercise-title"></h2>
           <button id="exercise-back" class="ghost" type="button">Übersicht</button>
         </div>
+        <p id="stage-hint" class="stage-hint" hidden></p>
         <p id="text" class="text" aria-live="off"></p>
         <p class="stats">Fehler: <span id="errors">0</span></p>
       </div>
@@ -75,7 +83,7 @@
       </div>
       <div class="actions">
         <button id="result-again" type="button">Nochmal</button>
-        <button id="result-next" type="button">Nächste Lektion</button>
+        <button id="result-next" type="button">Nächste Übung</button>
         <button id="result-back" class="ghost" type="button">Übersicht</button>
       </div>
     </section>
@@ -137,6 +145,14 @@
         <button id="reset-save" type="button">Als Datei speichern</button>
         <button id="reset-confirm-button" class="danger" type="button">Alles löschen</button>
         <button id="reset-cancel" class="ghost" type="button">Abbrechen</button>
+      </div>
+    </dialog>
+    <dialog id="intro" class="dialog" aria-labelledby="intro-title">
+      <h2 id="intro-title"></h2>
+      <ul id="intro-hints" class="intro-hints"></ul>
+      <div class="actions">
+        <button id="intro-start" type="button">Los geht's</button>
+        <button id="intro-close" class="ghost" type="button">Schließen</button>
       </div>
     </dialog>
     <dialog id="import-confirm" class="dialog" aria-labelledby="import-title">

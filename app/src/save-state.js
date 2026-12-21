@@ -1,5 +1,5 @@
 // Save state file for moving progress between devices (decisions 0007, 0022). Pure.
-import { LESSONS } from './lessons.js';
+import { EXERCISES, WORLDS } from './lessons.js';
 import { isUnlocked } from './progress.js';
 import { earnedBadgeIds } from './rewards.js';
 
@@ -16,18 +16,18 @@ export function serializeProgress(progress) {
 
 /**
  * @param {import('./progress.js').Progress} progress
- * @returns {{reachedLesson: number, totalKeystrokes: number}} reachedLesson: 1-based number of the highest unlocked lesson
+ * @returns {{reachedWorld: string, totalKeystrokes: number}} reachedWorld: name of the world of the highest open exercise
  */
 export function summarizeProgress(progress) {
   let reached = 0;
-  LESSONS.forEach((_, index) => { if (isUnlocked(progress, index)) reached = index; });
-  return { reachedLesson: reached + 1, totalKeystrokes: progress.totalKeystrokes };
+  EXERCISES.forEach((_, index) => { if (isUnlocked(progress, index)) reached = index; });
+  return { reachedWorld: WORLDS[EXERCISES[reached].worldIndex].name, totalKeystrokes: progress.totalKeystrokes };
 }
 
-/** @param {{reachedLesson: number, totalKeystrokes: number}} summary @returns {string} */
-export function summaryText({ reachedLesson, totalKeystrokes }) {
+/** @param {{reachedWorld: string, totalKeystrokes: number}} summary @returns {string} */
+export function summaryText({ reachedWorld, totalKeystrokes }) {
   const count = String(totalKeystrokes).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `Lektion ${reachedLesson} erreicht · ${count} Anschläge`;
+  return `${reachedWorld} erreicht · ${count} Anschläge`;
 }
 
 /**

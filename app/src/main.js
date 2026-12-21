@@ -1,6 +1,6 @@
-// Wires screens (lesson overview, exercise, result, badges, certificate), settings dialog, keyboard input and posture hint to the DOM.
-import { LESSONS } from './lessons.js';
-import { keyHint, keysForChar, keysOfText } from './layout.js';
+// Wires screens (world overview, world, exercise, result, badges, certificate), intro card, settings dialog, keyboard input and posture hint to the DOM.
+import { EXERCISES, LESSON_BY_ID, exerciseTitle } from './lessons.js';
+import { keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { generateExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
@@ -13,12 +13,13 @@ import { THEME_STORAGE_KEY, resolveTheme, toggleTheme } from './theme.js';
 import { highlightKey, renderKeyboard } from './keyboard-view.js';
 import { renderLessonOverview } from './lesson-overview-view.js';
 import { renderResult } from './result-view.js';
+import { renderWorld } from './world-view.js';
 import { earnedBadgeIds, resultPraise } from './rewards.js';
 import { breakDue, createBreakTimer, noteActivity } from './break-timer.js';
 import { renderBadges } from './badges-view.js';
 import { renderCertificate } from './certificate-view.js';
 
-/** @typedef {'lessons'|'exercise'|'result'|'badges'|'certificate'} Screen */
+/** @typedef {'lessons'|'world'|'exercise'|'result'|'badges'|'certificate'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -31,7 +32,8 @@ const themeButton = byId('theme-toggle');
 const postureElement = byId('posture');
 
 let progress = loadProgress();
-let lessonIndex = 0;
+let exerciseIndex = 0;
+let worldIndex = 0;
 let session = createSession('');
 let breakTimer = createBreakTimer(performance.now());
 
@@ -50,17 +52,57 @@ function showScreen(name) {
 }
 
 function showOverview() {
-  renderLessonOverview(byId('lesson-tiles'), progress, startLesson);
+  renderLessonOverview(byId('lesson-tiles'), progress, showWorld);
   byId('certificate-open').hidden = !earnedBadgeIds(progress).includes('course');
   showScreen('lessons');
 }
 
 /** @param {number} index */
-function startLesson(index) {
-  lessonIndex = index;
+function showWorld(index) {
+  worldIndex = index;
+  renderWorld(byId('world-lessons'), index, progress, startExercise, openIntro);
+  showScreen('world');
+}
+
+/** Index of the first Bewegung exercise of a lesson. @param {string} lessonId */
+const firstMoveIndex = (lessonId) => EXERCISES.findIndex((e) => e.lessonId === lessonId && e.kind === 'move');
+
+const introDialog = /** @type {HTMLDialogElement} */ (byId('intro'));
+let introLessonId = '';
+
+/** Zeigen: the card of a lesson, never typed (decision 0031). @param {string} lessonId */
+function openIntro(lessonId) {
+  introLessonId = lessonId;
+  const lesson = LESSON_BY_ID[lessonId];
+  byId('intro-title').textContent = lesson.title;
+  byId('intro-hints').replaceChildren(...lesson.exercises.filter((e) => e.kind === 'move').map((e) => {
+    const item = document.createElement('li');
+    item.textContent = moveHint(e.keys[0]);
+    return item;
+  }));
+  introDialog.showModal();
+}
+
+/**
+ * Starts an exercise; the first Bewegung exercise of a lesson without an entry shows the card first.
+ * @param {number} index
+ * @param {boolean} [skipIntro]
+ */
+function startExercise(index, skipIntro = false) {
+  const exercise = EXERCISES[index];
+  if (!skipIntro && LESSON_BY_ID[exercise.lessonId].intro && index === firstMoveIndex(exercise.lessonId)
+    && !(exercise.id in progress.exercises)) {
+    showWorld(exercise.worldIndex);
+    openIntro(exercise.lessonId);
+    return;
+  }
+  exerciseIndex = index;
+  worldIndex = exercise.worldIndex;
   session = createSession(generateExercise(index, Math.random));
-  const lesson = LESSONS[index];
-  byId('exercise-title').textContent = `Lektion ${index + 1} · ${lesson.shift ? 'Großbuchstaben' : lesson.newKeys.join(' ')}`;
+  byId('exercise-title').textContent = exerciseTitle(exercise);
+  const stageHint = byId('stage-hint');
+  stageHint.textContent = exercise.kind === 'move' ? moveHint(exercise.keys[0]) : '';
+  stageHint.hidden = exercise.kind !== 'move';
   renderKeyboard(keyboardElement, keysOfText(session.text));
   renderExercise();
   showScreen('exercise');
@@ -87,10 +129,10 @@ function renderExercise() {
 
 function finishExercise() {
   const score = scoreSession(session);
-  const lessonId = LESSONS[lessonIndex].id;
-  const praise = resultPraise(progress.lessons[lessonId], { ...score, errorCount: session.errorCount });
+  const exerciseId = EXERCISES[exerciseIndex].id;
+  const praise = resultPraise(progress.exercises[exerciseId], { ...score, errorCount: session.errorCount });
   const badgesBefore = earnedBadgeIds(progress);
-  progress = recordResult(progress, lessonId, {
+  progress = recordResult(progress, exerciseId, {
     ...score,
     textLength: session.text.length,
     errorCount: session.errorCount,
@@ -100,7 +142,7 @@ function finishExercise() {
   const now = performance.now();
   const showBreak = breakDue(breakTimer, now);
   if (showBreak) breakTimer = createBreakTimer(now);
-  renderResult(score, lessonIndex, progress, praise, newBadges, showBreak);
+  renderResult(score, exerciseIndex, progress, praise, newBadges, showBreak);
   playTone(score.accuracy >= UNLOCK_ACCURACY ? 'pass' : 'fail');
   showScreen('result');
 }
@@ -117,7 +159,8 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (event.key === 'Escape' && screen() !== 'lessons') {
-    showOverview();
+    if (screen() === 'exercise' || screen() === 'result') showWorld(worldIndex);
+    else showOverview();
     return;
   }
   if (screen() !== 'exercise') return;
@@ -131,10 +174,16 @@ document.addEventListener('keydown', (event) => {
   if (session.done) finishExercise();
 });
 
-byId('exercise-back').addEventListener('click', showOverview);
-byId('result-back').addEventListener('click', showOverview);
-byId('result-again').addEventListener('click', () => startLesson(lessonIndex));
-byId('result-next').addEventListener('click', () => startLesson(lessonIndex + 1));
+byId('exercise-back').addEventListener('click', () => showWorld(worldIndex));
+byId('result-back').addEventListener('click', () => showWorld(worldIndex));
+byId('result-again').addEventListener('click', () => startExercise(exerciseIndex));
+byId('result-next').addEventListener('click', () => startExercise(exerciseIndex + 1));
+byId('world-back').addEventListener('click', showOverview);
+byId('intro-start').addEventListener('click', () => {
+  introDialog.close();
+  startExercise(firstMoveIndex(introLessonId), true);
+});
+byId('intro-close').addEventListener('click', () => introDialog.close());
 byId('badges-back').addEventListener('click', showOverview);
 byId('badges-open').addEventListener('click', () => {
   renderBadges(byId('badge-grid'), progress);
@@ -172,6 +221,7 @@ initSaveState(() => progress, (imported) => {
   progress = imported;
   saveProgress(progress);
   if (screen() === 'lessons') showOverview();
+  if (screen() === 'world') showWorld(worldIndex);
 });
 
 const soundButton = byId('sound-toggle');

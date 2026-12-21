@@ -80,6 +80,6 @@ export function exerciseTitle(exercise); // e.g. „Obere Reihe · e i · Bewegu
 `docs/architecture/overview.md` (modules, screens, progress v2), `docs/glossary.md` (Welt `WORLDS`, Stufe `ExerciseKind`, Bewegung, Zeigen/Erklärkarte `#intro`; Lektion row updated), `docs/spec.md` only if wording conflicts, `docs/status.md` (M6a done, next M6b).
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app: worlds, path, card, migration of an old save file; both themes
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app: worlds, path, card, migration of an old save file; both themes
+- [x] Docs and `docs/status.md` updated in the same commit

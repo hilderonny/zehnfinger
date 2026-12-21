@@ -58,3 +58,17 @@ test('keyHint names the finger, for capitals also the Shift pinky', () => {
   assert.equal(keyHint(' '), 'Nächste Taste: Leertaste – Daumen');
   assert.equal(keyHint('F'), 'Großes F: rechter kleiner Finger hält Umschalt, linker Zeigefinger tippt');
 });
+
+test('HOME_KEY names the home-row key of all eight fingers', async () => {
+  const { HOME_KEY } = await import('../../app/src/layout.js');
+  assert.deepEqual(HOME_KEY, {
+    leftPinky: 'a', leftRing: 's', leftMiddle: 'd', leftIndex: 'f', rightIndex: 'j', rightMiddle: 'k', rightRing: 'l', rightPinky: 'ö',
+  });
+  for (const [finger, key] of Object.entries(HOME_KEY)) assert.equal(FINGER_OF_KEY[key], finger);
+});
+
+test('moveHint: finger goes to the key and back; capitals with the Shift pinky', async () => {
+  const { moveHint } = await import('../../app/src/layout.js');
+  assert.equal(moveHint('e'), 'Linker Mittelfinger von d nach e – und zurück auf d. Die anderen Finger bleiben liegen.');
+  assert.equal(moveHint('A'), 'Rechter kleiner Finger drückt ⇧, linker kleiner Finger tippt a – dann beide zurück.');
+});

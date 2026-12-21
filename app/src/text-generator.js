@@ -1,10 +1,13 @@
-// Generates the text of an exercise (decision 0017). Pure; randomness is injected.
-import { LESSONS, learnedChars } from './lessons.js';
+// Generates the text of an exercise by its kind (decisions 0017, 0028, 0031). Pure; randomness is injected.
+import { EXERCISES, learnedChars } from './lessons.js';
+import { homeKeyOf } from './layout.js';
 import { WORDS } from './word-list.js';
 
 export const MAX_LENGTH = 80;
 const MIN_WORDS = 10;
-const HOME_CAPITALS = [...'FJDKSLAÖ'];
+const MIN_NEW_KEY_WORDS = 5;
+const NEW_KEY_SHARE = 0.7;
+const MARKS = [',', '.', '-'];
 
 /**
  * Deterministic random numbers in [0, 1) for tests (mulberry32).
@@ -23,60 +26,106 @@ export function createRandom(seed) {
 }
 
 /**
- * Words whose characters are all learned up to the lesson at `index`.
+ * Words whose characters are all learned up to the exercise at `index`.
  * @param {number} index
  * @returns {string[]}
  */
-export function wordsForLesson(index) {
+export function wordsForExercise(index) {
   const chars = learnedChars(index);
   return WORDS.filter((word) => [...word].every((char) => chars.has(char)));
 }
 
 /**
- * About 80 characters: first half drills of the new keys, second half words of all learned keys.
- * @param {number} index lesson index
+ * True for a strict two-key alternation of at least three characters, e.g. `ghg`, `ghgh`.
+ * @param {string} group
+ */
+export function isAlternation(group) {
+  return group.length >= 3 && group[0] !== group[1] && [...group].every((char, i) => i < 2 || char === group[i - 2]);
+}
+
+/**
+ * Tokens joined by single spaces, at most MAX_LENGTH characters; stops after 20 tokens that did not fit.
+ * @param {() => string} next
+ * @param {string[]} [start]
+ */
+function fill(next, start = []) {
+  const tokens = [...start];
+  let length = tokens.join(' ').length;
+  for (let misses = 0; misses < 20;) {
+    const token = next();
+    const added = tokens.length === 0 ? token.length : length + 1 + token.length;
+    if (added > MAX_LENGTH || token === tokens.at(-1)) { misses += 1; continue; }
+    tokens.push(token);
+    length = added;
+  }
+  return tokens.join(' ');
+}
+
+/**
+ * About 80 characters for the exercise at `index`, shaped by its kind.
+ * @param {number} index exercise index in EXERCISES
  * @param {() => number} random
  * @returns {string}
  */
 export function generateExercise(index, random) {
-  const lesson = LESSONS[index];
+  const exercise = EXERCISES[index];
+  const keys = exercise.keys;
   /** @template T @param {T[]} list @returns {T} */
   const pick = (list) => list[Math.floor(random() * list.length)];
+  /** @param {number} min @param {number} max */
+  const between = (min, max) => min + Math.floor(random() * (max - min + 1));
+  const learned = [...learnedChars(index)].filter((char) => char !== ' ');
 
-  /** @returns {string} */
-  const drill = () => {
-    if (lesson.shift) {
-      const capital = pick(HOME_CAPITALS);
-      return capital + capital.toLowerCase().repeat(2);
-    }
-    const keys = lesson.newKeys;
-    const style = random();
-    if (style < 0.4) return pick(keys).repeat(3);
-    const length = 2 + Math.floor(random() * 3);
-    return Array.from({ length }, () => pick(keys)).join('');
+  /** Random drill of the new keys (home-row lessons). */
+  const drill = () => (random() < 0.4 ? pick(keys).repeat(3) : Array.from({ length: between(2, 4) }, () => pick(keys)).join(''));
+
+  /** Movement: home key, key, back to the home key, e.g. `fgf`, `fggf`, `fgfgf`. */
+  const move = () => {
+    const key = pick(keys);
+    const home = /** @type {string} */ (homeKeyOf(key));
+    return pick([home + key + home, home + key + key + home, home + key + home + key + home]);
   };
 
-  /** @type {string[]} */ const tokens = [];
-  let length = -1;
-  /** @param {string} token */
-  const add = (token) => {
-    if (length + 1 + token.length > MAX_LENGTH) return false;
-    tokens.push(token);
-    length += 1 + token.length;
-    return true;
+  /** @type {string|undefined} */ let lastGroup;
+  /** Random group of new keys, never a strict alternation and never the previous group again. */
+  const newGroup = () => {
+    let group = '';
+    do group = Array.from({ length: between(2, 5) }, () => pick(keys)).join('');
+    while (isAlternation(group) || group === lastGroup);
+    lastGroup = group;
+    return group;
   };
 
-  if (!lesson.shift) for (const key of lesson.newKeys) add(key.repeat(3));
-  while (length < MAX_LENGTH / 2) add(drill());
-
-  const words = wordsForLesson(index);
-  /** A word, not the same as the previous token. */
-  const word = () => {
-    let candidate = pick(words);
-    while (candidate === tokens.at(-1)) candidate = pick(words);
-    return candidate;
+  /** Group of learned characters with at least one new key at a random position. */
+  const combo = () => {
+    const chars = Array.from({ length: between(3, 5) }, () => pick(learned));
+    chars[Math.floor(random() * chars.length)] = pick(keys);
+    return chars.join('');
   };
-  const next = words.length >= MIN_WORDS ? word : drill;
-  for (let misses = 0; misses < 20;) if (!add(next())) misses += 1;
-  return tokens.join(' ');
+
+  if (exercise.kind === 'move') return fill(move);
+  if (exercise.kind === 'new') return fill(newGroup);
+  if (exercise.kind === 'combo') return fill(combo);
+
+  const words = wordsForExercise(index);
+  if (exercise.kind === 'drill') {
+    const start = fill(drill, keys.map((key) => key.repeat(3))).split(' ');
+    while (start.join(' ').length > MAX_LENGTH / 2) start.pop();
+    if (words.length < MIN_WORDS) return fill(drill, start);
+    return fill(() => pick(words), start);
+  }
+
+  if (words.length < MIN_WORDS) return fill(combo);
+  const withNew = words.filter((word) => keys.some((key) => word.includes(key)));
+  const word = () => (withNew.length >= MIN_NEW_KEY_WORDS && random() < NEW_KEY_SHARE ? pick(withNew) : pick(words));
+  if (!keys.some((key) => MARKS.includes(key))) return fill(word);
+  let count = 0;
+  /** Punctuation lesson: after about every third word a comma or full stop, or a hyphen joining two words. */
+  const punctuated = () => {
+    count += 1;
+    if (count % 3 !== 0) return word();
+    const mark = pick(MARKS);
+    return mark === '-' ? `${word()}-${word()}` : `${word()}${mark}`;
+  };
+  return fill(punctuated);
 }

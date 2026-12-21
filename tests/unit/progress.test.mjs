@@ -1,16 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNLOCK_ACCURACY, emptyProgress, isUnlocked, parseProgress, readProgress, recordResult } from '../../app/src/progress.js';
+import { UNLOCK_ACCURACY, emptyProgress, isDone, isUnlocked, parseProgress, readProgress, recordResult, worldSummary, worldUnlocked } from '../../app/src/progress.js';
+import { EXERCISES } from '../../app/src/lessons.js';
 
 /** @param {number} accuracy @param {number} errorCount @param {number} [speed] */
 const result = (accuracy, errorCount, speed = 50) => ({ accuracy, speed, textLength: 80, errorCount });
 
 test('best values kept, attempts counted, totalKeystrokes summed', () => {
   let progress = emptyProgress();
-  progress = recordResult(progress, 'l01', result(0.95, 4, 60));
-  progress = recordResult(progress, 'l01', result(0.8, 20, 70));
-  progress = recordResult(progress, 'l02', result(1, 0));
-  const lesson = progress.lessons.l01;
+  progress = recordResult(progress, 'fj', result(0.95, 4, 60));
+  progress = recordResult(progress, 'fj', result(0.8, 20, 70));
+  progress = recordResult(progress, 'dk', result(1, 0));
+  const lesson = progress.exercises.fj;
   assert.equal(lesson.bestAccuracy, 0.95);
   assert.equal(lesson.bestSpeed, 70);
   assert.equal(lesson.attempts, 2);
@@ -19,66 +20,106 @@ test('best values kept, attempts counted, totalKeystrokes summed', () => {
 
 test('perseverance data: perfectAtAttempt set once, lastErrorCount replaced, everFailed sticky', () => {
   let progress = emptyProgress();
-  progress = recordResult(progress, 'l01', result(0.8, 20));
+  progress = recordResult(progress, 'fj', result(0.8, 20));
   assert.deepEqual(
-    { ...progress.lessons.l01 },
+    { ...progress.exercises.fj },
     { bestAccuracy: 0.8, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 20, everFailed: true, stars: 0 },
   );
-  progress = recordResult(progress, 'l01', result(0.95, 4));
-  progress = recordResult(progress, 'l01', result(1, 0));
-  assert.equal(progress.lessons.l01.perfectAtAttempt, 3);
-  progress = recordResult(progress, 'l01', result(1, 0));
-  progress = recordResult(progress, 'l01', result(0.97, 2));
-  assert.equal(progress.lessons.l01.perfectAtAttempt, 3);
-  assert.equal(progress.lessons.l01.lastErrorCount, 2);
-  assert.equal(progress.lessons.l01.everFailed, true);
+  progress = recordResult(progress, 'fj', result(0.95, 4));
+  progress = recordResult(progress, 'fj', result(1, 0));
+  assert.equal(progress.exercises.fj.perfectAtAttempt, 3);
+  progress = recordResult(progress, 'fj', result(1, 0));
+  progress = recordResult(progress, 'fj', result(0.97, 2));
+  assert.equal(progress.exercises.fj.perfectAtAttempt, 3);
+  assert.equal(progress.exercises.fj.lastErrorCount, 2);
+  assert.equal(progress.exercises.fj.everFailed, true);
 });
 
 test('input progress is not mutated', () => {
-  const progress = recordResult(emptyProgress(), 'l01', result(0.95, 4));
+  const progress = recordResult(emptyProgress(), 'fj', result(0.95, 4));
   const copy = structuredClone(progress);
-  recordResult(progress, 'l01', result(1, 0));
-  recordResult(progress, 'l02', result(1, 0));
+  recordResult(progress, 'fj', result(1, 0));
+  recordResult(progress, 'dk', result(1, 0));
   assert.deepEqual(progress, copy);
 });
 
-test('unlock rule: first lesson open, next one from previous best accuracy 0.9', () => {
+test('open rule: first exercise, previous passed, or a later entry', () => {
   assert.equal(UNLOCK_ACCURACY, 0.9);
   assert.equal(isUnlocked(emptyProgress(), 0), true);
   assert.equal(isUnlocked(emptyProgress(), 1), false);
-  assert.equal(isUnlocked(recordResult(emptyProgress(), 'l01', result(0.89, 10)), 1), false);
-  assert.equal(isUnlocked(recordResult(emptyProgress(), 'l01', result(0.9, 9)), 1), true);
-  assert.equal(isUnlocked(recordResult(emptyProgress(), 'l01', result(0.9, 9)), 2), false);
+  assert.equal(isUnlocked(recordResult(emptyProgress(), 'fj', result(0.89, 10)), 1), false);
+  assert.equal(isUnlocked(recordResult(emptyProgress(), 'fj', result(0.9, 9)), 1), true);
+  assert.equal(isUnlocked(recordResult(emptyProgress(), 'fj', result(0.9, 9)), 2), false);
+  const later = recordResult(emptyProgress(), 'sl', result(0.5, 40));
+  assert.deepEqual([1, 2, 3, 4].map((i) => isUnlocked(later, i)), [true, true, true, false]);
+});
+
+test('isDone: the exercise or a later one is passed; world summary and opening', () => {
+  const progress = recordResult(recordResult(emptyProgress(), 'sl', result(0.95, 4)), 'dk', result(0.5, 40));
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => isDone(progress, i)), [true, true, true, true, false]);
+  assert.deepEqual(worldSummary(progress, 0), { done: 4, total: 7, stars: 2 });
+  assert.equal(worldUnlocked(progress, 0), true);
+  assert.equal(worldUnlocked(progress, 1), false);
+});
+
+/** @param {Record<string, object>} lessons */
+const v1 = (lessons) => JSON.stringify({ version: 1, totalKeystrokes: 500, lessons });
+const old = { bestAccuracy: 0.95, bestSpeed: 40, attempts: 2, perfectAtAttempt: null, lastErrorCount: 3, everFailed: false, stars: 2 };
+
+test('version 1 migrates to exercises; l11 and l13 merge into cx-words', () => {
+  const progress = readProgress(v1({
+    l01: old, l05: old,
+    l11: { ...old, bestSpeed: 70, attempts: 3, perfectAtAttempt: 3, lastErrorCount: 0, everFailed: true },
+    l13: { ...old, bestAccuracy: 0.99, attempts: 1, perfectAtAttempt: 1, lastErrorCount: 1, stars: 3 },
+  }));
+  assert.deepEqual(Object.keys(progress?.exercises ?? {}).sort(), ['cx-words', 'fj', 'gh-words']);
+  assert.equal(progress?.version, 2);
+  assert.equal(progress?.totalKeystrokes, 500);
+  assert.deepEqual(progress?.exercises['cx-words'], {
+    bestAccuracy: 0.99, bestSpeed: 70, attempts: 4, perfectAtAttempt: 3, lastErrorCount: 1, everFailed: true, stars: 3,
+  });
+  const p = /** @type {import('../../app/src/progress.js').Progress} */ (progress);
+  const ghMove = EXERCISES.findIndex((e) => e.id === 'gh-move-1');
+  assert.equal(isUnlocked(p, ghMove), true);
+  assert.equal(isDone(p, ghMove), true);
+});
+
+test('a version 1 file with all 17 lessons passed has the last exercise done', () => {
+  const lessons = Object.fromEntries(Array.from({ length: 17 }, (_, i) => [`l${String(i + 1).padStart(2, '0')}`, old]));
+  const progress = /** @type {import('../../app/src/progress.js').Progress} */ (readProgress(v1(lessons)));
+  assert.equal(isDone(progress, EXERCISES.length - 1), true);
+  assert.ok(EXERCISES.every((_, i) => isDone(progress, i) && isUnlocked(progress, i)));
 });
 
 test('parseProgress round-trips and survives garbage and other versions', () => {
-  const progress = recordResult(emptyProgress(), 'l01', result(0.95, 4));
+  const progress = recordResult(emptyProgress(), 'fj', result(0.95, 4));
   assert.deepEqual(parseProgress(JSON.stringify(progress)), progress);
-  for (const garbage of [null, '', '{', 'null', '42', '[]', '{"version":2,"totalKeystrokes":0,"lessons":{}}',
-    '{"version":1,"lessons":{}}', '{"version":1,"totalKeystrokes":0,"lessons":{"l01":{"bestAccuracy":"x"}}}',
+  for (const garbage of [null, '', '{', 'null', '42', '[]', '{"version":2,"totalKeystrokes":0,"lessons":{}}', '{"version":3,"totalKeystrokes":0,"exercises":{}}',
+    '{"version":2,"totalKeystrokes":0,"exercises":{"l01":{}}}', '{"version":1,"lessons":{}}', '{"version":1,"totalKeystrokes":0,"lessons":{"l01":{"bestAccuracy":"x"}}}',
     '{"version":1,"totalKeystrokes":0,"lessons":{"nope":{}}}']) {
     assert.deepEqual(parseProgress(garbage), emptyProgress(), String(garbage));
   }
 });
 
 test('readProgress returns null for invalid input and the progress for valid input', () => {
-  const progress = recordResult(emptyProgress(), 'l01', result(0.95, 4));
+  const progress = recordResult(emptyProgress(), 'fj', result(0.95, 4));
   assert.deepEqual(readProgress(JSON.stringify(progress)), progress);
-  for (const garbage of [null, '{', '[]', '{"version":2,"totalKeystrokes":0,"lessons":{}}']) {
+  for (const garbage of [null, '{', '[]', '{"version":2,"totalKeystrokes":0,"lessons":{}}',
+    '{"version":2,"totalKeystrokes":0,"exercises":{"fj":{"bestAccuracy":2}}}']) {
     assert.equal(readProgress(garbage), null, String(garbage));
   }
 });
 
 test('stars keep the best attempt', () => {
-  let progress = recordResult(emptyProgress(), 'l01', result(0.99, 1, 30));
-  progress = recordResult(progress, 'l01', result(0.91, 8, 30));
-  assert.equal(progress.lessons.l01.stars, 3);
+  let progress = recordResult(emptyProgress(), 'fj', result(0.99, 1, 30));
+  progress = recordResult(progress, 'fj', result(0.91, 8, 30));
+  assert.equal(progress.exercises.fj.stars, 3);
 });
 
 test('entries from before M4 without stars read with derived stars; invalid stars are rejected', () => {
   const old = { bestAccuracy: 0.96, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 3, everFailed: false };
-  const json = (/** @type {object} */ lesson) => JSON.stringify({ version: 1, totalKeystrokes: 80, lessons: { l01: lesson } });
-  assert.equal(readProgress(json(old))?.lessons.l01.stars, 2);
+  const json = (/** @type {object} */ lesson) => JSON.stringify({ version: 2, totalKeystrokes: 80, exercises: { fj: lesson } });
+  assert.equal(readProgress(json(old))?.exercises.fj.stars, 2);
   assert.equal(readProgress(json({ ...old, stars: 4 })), null);
   assert.equal(readProgress(json({ ...old, stars: 'x' })), null);
 });
