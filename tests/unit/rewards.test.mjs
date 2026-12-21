@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES, WORLDS } from '../../app/src/lessons.js';
 import { emptyProgress } from '../../app/src/progress.js';
-import { BADGES, STAR_SPEED, badgeProgress, bestPassedSpeed, earnedBadgeIds, keystrokeTotalText, masteryText, resultPraise, starsFor } from '../../app/src/rewards.js';
+import { BADGES, STAR_SPEED, badgeProgress, bestPassedSpeed, earnedBadgeIds, keystrokeTotalText, perfectText, resultPraise, starsFor } from '../../app/src/rewards.js';
 
 /** @param {Partial<import('../../app/src/progress.js').LessonProgress>} [fields] @returns {import('../../app/src/progress.js').LessonProgress} */
 const lesson = (fields = {}) => ({
-  bestAccuracy: 0.95, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2, ...fields,
+  bestAccuracy: 0.95, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2, masterRuns: 0, ...fields,
 });
 
 test('starsFor: 90 % for one star, 95/98 % with minimum speed for two/three', () => {
@@ -20,14 +20,14 @@ test('starsFor: 90 % for one star, 95/98 % with minimum speed for two/three', ()
 });
 
 test('every badge has id, icon, name and how-to; none is earned with empty progress', () => {
-  assert.equal(BADGES.length, 25);
-  assert.equal(new Set(BADGES.map((b) => b.id)).size, 25);
+  assert.equal(BADGES.length, 28);
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, 28);
   for (const badge of BADGES) assert.ok(badge.icon && badge.name && badge.howTo, badge.id);
   assert.deepEqual(earnedBadgeIds(emptyProgress()), []);
 });
 
 test('every badge is earned by a finished course with perseverance in every exercise', () => {
-  const exercises = Object.fromEntries(EXERCISES.map((l) => [l.id, lesson({ bestAccuracy: 1, bestSpeed: 160, perfectAtAttempt: 2, stars: 3 })]));
+  const exercises = Object.fromEntries(EXERCISES.map((l) => [l.id, lesson({ bestAccuracy: 1, bestSpeed: 160, perfectAtAttempt: 2, stars: 3, masterRuns: 5 })]));
   const progress = { ...emptyProgress(), totalKeystrokes: 50000, exercises };
   assert.deepEqual(earnedBadgeIds(progress), BADGES.map((b) => b.id));
 });
@@ -50,15 +50,40 @@ test('perseverance counts only exercises that became error-free after attempts w
   assert.ok(ids([2, 2, 2, 2, 2]).includes('persevere-5'));
 });
 
-test('masteryText', () => {
-  assert.equal(masteryText(undefined), null);
-  assert.equal(masteryText(lesson()), null);
-  assert.equal(masteryText(lesson({ perfectAtAttempt: 1 })), 'Gemeistert');
-  assert.equal(masteryText(lesson({ perfectAtAttempt: 4 })), 'Gemeistert · im 4. Versuch fehlerfrei');
+test('perfectText', () => {
+  assert.equal(perfectText(undefined), null);
+  assert.equal(perfectText(lesson()), null);
+  assert.equal(perfectText(lesson({ perfectAtAttempt: 1 })), 'Fehlerfrei');
+  assert.equal(perfectText(lesson({ perfectAtAttempt: 4 })), 'Fehlerfrei · im 4. Versuch');
+});
+
+test('resultPraise: Meister-Lauf count, mastery and hint (0047)', () => {
+  const pick = (/** @type {ReturnType<typeof resultPraise>} */ p) => [p.masterRun, p.mastered, p.masterHint];
+  const fast = { accuracy: 1, speed: 72, errorCount: 0 };
+  assert.deepEqual(pick(resultPraise(undefined, fast)), [1, false, null]);
+  assert.deepEqual(pick(resultPraise(lesson({ masterRuns: 2 }), fast)), [3, false, null]);
+  assert.deepEqual(pick(resultPraise(lesson({ masterRuns: 4 }), fast)), [5, true, null]);
+  assert.deepEqual(pick(resultPraise(lesson(), { accuracy: 0.98, speed: 64, errorCount: 1 })), [null, false, 0]);
+  assert.deepEqual(pick(resultPraise(lesson({ masterRuns: 3 }), { accuracy: 1, speed: 59, errorCount: 0 })), [null, false, 3]);
+  assert.deepEqual(pick(resultPraise(lesson({ masterRuns: 3 }), { accuracy: 0.8, speed: 70, errorCount: 9 })), [null, false, null]);
+  assert.deepEqual(pick(resultPraise(lesson({ masterRuns: 5 }), fast)), [null, false, null]);
+  assert.deepEqual(pick(resultPraise(lesson({ masterRuns: 5 }), { accuracy: 0.95, speed: 40, errorCount: 2 })), [null, false, null]);
+});
+
+test('mastery badges at 10, 25 and 50 mastered exercises', () => {
+  const ids = (/** @type {number} */ count) => earnedBadgeIds({
+    ...emptyProgress(),
+    exercises: Object.fromEntries(EXERCISES.slice(0, count).map((e) => [e.id, lesson({ masterRuns: 5 })])),
+  }).filter((id) => id.startsWith('mastered-'));
+  assert.deepEqual(ids(9), []);
+  assert.deepEqual(ids(10), ['mastered-10']);
+  assert.deepEqual(ids(25), ['mastered-10', 'mastered-25']);
+  assert.deepEqual(ids(50), ['mastered-10', 'mastered-25', 'mastered-50']);
+  assert.equal(BADGES.find((b) => b.id === 'home-row')?.name, 'Grundreihe geschafft');
 });
 
 test('resultPraise: no record on the first attempt; record, fewer errors and comeback later', () => {
-  assert.deepEqual(resultPraise(undefined, { accuracy: 1, speed: 90, errorCount: 0 }), { stars: 3, record: false, fewerErrors: 0, comeback: false });
+  assert.deepEqual(resultPraise(undefined, { accuracy: 1, speed: 90, errorCount: 0 }), { stars: 3, record: false, fewerErrors: 0, comeback: false, masterRun: 1, mastered: false, masterHint: null });
   const before = lesson({ bestAccuracy: 0.95, bestSpeed: 50, lastErrorCount: 4 });
   assert.equal(resultPraise(before, { accuracy: 0.9, speed: 51, errorCount: 9 }).record, true);
   assert.equal(resultPraise(before, { accuracy: 0.96, speed: 40, errorCount: 3 }).record, true);

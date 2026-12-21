@@ -36,6 +36,6 @@ test('summary text formats thousands with a dot', () => {
 
 test('reset warning names world, keystrokes and badges', () => {
   assert.equal(resetWarningText(emptyProgress()), 'Gelöscht werden: Grundreihe erreicht · 0 Anschläge · 0 Abzeichen.');
-  // passed(7): world 1 at 95 % → „Grundreihe gemeistert“; 2 stars, no perfect run, 560 keystrokes → 1 badge
+  // passed(7): world 1 at 95 % → „Grundreihe geschafft“; 2 stars, no perfect run, 560 keystrokes → 1 badge
   assert.equal(resetWarningText(passed(7)), 'Gelöscht werden: Zeigefinger-Strecke erreicht · 560 Anschläge · 1 Abzeichen.');
 });

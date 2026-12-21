@@ -15,7 +15,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M7 | Adaptive practice | [M7-adaptive](../plans/M7-adaptive.md) | done |
 | M8 | Star map (0038) | [M8-star-map](../plans/M8-star-map.md) | done |
 | M9 | Small games: Meteoritenschauer (0040) | [M9-meteor-shower](../plans/M9-meteor-shower.md) | done |
-| M10 | Mastery: „gemeistert“ after 5 fast error-free runs (0047) | [M10-mastery](../plans/M10-mastery.md) | planned |
+| M10 | Mastery: „gemeistert“ after 5 fast error-free runs (0047) | [M10-mastery](../plans/M10-mastery.md) | done |
 | M11 | Wikipedia texts, knowledge collection | – | idea |
 | M13 | Rocket race against one's own record (0040) | – | idea |
 | M14 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes | – (agenda: `docs/lessons-learned.md`) | idea |
@@ -23,6 +23,6 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 Only work list, every idea a row, in order (0037). States: idea · planned · in progress · done.
 
 ## Now
-M1–M9 done (`docs/architecture/overview.md`); M9 game: `docs/architecture/meteor-game.md`, assumptions 0041. Next: M10 mastery (the former M12; the old M10 statistics history was dropped by the owner).
+M1–M10 done (`docs/architecture/overview.md`); M9 game: `docs/architecture/meteor-game.md`, assumptions 0041; M10 mastery: decision 0047 (`masterRuns` per exercise, missing → 0). Next: M11 Wikipedia texts (idea, needs planning).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).

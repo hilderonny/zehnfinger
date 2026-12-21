@@ -5,6 +5,10 @@ import { starsFor } from './rewards.js';
 import { updateKeyStats } from './key-stats.js';
 
 export const UNLOCK_ACCURACY = 0.9;
+/** Meister-Läufe that make an exercise gemeistert (decision 0047). */
+export const MASTER_RUNS = 5;
+/** Least speed of a Meister-Lauf, Anschläge/Min. (decision 0047). */
+export const MASTER_SPEED = 60;
 
 /**
  * @typedef {object} LessonProgress
@@ -15,6 +19,7 @@ export const UNLOCK_ACCURACY = 0.9;
  * @property {number} lastErrorCount
  * @property {boolean} everFailed An attempt had accuracy below UNLOCK_ACCURACY.
  * @property {number} stars Best star count of one attempt, 0..3 (decision 0024).
+ * @property {number} masterRuns Meister-Läufe so far, 0..MASTER_RUNS (decision 0047).
  */
 
 /**
@@ -40,6 +45,12 @@ const EXERCISE_IDS = new Set(EXERCISES.map((exercise) => exercise.id));
 /** Characters that may have key statistics: lowercase, no space. */
 const STAT_KEYS = new Set([...learnedChars(EXERCISES.length - 1)].filter((char) => char !== ' ' && char === char.toLowerCase()));
 
+/** A course run with 0 errors and at least MASTER_SPEED (decision 0047). @param {{speed: number, errorCount: number}} result */
+export const isMasterRun = ({ speed, errorCount }) => errorCount === 0 && speed >= MASTER_SPEED;
+
+/** @param {LessonProgress|undefined} lesson */
+export const isMastered = (lesson) => (lesson?.masterRuns ?? 0) >= MASTER_RUNS;
+
 /** @returns {Progress} */
 export function emptyProgress() {
   return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: {} };
@@ -63,6 +74,7 @@ export function recordResult(progress, exerciseId, { accuracy, speed, textLength
     lastErrorCount: errorCount,
     everFailed: (previous?.everFailed ?? false) || accuracy < UNLOCK_ACCURACY,
     stars: Math.max(previous?.stars ?? 0, starsFor({ accuracy, speed })),
+    masterRuns: Math.min(MASTER_RUNS, (previous?.masterRuns ?? 0) + (isMasterRun({ speed, errorCount }) ? 1 : 0)),
   };
   return {
     ...progress,
@@ -148,7 +160,7 @@ export function worldUnlocked(progress, worldIndex) {
 /**
  * @param {Progress} progress
  * @param {number} worldIndex
- * @returns {{done: number, total: number, stars: number}}
+ * @returns {{done: number, total: number, stars: number, mastered: number}}
  */
 export function worldSummary(progress, worldIndex) {
   const { start, total } = worldRange(worldIndex);
@@ -158,7 +170,7 @@ export function worldSummary(progress, worldIndex) {
 /**
  * @param {Progress} progress
  * @param {string} lessonId
- * @returns {{done: number, total: number, stars: number}}
+ * @returns {{done: number, total: number, stars: number, mastered: number}}
  */
 export function lessonSummary(progress, lessonId) {
   return summary(progress, EXERCISES.flatMap((exercise, index) => (exercise.lessonId === lessonId ? [index] : [])));
@@ -168,18 +180,22 @@ export function lessonSummary(progress, lessonId) {
 function summary(progress, indices) {
   let done = 0;
   let stars = 0;
+  let mastered = 0;
   for (const index of indices) {
+    const entry = progress.exercises[EXERCISES[index].id];
     if (isDone(progress, index)) done += 1;
-    stars += progress.exercises[EXERCISES[index].id]?.stars ?? 0;
+    stars += entry?.stars ?? 0;
+    if (isMastered(entry)) mastered += 1;
   }
-  return { done, total: indices.length, stars };
+  return { done, total: indices.length, stars, mastered };
 }
 
 /** @param {unknown} value */
 const isCount = (value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0;
 
 /**
- * Checks a stored lesson entry; entries from before M4 lack `stars`, which is then derived from the best values.
+ * Checks a stored lesson entry; entries from before M4 lack `stars`, which is then derived from the best values;
+ * entries from before M10 lack `masterRuns`, which then is 0 (decision 0047).
  * @param {unknown} value
  * @returns {LessonProgress|null}
  */
@@ -192,10 +208,15 @@ function readLesson(value) {
     && (lesson.perfectAtAttempt === null || isCount(lesson.perfectAtAttempt))
     && isCount(lesson.lastErrorCount)
     && typeof lesson.everFailed === 'boolean'
-    && (lesson.stars === undefined || (isCount(lesson.stars) && /** @type {number} */ (lesson.stars) <= 3));
+    && (lesson.stars === undefined || (isCount(lesson.stars) && /** @type {number} */ (lesson.stars) <= 3))
+    && (lesson.masterRuns === undefined || (isCount(lesson.masterRuns) && /** @type {number} */ (lesson.masterRuns) <= MASTER_RUNS));
   if (!valid) return null;
   const entry = /** @type {LessonProgress} */ (lesson);
-  return { ...entry, stars: entry.stars ?? starsFor({ accuracy: entry.bestAccuracy, speed: entry.bestSpeed }) };
+  return {
+    ...entry,
+    stars: entry.stars ?? starsFor({ accuracy: entry.bestAccuracy, speed: entry.bestSpeed }),
+    masterRuns: entry.masterRuns ?? 0,
+  };
 }
 
 /**
@@ -213,6 +234,7 @@ function mergeEntries(first, second) {
     lastErrorCount: second.lastErrorCount,
     everFailed: first.everFailed || second.everFailed,
     stars: Math.max(first.stars, second.stars),
+    masterRuns: Math.min(MASTER_RUNS, first.masterRuns + second.masterRuns),
   };
 }
 

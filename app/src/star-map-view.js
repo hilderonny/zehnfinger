@@ -1,7 +1,7 @@
 // Star map (DOM, decision 0038): Sternenkarte, Sternensystem and Planet as one SVG backdrop with positioned buttons.
 import { EXERCISES, LESSON_BY_ID, WORLDS } from './lessons.js';
-import { lessonSummary, worldSummary } from './progress.js';
-import { masteryText, starText } from './rewards.js';
+import { MASTER_RUNS, isMastered, lessonSummary, worldSummary } from './progress.js';
+import { perfectText, starText } from './rewards.js';
 import { span } from './lesson-overview-view.js';
 import {
   MAP_SIZE, PLANET_SIZE, SUN_COLORS, SYSTEM_SIZE, SYSTEM_SUN, isSinglePlanetWorld, mapNodes, mapScene, pathD,
@@ -335,7 +335,8 @@ export function renderPlanet(container, planetId, progress, onStart, onIntro) {
     } else if ('intro' in station) {
       svg += `<circle class="space-station intro" cx="${x}" cy="${y}" r="${R}"/>`;
     } else if (station.state === 'done') {
-      svg += `<circle class="space-station done" cx="${x}" cy="${y}" r="${R}"/><path d="M${x + 20} ${y - R - 2} v-34" stroke="#e8eef6" stroke-width="3"/><path d="M${x + 21} ${y - R - 36} l22 7 l-22 7 Z" fill="#e0574f"/>`;
+      const mastered = isMastered(progress.exercises[EXERCISES[station.exerciseIndex].id]);
+      svg += `<circle class="space-station done${mastered ? ' mastered' : ''}" cx="${x}" cy="${y}" r="${R}"/><path d="M${x + 20} ${y - R - 2} v-34" stroke="#e8eef6" stroke-width="3"/><path d="M${x + 21} ${y - R - 36} l22 7 l-22 7 Z" fill="#e0574f"/>`;
     } else {
       if (station.current) svg += `<circle class="space-ring" cx="${x}" cy="${y}" r="${R + 10}"/>`;
       svg += `<circle class="space-station" cx="${x}" cy="${y}" r="${R}"/>`;
@@ -361,12 +362,23 @@ export function renderPlanet(container, planetId, progress, onStart, onIntro) {
       button.title = open ? exercise.label : `${exercise.label} – gesperrt`;
       /** @type {HTMLElement} */ (button.firstElementChild).append(span('space-symbol', stationSymbol(exercise)));
       button.append(span('stage-label', stationLabel(exercise)), open && entry ? span('stage-status tile-stars', starText(entry.stars)) : span('stage-status', ''));
-      const mastery = masteryText(entry);
-      if (open && mastery) {
+      const runs = entry?.masterRuns ?? 0;
+      const perfect = perfectText(entry);
+      if (open && isMastered(entry)) {
+        const trophy = span('stage-trophy', '🏆');
+        trophy.setAttribute('aria-hidden', 'true');
+        /** @type {HTMLElement} */ (button.firstElementChild).append(trophy);
+        button.append(span('stage-master', 'Gemeistert'));
+      } else if (open && perfect) {
         const medal = span('stage-medal', '🏅');
-        medal.title = mastery;
-        medal.setAttribute('aria-label', mastery);
+        medal.title = perfect;
+        medal.setAttribute('aria-label', perfect);
         /** @type {HTMLElement} */ (button.firstElementChild).append(medal);
+      }
+      if (open && runs > 0 && runs < MASTER_RUNS) {
+        const count = span('stage-master', `🏆 ${runs}/${MASTER_RUNS}`);
+        count.setAttribute('aria-label', `${runs} von ${MASTER_RUNS} Meister-Läufen`);
+        button.append(count);
       }
       button.addEventListener('click', () => onStart(station.exerciseIndex));
     }
@@ -383,14 +395,17 @@ export function planetName(planetId) {
   return world ? `Planet ${world.name}` : `Planet ${LESSON_BY_ID[planetId].title}`;
 }
 
+/** „ · 🏆 n gemeistert“ when n > 0 (decision 0047). @param {number} mastered */
+const masteredText = (mastered) => (mastered > 0 ? ` · 🏆 ${mastered} gemeistert` : '');
+
 /**
  * Headings of the system screen.
  * @param {HTMLElement} title @param {HTMLElement} summary @param {number} worldIndex @param {Progress} progress
  */
 export function renderSystemHead(title, summary, worldIndex, progress) {
-  const { done, total, stars } = worldSummary(progress, worldIndex);
+  const { done, total, stars, mastered } = worldSummary(progress, worldIndex);
   title.textContent = `Welt ${worldIndex + 1} · ${WORLDS[worldIndex].name}`;
-  summary.textContent = `${done}/${total} geschafft · ★ ${stars}`;
+  summary.textContent = `${done}/${total} geschafft · ★ ${stars}${masteredText(mastered)}`;
 }
 
 /**
@@ -405,8 +420,8 @@ export function renderPlanetHead(title, summary, planetId, progress) {
     title.replaceChildren('Planet ', lessonKeys(planetId, 'title-keys'));
   }
   const exercise = EXERCISES[planetExercises(planetId)[0]];
-  const { done, total, stars } = worldIndex >= 0 ? worldSummary(progress, worldIndex) : lessonSummary(progress, planetId);
-  summary.textContent = `${WORLDS[exercise.worldIndex].name} · ${done}/${total} geschafft · ★ ${stars}`;
+  const { done, total, stars, mastered } = worldIndex >= 0 ? worldSummary(progress, worldIndex) : lessonSummary(progress, planetId);
+  summary.textContent = `${WORLDS[exercise.worldIndex].name} · ${done}/${total} geschafft · ★ ${stars}${masteredText(mastered)}`;
 }
 
 /**

@@ -43,7 +43,9 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Abzeichen | `BADGES`, `earnedBadgeIds` | Abzeichen | Award for a milestone achievement, derived from progress. |
 | Vitrine | `renderBadges` (`badges-view.js`) | Abzeichen | Showcase of all badges with how-to texts. |
 | Rekord | `resultPraise().record` | Neuer Rekord! | Beats the lesson's previous best speed or accuracy. |
-| Gemeistert | `masteryText` | Gemeistert | Lesson typed without errors at least once. |
+| Gemeistert | `isMastered`, `masterRuns` | Gemeistert · 🏆 | Exercise with 5 Meister-Läufe (decision 0047). |
+| Meister-Lauf | `isMasterRun`, `MASTER_SPEED` | 🏆 Meister-Lauf n von 5 | Course run with 0 errors and at least 60 Anschläge/Min. |
+| Fehlerfrei | `perfectText` | Fehlerfrei · im 4. Versuch | Exercise typed without errors at least once (🏅, decision 0020). |
 | Pausen-Hinweis | `breakDue` (`break-timer.js`) | Zeit für eine Pause! | Shown on the result page after 15 min of practice. |
 | Urkunde | `renderCertificate` | Zehnfinger-Diplom / Urkunde | Printable certificate after the course; name not stored. |
 | Adaptive Übung | `generateAdaptiveExercise`, `#adaptive-tile` | Schwachstellen üben | Exercise built from the weak keys (decision 0026). |

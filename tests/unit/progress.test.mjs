@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, worldSummary, worldUnlocked } from '../../app/src/progress.js';
+import { MASTER_RUNS, UNLOCK_ACCURACY, doneIndex, isMastered, emptyProgress, recordGameRecord, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, lessonSummary, worldSummary, worldUnlocked } from '../../app/src/progress.js';
 import { EXERCISES } from '../../app/src/lessons.js';
 import { serializeProgress } from '../../app/src/save-state.js';
 
@@ -24,7 +24,7 @@ test('perseverance data: perfectAtAttempt set once, lastErrorCount replaced, eve
   progress = recordResult(progress, 'fj', result(0.8, 20));
   assert.deepEqual(
     { ...progress.exercises.fj },
-    { bestAccuracy: 0.8, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 20, everFailed: true, stars: 0 },
+    { bestAccuracy: 0.8, bestSpeed: 50, attempts: 1, perfectAtAttempt: null, lastErrorCount: 20, everFailed: true, stars: 0, masterRuns: 0 },
   );
   progress = recordResult(progress, 'fj', result(0.95, 4));
   progress = recordResult(progress, 'fj', result(1, 0));
@@ -58,7 +58,7 @@ test('open rule: first exercise, previous passed, or a later entry', () => {
 test('isDone: the exercise or a later one is passed; world summary and opening', () => {
   const progress = recordResult(recordResult(emptyProgress(), 'sl', result(0.95, 4)), 'dk', result(0.5, 40));
   assert.deepEqual([0, 1, 2, 3, 4].map((i) => isDone(progress, i)), [true, true, true, true, false]);
-  assert.deepEqual(worldSummary(progress, 0), { done: 4, total: 7, stars: 2 });
+  assert.deepEqual(worldSummary(progress, 0), { done: 4, total: 7, stars: 2, mastered: 0 });
   assert.equal(worldUnlocked(progress, 0), true);
   assert.equal(worldUnlocked(progress, 1), false);
 });
@@ -77,7 +77,7 @@ test('version 1 migrates to exercises; l11 and l13 merge into cx-words', () => {
   assert.equal(progress?.version, 2);
   assert.equal(progress?.totalKeystrokes, 500);
   assert.deepEqual(progress?.exercises['cx-words'], {
-    bestAccuracy: 0.99, bestSpeed: 70, attempts: 4, perfectAtAttempt: 3, lastErrorCount: 1, everFailed: true, stars: 3,
+    bestAccuracy: 0.99, bestSpeed: 70, attempts: 4, perfectAtAttempt: 3, lastErrorCount: 1, everFailed: true, stars: 3, masterRuns: 0,
   });
   const p = /** @type {import('../../app/src/progress.js').Progress} */ (progress);
   const ghMove = EXERCISES.findIndex((e) => e.id === 'gh-move-1');
@@ -183,4 +183,29 @@ test('recordGameRecord keeps the higher value and returns the previous record', 
   const higher = recordGameRecord(lower.progress, 'meteor', 450);
   assert.equal(higher.previous, 300);
   assert.equal(higher.progress.games.meteor?.record, 450);
+});
+
+test('Meister-Lauf: 0 errors and at least 60/min count, capped at 5; others keep the count (0047)', () => {
+  let progress = recordResult(emptyProgress(), 'fj', result(1, 0, 60));
+  assert.equal(progress.exercises.fj.masterRuns, 1);
+  progress = recordResult(progress, 'fj', result(1, 0, 59));
+  progress = recordResult(progress, 'fj', result(0.99, 1, 90));
+  assert.equal(progress.exercises.fj.masterRuns, 1);
+  for (let i = 0; i < 6; i += 1) progress = recordResult(progress, 'fj', result(1, 0, 80));
+  assert.equal(progress.exercises.fj.masterRuns, MASTER_RUNS);
+  assert.equal(isMastered(progress.exercises.fj), true);
+  assert.equal(isMastered(undefined), false);
+  assert.deepEqual(worldSummary(progress, 0), { done: 1, total: 7, stars: 3, mastered: 1 });
+  progress = recordResult(progress, 'gh-new', result(1, 0, 80));
+  assert.equal(lessonSummary(progress, 'gh').mastered, 0);
+});
+
+test('masterRuns: missing reads as 0, survives a round trip, invalid values are rejected', () => {
+  const old = { bestAccuracy: 0.96, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 3, everFailed: false, stars: 2 };
+  const json = (/** @type {object} */ lesson) => JSON.stringify({ version: 2, totalKeystrokes: 80, exercises: { fj: lesson } });
+  assert.equal(readProgress(json(old))?.exercises.fj.masterRuns, 0);
+  assert.equal(readProgress(json({ ...old, masterRuns: 3 }))?.exercises.fj.masterRuns, 3);
+  for (const masterRuns of [6, -1, 1.5, '2']) assert.equal(readProgress(json({ ...old, masterRuns })), null, String(masterRuns));
+  const progress = recordResult(emptyProgress(), 'fj', result(1, 0, 70));
+  assert.deepEqual(readProgress(serializeProgress(progress)), progress);
 });

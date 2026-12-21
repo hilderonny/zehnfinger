@@ -315,12 +315,12 @@ test('fj gives stars on the result page and the stage button', async () => {
   await context.close();
 });
 
-test('showcase lists 25 badges and marks the earned ones', async () => {
+test('showcase lists 28 badges and marks the earned ones', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
   await importProgress(page, progressFile({ perfectAtAttempt: 2 }, 5));
   await page.click('#badges-open');
-  assert.equal(await page.locator('.badge').count(), 25);
+  assert.equal(await page.locator('.badge').count(), 28);
   assert.equal(await page.textContent('#badges-total'), 'Bisher getippt: 1.500 Anschläge');
   const earned = await page.locator('.badge.earned').evaluateAll((els) => els.map((el) => /** @type {HTMLElement} */ (el).dataset.badge));
   assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'three-stars-5', 'speed-60', 'keys-1000', 'persevere-1', 'persevere-5']);
@@ -330,7 +330,26 @@ test('showcase lists 25 badges and marks the earned ones', async () => {
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#lessons'), true);
   await page.click('[data-world="w1"]');
-  assert.equal(await page.getAttribute('[data-exercise="fj"] .stage-medal', 'title'), 'Gemeistert · im 2. Versuch fehlerfrei');
+  assert.equal(await page.getAttribute('[data-exercise="fj"] .stage-medal', 'title'), 'Fehlerfrei · im 2. Versuch');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('mastery: the fifth fast error-free run of fj shows „Gemeistert!“, the station and the head (0047)', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  const fj = { bestAccuracy: 1, bestSpeed: 70, attempts: 4, perfectAtAttempt: 1, lastErrorCount: 0, everFailed: false, stars: 3, masterRuns: 4 };
+  const file = JSON.stringify({ version: 2, totalKeystrokes: 400, exercises: { fj } });
+  await importProgress(page, { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(file) });
+  await startFj(page);
+  await typeExercise(page);
+  assert.equal(await page.textContent('#result-title'), 'Gemeistert!');
+  assert.equal(await page.textContent('#result-praise .master-line'), '🏆 Übung gemeistert');
+  await page.click('#result-back');
+  assert.equal(await page.textContent('[data-exercise="fj"] .stage-master'), 'Gemeistert');
+  assert.equal(await page.locator('[data-exercise="fj"] .stage-trophy').count(), 1);
+  assert.equal(await page.locator('[data-exercise="fj"] .stage-medal').count(), 0);
+  assert.match(await page.textContent('#planet-summary') ?? '', / · 🏆 1 gemeistert$/);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -499,7 +518,7 @@ test('adaptive practice: tile after mistakes, exercise of the weak key without s
   const { context, page, errors } = await open();
   await page.click('#posture-start');
   assert.equal(await page.isVisible('#adaptive-tile'), false);
-  const entry = { bestAccuracy: 0.95, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2 };
+  const entry = { bestAccuracy: 0.95, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2, masterRuns: 0 };
   const saved = { version: 2, totalKeystrokes: 500, exercises: { fj: entry, dk: entry }, keys: { k: { hits: 30, errors: 6 }, f: { hits: 30, errors: 0 } } };
   await importProgress(page, { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) });
   assert.equal(await page.textContent('#adaptive-tile kbd'), 'k');

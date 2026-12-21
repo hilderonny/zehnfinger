@@ -1,6 +1,6 @@
-// Stars, badges and praise (decisions 0019, 0020, 0024). Pure; everything is derived from progress.
+// Stars, badges and praise (decisions 0019, 0020, 0024, 0047). Pure; everything is derived from progress.
 import { EXERCISES, WORLDS } from './lessons.js';
-import { UNLOCK_ACCURACY, isDone, worldRange, worldSummary } from './progress.js';
+import { MASTER_RUNS, UNLOCK_ACCURACY, isDone, isMasterRun, isMastered, worldRange, worldSummary } from './progress.js';
 
 /** @typedef {import('./progress.js').Progress} Progress */
 /** @typedef {import('./progress.js').LessonProgress} LessonProgress */
@@ -47,6 +47,9 @@ const perfect = (progress) => lessonsOf(progress).filter((l) => l.perfectAtAttem
 /** @param {Progress} progress */
 const threeStars = (progress) => lessonsOf(progress).filter((l) => l.stars === 3).length;
 
+/** Exercises gemeistert (decision 0047). @param {Progress} progress */
+const mastered = (progress) => lessonsOf(progress).filter(isMastered).length;
+
 /** @param {Progress} progress */
 const persevered = (progress) => lessonsOf(progress).filter((l) => (l.perfectAtAttempt ?? 0) > 1).length;
 
@@ -74,7 +77,7 @@ const WORLD_STAR_BADGES = WORLDS.map((world, worldIndex) => ({
 
 /** @type {Badge[]} */
 export const BADGES = [
-  { id: 'home-row', icon: '🏠', name: 'Grundreihe gemeistert', howTo: 'Schaffe die Welt Grundreihe mit mindestens 90 %.', target: worldRange(0).total, count: (p) => worldDone(p, 0) },
+  { id: 'home-row', icon: '🏠', name: 'Grundreihe geschafft', howTo: 'Schaffe die Welt Grundreihe mit mindestens 90 %.', target: worldRange(0).total, count: (p) => worldDone(p, 0) },
   { id: 'course', icon: '🎓', name: 'Kurs abgeschlossen', howTo: 'Schaffe alle Übungen mit mindestens 90 %.', target: EXERCISES.length, count: courseCount },
   { id: 'perfect', icon: '✨', name: 'Fehlerfrei', howTo: 'Tippe eine Übung ohne Fehler.', target: 1, count: perfect },
   { id: 'perfect-10', icon: '🎯', name: 'Treffsicher', howTo: 'Tippe 10 verschiedene Übungen ohne Fehler.', target: 10, count: perfect },
@@ -84,6 +87,9 @@ export const BADGES = [
   { id: 'three-stars-5', icon: '🌟', name: 'Sternensammler', howTo: 'Hol dir 3 Sterne in 5 verschiedenen Übungen.', target: 5, count: threeStars },
   { id: 'three-stars-10', icon: '🌠', name: 'Sternschnuppe', howTo: 'Hol dir 3 Sterne in 10 verschiedenen Übungen.', target: 10, count: threeStars },
   { id: 'three-stars-20', icon: '🌌', name: 'Sternenhimmel', howTo: 'Hol dir 3 Sterne in 20 verschiedenen Übungen.', target: 20, count: threeStars },
+  { id: 'mastered-10', icon: '🏆', name: 'Meisterlich', howTo: 'Meistere 10 verschiedene Übungen.', target: 10, count: mastered },
+  { id: 'mastered-25', icon: '🎖️', name: 'Großmeister', howTo: 'Meistere 25 verschiedene Übungen.', target: 25, count: mastered },
+  { id: 'mastered-50', icon: '🧙', name: 'Tastenzauberer', howTo: 'Meistere 50 verschiedene Übungen.', target: 50, count: mastered },
   ...WORLD_STAR_BADGES,
   { id: 'speed-60', icon: '🐇', name: 'Flinke Finger', howTo: 'Tippe 60 Anschläge pro Minute in einer Wörter-Übung.', target: 60, count: bestPassedSpeed },
   { id: 'speed-100', icon: '🐆', name: 'Schnelle Finger', howTo: 'Tippe 100 Anschläge pro Minute in einer Wörter-Übung.', target: 100, count: bestPassedSpeed },
@@ -107,21 +113,31 @@ export function earnedBadgeIds(progress) {
   return BADGES.filter((badge) => badgeProgress(badge, progress).earned).map((badge) => badge.id);
 }
 
-/** @param {LessonProgress|undefined} lesson @returns {string|null} */
-export function masteryText(lesson) {
+/** Mark of an exercise typed without errors once (decisions 0020, 0047). @param {LessonProgress|undefined} lesson @returns {string|null} */
+export function perfectText(lesson) {
   if (!lesson || lesson.perfectAtAttempt === null) return null;
-  if (lesson.perfectAtAttempt === 1) return 'Gemeistert';
-  return `Gemeistert · im ${lesson.perfectAtAttempt}. Versuch fehlerfrei`;
+  if (lesson.perfectAtAttempt === 1) return 'Fehlerfrei';
+  return `Fehlerfrei · im ${lesson.perfectAtAttempt}. Versuch`;
 }
 
 /**
  * Praise for one attempt compared with the exercise's state before it (decision 0020: outcome, never attempt counts).
+ * masterRun: the new count when this run was a Meister-Lauf, else null; mastered: this run reached MASTER_RUNS;
+ * masterHint: the count so far when a passed run did not count, else null (decision 0047).
  * @param {LessonProgress|undefined} before
  * @param {{accuracy: number, speed: number, errorCount: number}} result
- * @returns {{stars: 0|1|2|3, record: boolean, fewerErrors: number, comeback: boolean}}
+ * @returns {{stars: 0|1|2|3, record: boolean, fewerErrors: number, comeback: boolean,
+ *   masterRun: number|null, mastered: boolean, masterHint: number|null}}
  */
 export function resultPraise(before, { accuracy, speed, errorCount }) {
+  const runs = before?.masterRuns ?? 0;
+  const open = !isMastered(before);
+  const counts = open && isMasterRun({ speed, errorCount });
+  const masterRun = counts ? runs + 1 : null;
   return {
+    masterRun,
+    mastered: masterRun === MASTER_RUNS,
+    masterHint: open && !counts && accuracy >= UNLOCK_ACCURACY ? runs : null,
     stars: starsFor({ accuracy, speed }),
     record: before !== undefined && (speed > before.bestSpeed || accuracy > before.bestAccuracy),
     fewerErrors: before === undefined ? 0 : Math.max(0, before.lastErrorCount - errorCount),

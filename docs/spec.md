@@ -38,10 +38,11 @@ Grundsätze (fair statt fesselnd):
 
 Inhalte:
 - Sterne pro Lektion: 1 ab 90 %, 2 ab 95 %, 3 ab 98 % Genauigkeit plus kleines Mindesttempo.
-- Abzeichen für Meilensteine: Lernfortschritt (z. B. „Grundreihe gemeistert“, „Kurs abgeschlossen“), Genauigkeit („Fehlerfrei“, „Dreifach-Stern“, „Alle Sterne“ je Welt), Tempo („Flinke Finger“ 60/100/150 Anschläge/Min.), Gesamtmenge (1.000/10.000/50.000 Anschläge, nie pro Tag).
+- Abzeichen für Meilensteine: Lernfortschritt (z. B. „Grundreihe geschafft“, „Kurs abgeschlossen“), Genauigkeit („Fehlerfrei“, „Dreifach-Stern“, „Alle Sterne“ je Welt), Tempo („Flinke Finger“ 60/100/150 Anschläge/Min.), Meisterung („Meisterlich“ / „Großmeister“ / „Tastenzauberer“ für 10/25/50 gemeisterte Übungen), Gesamtmenge (1.000/10.000/50.000 Anschläge, nie pro Tag).
 - Abzeichen-Vitrine mit Platzhaltern, die verraten, wie man ein Abzeichen bekommt; keine geheimen Abzeichen.
 - Persönliche Rekorde („Neuer Rekord!“), keine Bestenliste.
-- Dranbleiben wird belohnt, nicht die Zahl der Versuche: Abzeichen „Drangeblieben“ / „Nicht aufgegeben“ / „Eiserner Wille“ für 1 / 5 / 10 Lektionen, die nach fehlerhaften Versuchen fehlerfrei gemeistert wurden; „Gemeistert“-Markierung auf fehlerfreien Lektionen (z. B. „Im 4. Versuch fehlerfrei“); Lob für Verbesserung („3 Fehler weniger als beim letzten Mal!“); Comeback nach nicht bestandener Lektion wird auf der Ergebnisseite gefeiert, ohne eigenes Abzeichen. Keine Belohnung für Versuchszahlen.
+- Dranbleiben wird belohnt, nicht die Zahl der Versuche: Abzeichen „Drangeblieben“ / „Nicht aufgegeben“ / „Eiserner Wille“ für 1 / 5 / 10 Lektionen, die nach fehlerhaften Versuchen fehlerfrei gemeistert wurden; „Fehlerfrei“-Markierung 🏅 auf fehlerfreien Lektionen (z. B. „Fehlerfrei · im 4. Versuch“); Lob für Verbesserung („3 Fehler weniger als beim letzten Mal!“); Comeback nach nicht bestandener Lektion wird auf der Ergebnisseite gefeiert, ohne eigenes Abzeichen. Keine Belohnung für Versuchszahlen.
+- Meisterung (Entscheidung 0047): Eine Übung ist „gemeistert“ 🏆 nach 5 Meister-Läufen, also Kurs-Durchgängen ohne Fehler mit mindestens 60 Anschlägen/Min.; gezählt wird insgesamt, nichts verfällt, höchstens bis 5. Adaptive Übungen und Spiele zählen nicht; Freischalten bleibt bei 90 %. Planet und Ergebnisseite zeigen den Stand („🏆 3/5“, „Meister-Lauf 3 von 5“).
 - Pausen-Hinweis nach etwa 15 Minuten am Stück mit kleiner Lockerungsübung; bewusst ohne Abzeichen.
 - Urkunde „Zehnfinger-Diplom“ zum Ausdrucken nach dem ganzen Kurs; der Name wird nur dafür eingegeben, nicht gespeichert.
 
