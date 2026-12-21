@@ -37,6 +37,12 @@ export function bestPassedSpeed(progress) {
     .filter(([id, l]) => WORDS_EXERCISE_IDS.has(id) && l.bestAccuracy >= UNLOCK_ACCURACY).map(([, l]) => l.bestSpeed));
 }
 
+/** Exercises typed without errors at least once (decision 0034). @param {Progress} progress */
+const perfect = (progress) => lessonsOf(progress).filter((l) => l.perfectAtAttempt !== null).length;
+
+/** @param {Progress} progress */
+const threeStars = (progress) => lessonsOf(progress).filter((l) => l.stars === 3).length;
+
 /** @param {Progress} progress */
 const persevered = (progress) => lessonsOf(progress).filter((l) => (l.perfectAtAttempt ?? 0) > 1).length;
 
@@ -46,8 +52,14 @@ const persevered = (progress) => lessonsOf(progress).filter((l) => (l.perfectAtA
 export const BADGES = [
   { id: 'home-row', icon: '🏠', name: 'Grundreihe gemeistert', howTo: 'Schaffe die Welt Grundreihe mit mindestens 90 %.', earned: homeRowDone },
   { id: 'course', icon: '🎓', name: 'Kurs abgeschlossen', howTo: 'Schaffe alle Übungen mit mindestens 90 %.', earned: (p) => isDone(p, EXERCISES.length - 1) },
-  { id: 'perfect', icon: '✨', name: 'Fehlerfrei', howTo: 'Tippe eine Übung ohne Fehler.', earned: (p) => lessonsOf(p).some((l) => l.perfectAtAttempt !== null) },
-  { id: 'three-stars', icon: '⭐', name: 'Dreifach-Stern', howTo: 'Hol dir 3 Sterne in einer Übung.', earned: (p) => lessonsOf(p).some((l) => l.stars === 3) },
+  { id: 'perfect', icon: '✨', name: 'Fehlerfrei', howTo: 'Tippe eine Übung ohne Fehler.', earned: (p) => perfect(p) >= 1 },
+  { id: 'perfect-10', icon: '🎯', name: 'Treffsicher', howTo: 'Tippe 10 verschiedene Übungen ohne Fehler.', earned: (p) => perfect(p) >= 10 },
+  { id: 'perfect-25', icon: '🏹', name: 'Meisterschütze', howTo: 'Tippe 25 verschiedene Übungen ohne Fehler.', earned: (p) => perfect(p) >= 25 },
+  { id: 'perfect-50', icon: '💎', name: 'Makellos', howTo: 'Tippe 50 verschiedene Übungen ohne Fehler.', earned: (p) => perfect(p) >= 50 },
+  { id: 'three-stars', icon: '⭐', name: 'Dreifach-Stern', howTo: 'Hol dir 3 Sterne in einer Übung.', earned: (p) => threeStars(p) >= 1 },
+  { id: 'three-stars-5', icon: '🌟', name: 'Sternensammler', howTo: 'Hol dir 3 Sterne in 5 verschiedenen Übungen.', earned: (p) => threeStars(p) >= 5 },
+  { id: 'three-stars-10', icon: '🌠', name: 'Sternschnuppe', howTo: 'Hol dir 3 Sterne in 10 verschiedenen Übungen.', earned: (p) => threeStars(p) >= 10 },
+  { id: 'three-stars-20', icon: '🌌', name: 'Sternenhimmel', howTo: 'Hol dir 3 Sterne in 20 verschiedenen Übungen.', earned: (p) => threeStars(p) >= 20 },
   { id: 'speed-60', icon: '🐇', name: 'Flinke Finger', howTo: 'Tippe 60 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 60 },
   { id: 'speed-100', icon: '🐆', name: 'Schnelle Finger', howTo: 'Tippe 100 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 100 },
   { id: 'speed-150', icon: '⚡', name: 'Blitzfinger', howTo: 'Tippe 150 Anschläge pro Minute in einer Wörter-Übung.', earned: (p) => bestPassedSpeed(p) >= 150 },

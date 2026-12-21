@@ -295,14 +295,14 @@ test('fj gives stars on the result page and the stage button', async () => {
   await context.close();
 });
 
-test('showcase lists 13 badges and marks the earned ones', async () => {
+test('showcase lists 19 badges and marks the earned ones', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
   await importProgress(page, progressFile({ perfectAtAttempt: 2 }, 5));
   await page.click('#badges-open');
-  assert.equal(await page.locator('.badge').count(), 13);
+  assert.equal(await page.locator('.badge').count(), 19);
   const earned = await page.locator('.badge.earned').evaluateAll((els) => els.map((el) => /** @type {HTMLElement} */ (el).dataset.badge));
-  assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'speed-60', 'keys-1000', 'persevere-1', 'persevere-5']);
+  assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'three-stars-5', 'speed-60', 'keys-1000', 'persevere-1', 'persevere-5']);
   assert.match(await page.textContent('[data-badge="speed-100"]') ?? '', /Tippe 100 Anschläge pro Minute in einer Wörter-Übung\./);
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#lessons'), true);

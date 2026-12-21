@@ -20,8 +20,8 @@ test('starsFor: 90 % for one star, 95/98 % with minimum speed for two/three', ()
 });
 
 test('every badge has id, icon, name and how-to; none is earned with empty progress', () => {
-  assert.equal(BADGES.length, 13);
-  assert.equal(new Set(BADGES.map((b) => b.id)).size, 13);
+  assert.equal(BADGES.length, 19);
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, 19);
   for (const badge of BADGES) assert.ok(badge.icon && badge.name && badge.howTo, badge.id);
   assert.deepEqual(earnedBadgeIds(emptyProgress()), []);
 });
@@ -78,4 +78,19 @@ test('home-row badge = world 1 done; course badge = last exercise done', () => {
   const ids = earnedBadgeIds({ ...emptyProgress(), exercises: { 'caps-words': lesson() } });
   assert.ok(ids.includes('home-row') && ids.includes('course'));
   assert.equal(BADGES.find((b) => b.id === 'course')?.howTo, 'Schaffe alle Übungen mit mindestens 90 %.');
+});
+
+test('Fehlerfrei and Dreifach-Stern steps count different exercises (decision 0034)', () => {
+  const ids = (/** @type {number} */ count, /** @type {object} */ fields) => earnedBadgeIds({
+    ...emptyProgress(),
+    exercises: Object.fromEntries(EXERCISES.slice(0, count).map((e) => [e.id, lesson(fields)])),
+  });
+  assert.ok(!ids(9, { perfectAtAttempt: 1 }).includes('perfect-10'));
+  assert.ok(ids(10, { perfectAtAttempt: 1 }).includes('perfect-10'));
+  assert.ok(!ids(49, { perfectAtAttempt: 1 }).includes('perfect-50'));
+  assert.ok(ids(50, { perfectAtAttempt: 1 }).includes('perfect-50'));
+  assert.ok(!ids(4, { stars: 3 }).includes('three-stars-5'));
+  assert.ok(ids(5, { stars: 3 }).includes('three-stars-5'));
+  assert.ok(!ids(19, { stars: 3 }).includes('three-stars-20'));
+  assert.ok(ids(20, { stars: 3 }).includes('three-stars-20'));
 });
