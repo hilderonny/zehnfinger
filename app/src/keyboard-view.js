@@ -4,8 +4,9 @@ import { KEY_ROWS, FINGER_OF_KEY, BUMP_KEYS } from './layout.js';
 /** @type {Record<string, string>} */
 const LABEL = { ' ': 'Leertaste', ShiftLeft: '⇧', ShiftRight: '⇧ Umschalt' };
 
-/** @param {HTMLElement} container @param {Set<string>} usedKeys keys to colour */
+/** @param {HTMLElement} container @param {Set<string>} usedKeys keys to colour; keeps a ghost finger layer */
 export function renderKeyboard(container, usedKeys) {
+  const ghosts = container.querySelector('.ghost-layer');
   container.replaceChildren(
     ...KEY_ROWS.map((row, index) => {
       const rowElement = document.createElement('div');
@@ -20,6 +21,7 @@ export function renderKeyboard(container, usedKeys) {
       }
       return rowElement;
     }),
+    ...(ghosts ? [ghosts] : []),
   );
 }
 

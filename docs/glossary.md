@@ -8,7 +8,10 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Lektion | `Lesson`, `lessonId` (`gh`, `ei`, …) | – (row title, e.g. „e i“) | New keys of a world with their stages (`lessons.js`); v1 ids `l01`…`l17` only in migration. |
 | Stufe | `ExerciseKind`, `EXERCISES` | Bewegung / Neue Tasten / Kombination / Wörter | One exercise of a lesson. |
 | Bewegung | `kind: 'move'`, `moveHint`, `HOME_KEY` | Bewegung e | Finger from home key to the new key and back (`ded`). |
-| Zeigen / Erklärkarte | `#intro`, `Lesson.intro` | Zeigen / Los geht's | Card explaining the movement; not typed, never blocks. |
+| Zeigen / Erklärkarte | `#intro`, `Lesson.intro` | Zeigen / Los geht's | Card explaining the movement; not typed, never blocks; ghost fingers loop the movements. |
+| Geisterfinger | `ghost-view.js`, `.ghost-finger`, `ghost-fingers.js` | – | Eight semi-transparent fingertips on the home row; the active one moves, presses, returns (0028). |
+| Vormachen | `startDemo`, `body[data-demo]`, `demoLength`, `demoSteps` | – | Ghost fingers type the first 4–6 characters of a Bewegung exercise; any key stops it. |
+| Zeig's mir | `#show-me` | 👀 Zeig's mir | Replays Vormachen from the cursor (Bewegung exercises only). |
 | Übung | `exercise` | Übung | One typing run on a text; its state is a `Session` (`typing-session.js`). |
 | Grundreihe | – | Grundreihe | Keys `asdf jklö`, starting position of the fingers. |
 | Großbuchstabe / Umschalttaste | `ShiftLeft`, `ShiftRight`, `keysForChar` | Großbuchstaben / Umschalt | Capital letter, typed with the Shift key of the opposite pinky (0017). |

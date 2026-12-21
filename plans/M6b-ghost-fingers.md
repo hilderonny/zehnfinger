@@ -44,6 +44,6 @@
 `docs/architecture/overview.md` (modules, demo flow), `docs/glossary.md` (Geisterfinger `ghost-view.js`, Vormachen, „Zeig's mir“ `#show-me`), `docs/status.md` (M6 done, next: adapt and implement M7).
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app: demo, stop by key, replay, card loop; both themes
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app: demo, stop by key, replay, card loop; both themes
+- [x] Docs and `docs/status.md` updated in the same commit

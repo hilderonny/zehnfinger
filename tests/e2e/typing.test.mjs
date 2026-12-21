@@ -434,3 +434,37 @@ test('„Nächste Übung“ from home goes to world 2', async () => {
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('ghost fingers: Vormachen on a move exercise, a key stops it, „Zeig’s mir“ replays; the card loops', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await startFj(page);
+  assert.equal(await page.locator('#keyboard .ghost-finger').count(), 8);
+  assert.equal(await page.isVisible('#show-me'), false);
+  assert.equal(await page.getAttribute('body', 'data-demo'), null);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await importProgress(page, progressFile({}, 5));
+  await page.click('[data-world="w2"]');
+  await page.click('[data-exercise="gh-move-1"]');
+  assert.equal(await page.locator('#intro .ghost-finger').count(), 8);
+  await page.waitForFunction(() => document.querySelector('#intro-keyboard')?.getAnimations({ subtree: true }).length);
+  await page.click('#intro-start');
+  assert.equal(await page.isVisible('#intro'), false);
+  await page.waitForFunction(() => document.querySelector('#intro-keyboard')?.getAnimations({ subtree: true }).length === 0);
+  assert.equal(await page.getAttribute('body', 'data-demo'), 'running');
+  assert.equal(await page.isVisible('#show-me'), true);
+  await page.waitForSelector('.char.demo');
+  assert.equal(await page.locator('.char.typed').count(), 0);
+  const text = (await page.textContent('#text')) ?? '';
+  await typeChar(page, text[0]);
+  assert.equal(await page.getAttribute('body', 'data-demo'), null);
+  assert.equal(await page.locator('.char.typed').count(), 1);
+  assert.equal(await page.locator('.char.demo').count(), 0);
+  await page.click('#show-me');
+  assert.equal(await page.getAttribute('body', 'data-demo'), 'running');
+  await page.waitForSelector('body:not([data-demo])', { timeout: 8000 });
+  assert.equal(await page.locator('.char.typed').count(), 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

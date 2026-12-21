@@ -340,3 +340,35 @@ button.danger { background: var(--error); border-color: var(--error); color: var
   #certificate-preview { position: absolute; inset: 2cm; background: #fff; border-color: #2F6FB0; color: #000; }
   #certificate-preview .certificate-title { color: #2F6FB0; }
 }
+
+/* Ghost fingers (decision 0028): fingertips on the home row; the demoed character in the text. */
+.keyboard { position: relative; }
+.ghost-layer { position: absolute; inset: 0; pointer-events: none; }
+.ghost-finger {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--ghost-size, 2rem);
+  height: calc(var(--ghost-size, 2rem) * 1.2);
+  border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%;
+  border: 2px solid var(--text);
+  opacity: 0.45;
+}
+.ghost-finger[data-finger$="Pinky"] { background: var(--finger-pinky); }
+.ghost-finger[data-finger$="Ring"] { background: var(--finger-ring); }
+.ghost-finger[data-finger$="Middle"] { background: var(--finger-middle); }
+.ghost-finger[data-finger$="Index"] { background: var(--finger-index); }
+.char.demo { color: var(--accent); border-bottom: 3px dashed var(--accent); }
+#show-me { margin-left: auto; }
+
+.keyboard.mini { gap: 0.25rem; margin: 0 0 1.25rem; }
+.mini .row { gap: 0.25rem; }
+.mini .row-1 { margin-left: 0.9rem; }
+.mini .row-2 { margin-left: 1.35rem; }
+.mini .key { min-width: 1.55rem; height: 1.7rem; padding: 0 0.15rem; font-size: 0.75rem; border-radius: 0.3rem; }
+.mini .key[data-key="ShiftLeft"] { min-width: 2rem; }
+.mini .key[data-key="ShiftRight"] { min-width: 3rem; font-size: 0.7rem; }
+.mini .key.bump::after { display: none; }
+.mini .key[data-key=" "] { width: 10rem; font-size: 0.7rem; }
+.mini .key.bump::after { bottom: 0.25rem; width: 0.6rem; height: 0.12rem; }
+#intro { max-width: 34rem; }
