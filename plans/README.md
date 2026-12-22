@@ -5,6 +5,7 @@ One file per milestone: `Mx-<short-name>.md`, written with `/plan-milestone` out
 - Decisions in a plan are binding. Missing detail → assumption in `docs/decisions/` (status `assumption`).
 - A milestone fits into one session. Larger → split into Mxa, Mxb.
 - A plan names files, data shapes and tests; it does not repeat what the docs already say.
+- A milestone that changes what users see has approved mockups in `plans/Mx-mockups/` (images and the code that drew them); the plan names them as binding (decision 0054).
 
 ## Template
 

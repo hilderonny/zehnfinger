@@ -17,6 +17,8 @@ Every word that is always loaded is paid for in every session. Put each rule at 
 | Content | Place |
 |---|---|
 | Current state; milestone table as the only work list, every idea a row (0037) | `docs/status.md` |
+| Process insights for the template (0055) | `docs/lessons-learned.md` |
+| Approved mockups (0054) | `plans/Mx-mockups/` |
 | Decisions and assumptions | one file each in `docs/decisions/`, format and index in its `README.md` |
 | Structure, data model, mechanisms | one topic file in `docs/architecture/` |
 | Finished milestone detail, history | `docs/archive.md` |

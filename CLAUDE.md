@@ -22,6 +22,7 @@ npm run dev      # serve app/ at http://localhost:8080/zehnfinger/
 1. **Plan** with the owner: `/plan-milestone` writes `plans/Mx-<name>.md`.
 2. **Implement**: `/implement-plan` (owner: "Setze `plans/Mx-….md` um"), no follow-up questions.
 3. **Close**: `/close-session` updates status and docs in the code's commit.
+4. **Lessons learned** (`LL`, always last): process insights go to `docs/lessons-learned.md` as they come up (0055).
 
 One session per milestone; subagents only for the milestone-end review and broad research (0030).
 
@@ -33,7 +34,6 @@ Push directly to `main`, even if a branch is assigned; no pull requests unless a
 - A rule a test or hook can check is enforced there.
 - Language: English for everything Claude reads (code, docs, plans, skills, commits); German for UI, `README.md`, `docs/spec.md`. Terms: `docs/glossary.md`.
 - Relative URLs only (site under /zehnfinger/).
-- `ASSETS` in `app/sw.js` lists every file in `app/` (tested); bump `CACHE` when one changes.
 - Do not build: server, accounts, sync, teacher/class management, ads, tracking, touch typing on screen, other layouts, framework, build step.
 
 ## Changing instructions or the process

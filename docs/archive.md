@@ -2,6 +2,10 @@
 
 Finished milestone detail, newest first. Never required reading; search it when history matters.
 
+## M14 lessons learned (2026-12-22)
+- Status notes moved here: M10 0047 (`masterRuns`, missing → 0); badges without progress show only „?“ (0048); posture hint only once (0050); M11 assumptions 0051; game assumptions 0041, 0053.
+- Agenda: Claude projects, mockups in the repo, agreements in the repo, link Pages projects from hilderonny.github.io. Carried into the template `hilderonny/kiprojektvorlage` (its decisions 0005–0011, PR #3); here: 0054–0056, `LL` row, `ASSETS` rule only in `docs/architecture/overview.md`.
+
 ## M6–M7 notes (2026-12-21)
 - Speed badges only from Wörter exercises (0033); 19 badges with steps for Fehlerfrei and Dreifach-Stern (0034).
 

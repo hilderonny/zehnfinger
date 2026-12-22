@@ -75,3 +75,6 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0051](0051-knowledge-details.md) | Wissenstexte: implementation details | assumption |
 | [0052](0052-rocket-race.md) | Rocket race against one's own record | accepted |
 | [0053](0053-race-details.md) | Raketenrennen: implementation details | assumption |
+| [0054](0054-mockups-for-ui-milestones.md) | UI milestones are planned with mockups stored in the repository | accepted |
+| [0055](0055-lessons-learned-milestone.md) | Lessons learned is always the last milestone | accepted |
+| [0056](0056-claude-projects.md) | Claude project: the repository is the source | accepted |

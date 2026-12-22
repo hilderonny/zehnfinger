@@ -12,3 +12,4 @@ description: Change the project's principles, CLAUDE.md, size limits, hooks, ski
 5. Update every affected place in one commit: `CLAUDE.md`, `docs/meta/authoring.md`, `docs/meta/limits.json`, `tests/meta.test.mjs`, `.claude/settings.json`, `.githooks/`, skills, `plans/README.md`, `README.md`.
 6. Delete the rule that was replaced. Search for other mentions of it (`grep`) so no contradiction remains.
 7. `npm run check` green, commit with a message that names the decision number.
+8. A change that may help other projects too: add a point to `docs/lessons-learned.md` (decision 0055).

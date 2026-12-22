@@ -18,11 +18,12 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M10 | Mastery: „gemeistert“ after 5 fast error-free runs (0047) | [M10-mastery](../plans/M10-mastery.md) | done |
 | M11 | Knowledge texts and collection „Das weiß ich jetzt“ (0049) | [M11-knowledge-texts](../plans/M11-knowledge-texts.md) | done |
 | M13 | Rocket race against one's own record (0052) | [M13-rocket-race](../plans/M13-rocket-race.md) | done |
-| M14 | Lessons learned: compare with template `kiprojektvorlage`, adopt process changes | – (agenda: `docs/lessons-learned.md`) | idea |
+| M14 | Lessons learned with template `kiprojektvorlage` (0054–0056) | – | done |
+| LL | Lessons learned (agenda: `docs/lessons-learned.md`) | – | idea |
 
-Only work list, every idea a row, in order (0037). States: idea · planned · in progress · done.
+Only work list, every idea a row, in order (0037). `LL` stays last (0055). States: idea · planned · in progress · done.
 
 ## Now
-M1–M13 done (`docs/architecture/overview.md`); games: `meteor-game.md` (0041), `race-game.md` (0053); M10: 0047 (`masterRuns`, missing → 0); badges without progress show only „?“ (0048); posture hint only once (0050); M11: `knowledge-texts.md`, assumptions 0051. Next: M14 lessons learned.
+M1–M14 done (`docs/architecture/overview.md`); games: `meteor-game.md`, `race-game.md`; M11: `knowledge-texts.md`; details in `docs/archive.md`. Next: a new idea as a row before `LL`.
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).

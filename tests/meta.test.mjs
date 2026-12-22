@@ -161,3 +161,8 @@ test('CLAUDE.md keeps its sections (guards against an accidentally emptied file)
     assert.ok(text.includes(heading), heading);
   }
 });
+
+test('the lessons-learned milestone LL is the last row of the status table (0055)', () => {
+  const ids = [...read('docs/status.md').matchAll(/^\| *([A-Z]+\d*[a-z]?) *\|/gm)].map((m) => m[1]);
+  assert.equal(ids.at(-1), 'LL');
+});

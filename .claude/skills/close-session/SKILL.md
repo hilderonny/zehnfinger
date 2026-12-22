@@ -7,7 +7,7 @@ description: Finish a working session so the next fresh session can continue wit
 
 1. `docs/status.md`: update milestone states and "Now"; new ideas and blocking questions go into milestone rows (decision 0037). Describe the state, not the story. Over the limit → move finished detail to `docs/archive.md`.
 2. Docs that the changes affect: topic files in `docs/architecture/`, `docs/glossary.md`, `README.md` (German, user-facing). Decisions and assumptions made in this session have their files and index rows in `docs/decisions/`.
-3. Anything the next session would otherwise have to rediscover (a trap, a half-finished step) goes into "Now" in `docs/status.md`.
+3. Anything the next session would otherwise have to rediscover (a trap, a half-finished step) goes into "Now" in `docs/status.md`. A process insight that may help the template goes to `docs/lessons-learned.md` (decision 0055).
 4. `npm run check` must be green. Fix causes; never skip a test or raise a limit.
 5. Commit code and docs together, push to `main` (decision 0014).
 6. Tell the owner in a few lines: what is done, what was assumed, what needs their decision. After a finished milestone, recommend a fresh session for the next one (decision 0030).
