@@ -25,6 +25,7 @@
   <header class="top">
     <h1>Zehnfinger</h1>
     <div class="actions">
+      <button id="keys-open" class="ghost" type="button">Meine Tasten</button>
       <button id="badges-open" class="ghost" type="button">Abzeichen</button>
       <button id="posture-open" class="ghost" type="button">Haltung</button>
       <button id="settings-open" class="ghost" type="button">⚙ Einstellungen</button>
@@ -136,6 +137,13 @@
         <button id="result-next" type="button">Nächste Übung</button>
         <button id="result-back" class="ghost" type="button">Übersicht</button>
       </div>
+    </section>
+    <section id="keys" class="screen screen-keys" aria-labelledby="keys-title">
+      <div class="exercise-head">
+        <h2 id="keys-title">Meine Tasten</h2>
+        <button id="keys-back" class="ghost" type="button">Übersicht</button>
+      </div>
+      <div id="keys-content" class="keys"></div>
     </section>
     <section id="badges" class="screen screen-badges" aria-labelledby="badges-title">
       <div class="exercise-head">

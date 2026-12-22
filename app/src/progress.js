@@ -3,6 +3,7 @@
 import { EXERCISES, learnedChars } from './lessons.js';
 import { starsFor } from './rewards.js';
 import { updateKeyStats } from './key-stats.js';
+import { CONFUSION_KEYS, emptyDiagnosis, updateDiagnosis } from './key-diagnosis.js';
 import { KNOWLEDGE_BY_ID } from './knowledge-texts.js';
 import { RACE_LENGTH } from './race-game.js';
 
@@ -26,8 +27,10 @@ export const MASTER_SPEED = 60;
 
 /**
  * @typedef {{version: 2, totalKeystrokes: number, exercises: Record<string, LessonProgress>,
- *   keys: import('./key-stats.js').KeyStats, games: Games, knowledge: string[]}} Progress
+ *   keys: import('./key-stats.js').KeyStats, games: Games, knowledge: string[],
+ *   diagnosis: import('./key-diagnosis.js').Diagnosis}} Progress
  * knowledge: ids of collected Wissenstexte in collection order (decision 0049).
+ * diagnosis: timing, confusions and key pairs for „Meine Tasten“ (decision 0057); missing in a file reads as empty.
  */
 
 /** Personal records of the small games (decision 0040); a game appears after its first round. */
@@ -58,7 +61,7 @@ export const isMastered = (lesson) => (lesson?.masterRuns ?? 0) >= MASTER_RUNS;
 
 /** @returns {Progress} */
 export function emptyProgress() {
-  return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: {}, knowledge: [] };
+  return { version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: {}, knowledge: [], diagnosis: emptyDiagnosis() };
 }
 
 /**
@@ -89,14 +92,16 @@ export function recordResult(progress, exerciseId, { accuracy, speed, textLength
 }
 
 /**
- * Key statistics of a finished run (decision 0026).
+ * Key statistics of a finished run (decision 0026); with strokes (typing screen only) also the diagnosis (0057).
  * @param {Progress} progress
  * @param {string} text
  * @param {number[]} errorPositions
+ * @param {import('./typing-session.js').Stroke[]} [strokes]
  * @returns {Progress}
  */
-export function recordKeyStats(progress, text, errorPositions) {
-  return { ...progress, keys: updateKeyStats(progress.keys, text, errorPositions) };
+export function recordKeyStats(progress, text, errorPositions, strokes) {
+  const keys = updateKeyStats(progress.keys, text, errorPositions);
+  return strokes ? { ...progress, keys, diagnosis: updateDiagnosis(progress.diagnosis, text, strokes) } : { ...progress, keys };
 }
 
 /**
@@ -310,6 +315,52 @@ function readKeys(value) {
   return keys;
 }
 
+/** @param {unknown} value @returns {Record<string, unknown>|null} */
+const asRecord = (value) => (typeof value === 'object' && value !== null && !Array.isArray(value) ? /** @type {Record<string, unknown>} */ (value) : null);
+
+/**
+ * Checks hits/errors/timed/ms counts of the diagnosis; null if invalid.
+ * @param {unknown} value
+ * @returns {import('./key-diagnosis.js').Counts|null}
+ */
+function readCounts(value) {
+  const entry = asRecord(value);
+  if (!entry) return null;
+  const { hits, errors, timed, ms } = entry;
+  if (![hits, errors, timed, ms].every(isAmount)) return null;
+  const c = /** @type {import('./key-diagnosis.js').Counts} */ ({ hits, errors, timed, ms });
+  return c.errors <= c.hits && c.timed <= c.hits ? c : null;
+}
+
+/**
+ * Checks the stored diagnosis (decision 0057); missing reads as empty, invalid as null.
+ * @param {unknown} value
+ * @returns {import('./key-diagnosis.js').Diagnosis|null}
+ */
+function readDiagnosis(value) {
+  if (value === undefined) return emptyDiagnosis();
+  const data = asRecord(value);
+  const keysIn = asRecord(data?.keys);
+  const pairsIn = asRecord(data?.pairs);
+  const capitals = readCounts(data?.capitals);
+  if (!keysIn || !pairsIn || !capitals) return null;
+  /** @type {import('./key-diagnosis.js').Diagnosis} */ const diagnosis = { keys: {}, pairs: {}, capitals };
+  for (const [key, raw] of Object.entries(keysIn)) {
+    const entry = asRecord(raw);
+    const wrong = asRecord(entry?.wrong);
+    if (!STAT_KEYS.has(key) || !entry || !wrong || !isAmount(entry.timed) || !isAmount(entry.ms)) return null;
+    if (!Object.entries(wrong).every(([pressed, n]) => CONFUSION_KEYS.has(pressed) && isAmount(n))) return null;
+    diagnosis.keys[key] = { timed: /** @type {number} */ (entry.timed), ms: /** @type {number} */ (entry.ms), wrong: /** @type {Record<string, number>} */ ({ ...wrong }) };
+  }
+  for (const [pair, raw] of Object.entries(pairsIn)) {
+    const chars = [...pair];
+    const counts = readCounts(raw);
+    if (chars.length !== 2 || !chars.every((char) => STAT_KEYS.has(char)) || !counts) return null;
+    diagnosis.pairs[pair] = counts;
+  }
+  return diagnosis;
+}
+
 /**
  * A race ghost: RACE_LENGTH non-decreasing counts, the last equal to the record.
  * @param {unknown} ghost @param {number} record
@@ -366,8 +417,9 @@ export function readProgress(json) {
       const keys = readKeys(data.keys);
       const games = readGames(data.games);
       const knowledge = readKnowledge(data.knowledge);
-      return entries && keys && games && knowledge
-        && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys, games, knowledge };
+      const diagnosis = readDiagnosis(data.diagnosis);
+      return entries && keys && games && knowledge && diagnosis
+        && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys, games, knowledge, diagnosis };
     }
     if (data.version !== 1) return null;
     const entries = readEntries(data.lessons, (id) => Object.hasOwn(V1_MIGRATION, id));
@@ -378,7 +430,7 @@ export function readProgress(json) {
       const target = V1_MIGRATION[id];
       exercises[target] = exercises[target] ? mergeEntries(exercises[target], entry) : entry;
     }
-    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises, keys: {}, games: {}, knowledge: [] };
+    return { version: 2, totalKeystrokes: data.totalKeystrokes, exercises, keys: {}, games: {}, knowledge: [], diagnosis: emptyDiagnosis() };
   } catch {
     return null;
   }

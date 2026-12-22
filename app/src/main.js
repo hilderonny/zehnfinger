@@ -1,4 +1,4 @@
-// Wires screens (star map, star system, planet, exercise, result, games, badges, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
+// Wires screens (star map, star system, planet, exercise, result, games, badges, Meine Tasten, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
 import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
@@ -19,6 +19,7 @@ import { isSinglePlanetWorld, newlyOpened, planetOf } from './star-map.js';
 import { earnedBadgeIds, resultPraise } from './rewards.js';
 import { breakDue, createBreakTimer, noteActivity } from './break-timer.js';
 import { renderBadges } from './badges-view.js';
+import { closeKeyPopup, renderDiagnosis } from './diagnosis-view.js';
 import { demoLength, demoSteps } from './ghost-fingers.js';
 import { mountGhostFingers } from './ghost-view.js';
 import { renderCertificate } from './certificate-view.js';
@@ -29,7 +30,7 @@ import { mountRaceGame } from './race-view.js';
 import { KNOWLEDGE_BY_ID, nextKnowledgeText } from './knowledge-texts.js';
 import { renderChoice, renderCollection, renderReading, tileCountText } from './knowledge-view.js';
 
-/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'game'|'race'|'badges'|'certificate'|'knowledge'|'collection'|'reading'} Screen */
+/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'game'|'race'|'badges'|'keys'|'certificate'|'knowledge'|'collection'|'reading'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -286,7 +287,7 @@ function finishExercise() {
       newlyCollected = recorded.isNew;
     }
   }
-  progress = recordKeyStats(progress, session.text, session.errorPositions);
+  progress = recordKeyStats(progress, session.text, session.errorPositions, session.strokes);
   saveProgress(progress);
   const newBadges = earnedBadgeIds(progress).filter((id) => !badgesBefore.includes(id));
   const now = performance.now();
@@ -505,6 +506,7 @@ document.addEventListener('keydown', (event) => {
     raceKey(event);
     return;
   }
+  if (event.key === 'Escape' && screen() === 'keys' && closeKeyPopup()) return;
   if (event.key === 'Escape' && screen() !== 'lessons') {
     if (screen() === 'exercise' || screen() === 'result') leaveRun();
     else if (screen() === 'planet') leavePlanet();
@@ -566,6 +568,11 @@ byId('intro-start').addEventListener('click', () => {
 });
 byId('intro-close').addEventListener('click', () => introDialog.close());
 byId('badges-back').addEventListener('click', showOverview);
+byId('keys-back').addEventListener('click', showOverview);
+byId('keys-open').addEventListener('click', () => {
+  renderDiagnosis(byId('keys-content'), progress);
+  showScreen('keys');
+});
 byId('badges-open').addEventListener('click', () => {
   renderBadges(byId('badge-grid'), byId('badges-total'), progress);
   showScreen('badges');

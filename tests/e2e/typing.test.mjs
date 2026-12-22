@@ -394,10 +394,10 @@ test('break hint shows on the result page after 15 minutes of practice', async (
   await context.close();
 });
 
-test('header has three buttons; Escape closes the settings dialog and keeps the screen', async () => {
+test('header has four buttons; Escape closes the settings dialog and keeps the screen', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
-  assert.deepEqual(await page.locator('header button').allTextContents(), ['Abzeichen', 'Haltung', '⚙ Einstellungen']);
+  assert.deepEqual(await page.locator('header button').allTextContents(), ['Meine Tasten', 'Abzeichen', 'Haltung', '⚙ Einstellungen']);
   await startFj(page);
   await page.click('#settings-open');
   assert.equal(await page.isVisible('#settings'), true);
@@ -699,6 +699,33 @@ test('Wissenstexte: tile after the course, a typed text enters the collection, w
   assert.equal(await page.textContent('#knowledge-title'), '📚 Wissenstexte');
   await page.keyboard.press('Escape');
   assert.equal(await page.textContent('#knowledge-tile'), '📚 Wissenstexte1 von 30 gesammelt');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Meine Tasten: a typed run colours its keys; toggle, key popup and Escape chain work (0057)', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  await startFj(page);
+  const text = (await page.textContent('#text')) ?? '';
+  await typeChar(page, text[0] === 'f' ? 'd' : 'k');
+  await typeExercise(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.click('#keys-open');
+  assert.equal(await page.isVisible('#keys-content .keys-tip'), true);
+  assert.match(await page.textContent('.keys-tip') ?? '', /Statt (f|j) drückst du oft (d|k)/);
+  assert.notEqual(await page.getAttribute('.keys-keyboard [data-key="f"]', 'style'), null);
+  assert.equal(await page.getAttribute('.keys-keyboard [data-key="q"]', 'style'), null);
+  await page.click('[data-mode="tempo"]');
+  assert.equal(await page.getAttribute('[data-mode="tempo"]', 'aria-pressed'), 'true');
+  await page.click('.keys-keyboard [data-key="f"]');
+  assert.match(await page.textContent('.keys-popup') ?? '', /Taste f/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('.keys-popup'), false);
+  assert.equal(await page.isVisible('#keys-content'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#lesson-tiles'), true);
   assert.deepEqual(errors, []);
   await context.close();
 });
