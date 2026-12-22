@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { serve } from '../../scripts/serve.mjs';
 import { readProgress } from '../../app/src/progress.js';
+import { WORLDS } from '../../app/src/lessons.js';
+import { formatRaceTime } from '../../app/src/race-game.js';
 
 /** @type {import('node:http').Server} */ let server;
 /** @type {import('playwright').Browser} */ let browser;
@@ -619,6 +621,50 @@ test('Meteoritenschauer: tile after world 1, a typed word gives points, Escape p
   assert.equal(await page.isVisible('#game-again'), true);
   await page.keyboard.press('Escape');
   assert.equal(await page.textContent('#game-tile .game-record'), 'Rekord 0');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Raketenrennen: tile after world 4, countdown, typing the text finishes with a new record shown on the tile (0052)', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  /** @type {string[]} */ const errors = [];
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.clock.install();
+  await page.goto(url);
+  await page.click('#posture-start');
+  const entry = { bestAccuracy: 0.97, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 1, everFailed: false, stars: 2 };
+  /** @param {number} worlds */
+  const file = (worlds) => {
+    const ids = WORLDS.slice(0, worlds).flatMap((world) => world.lessons.flatMap((lesson) => lesson.exercises.map((exercise) => exercise.id)));
+    const saved = { version: 2, totalKeystrokes: 500, exercises: Object.fromEntries(ids.map((id) => [id, entry])), keys: {} };
+    return { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) };
+  };
+  await importProgress(page, file(3));
+  assert.equal(await page.isVisible('#race-tile'), false);
+  await importProgress(page, file(4));
+  assert.equal(await page.textContent('#race-tile'), '🚀 Raketenrennen');
+
+  await page.click('#race-tile');
+  assert.equal(await page.textContent('#race-scene .race-countdown'), '3');
+  const text = (await page.getAttribute('#race-scene .race-pill', 'data-text')) ?? '';
+  assert.equal(text.length, 100);
+  await typeChar(page, text[0]);
+  await page.clock.runFor(3100);
+  assert.equal(await page.textContent('#race-scene .race-countdown'), 'Los!');
+  await typeChar(page, text[0] === 'x' ? 'q' : 'x');
+  for (const char of text) {
+    await typeChar(page, char);
+    await page.clock.runFor(100);
+  }
+  assert.match(await page.textContent('#race-scene .game-panel') ?? '', /^Im Ziel!0:\d\d,\dNeuer Rekord!\d+ Anschläge\/Min\. · 99 % richtig/);
+  assert.equal(await page.isVisible('#race-again'), true);
+  const stored = readProgress(await page.evaluate(() => localStorage.getItem('zehnfinger.progress.v2')));
+  assert.equal(stored?.totalKeystrokes, 600);
+  assert.equal(stored?.games.race?.ghost.length, 100);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.textContent('#race-tile .game-record'), `Rekord ${formatRaceTime(stored?.games.race?.record ?? 0)}`);
   assert.deepEqual(errors, []);
   await context.close();
 });

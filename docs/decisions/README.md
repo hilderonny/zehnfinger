@@ -74,3 +74,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0050](0050-posture-hint-first-start-only.md) | Posture hint opens automatically only at the first start | accepted |
 | [0051](0051-knowledge-details.md) | Wissenstexte: implementation details | assumption |
 | [0052](0052-rocket-race.md) | Rocket race against one's own record | accepted |
+| [0053](0053-race-details.md) | Raketenrennen: implementation details | assumption |

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MASTER_RUNS, UNLOCK_ACCURACY, doneIndex, isMastered, emptyProgress, recordGameRecord, recordKnowledge, collectedCount, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, lessonSummary, worldSummary, worldUnlocked } from '../../app/src/progress.js';
+import { MASTER_RUNS, UNLOCK_ACCURACY, doneIndex, isMastered, emptyProgress, recordGameRecord, recordKnowledge, recordRaceTime, collectedCount, isDone, isUnlocked, parseProgress, readProgress, recordKeyStats, recordPractice, recordResult, lessonSummary, worldSummary, worldUnlocked } from '../../app/src/progress.js';
 import { EXERCISES } from '../../app/src/lessons.js';
 import { serializeProgress } from '../../app/src/save-state.js';
 
@@ -171,6 +171,33 @@ test('game records: missing reads as {}, valid ones round-trip, invalid ones mak
   for (const games of [null, [], { meteor: { record: -1 } }, { meteor: { record: 1.5 } }, { meteor: {} }, { tetris: { record: 3 } }]) {
     assert.equal(readProgress(json(games)), null, JSON.stringify(games));
   }
+});
+
+test('race record round-trips with its ghost; an invalid ghost makes the progress invalid', () => {
+  const ghost = Array.from({ length: 100 }, (_, i) => 400 * (i + 1));
+  const json = (/** @type {unknown} */ race) => JSON.stringify({ version: 2, totalKeystrokes: 0, exercises: {}, keys: {}, games: { race } });
+  assert.deepEqual(readProgress(json({ record: 40000, ghost }))?.games.race, { record: 40000, ghost });
+  const unsorted = [...ghost];
+  [unsorted[3], unsorted[4]] = [unsorted[4], unsorted[3]];
+  for (const race of [{ record: 40000 }, { record: 40000, ghost: ghost.slice(1) }, { record: 40000, ghost: unsorted },
+    { record: 39000, ghost }, { record: 40000, ghost: [...ghost.slice(0, 99), 40000.5] }]) {
+    assert.equal(readProgress(json(race)), null, JSON.stringify(race).slice(0, 60));
+  }
+});
+
+test('recordRaceTime keeps the lower time and its ghost, returns the previous record', () => {
+  const ghostOf = (/** @type {number} */ ms) => Array.from({ length: 100 }, (_, i) => Math.round((ms * (i + 1)) / 100));
+  const first = recordRaceTime(emptyProgress(), 40000, ghostOf(40000));
+  assert.equal(first.previous, null);
+  assert.deepEqual(first.progress.games.race, { record: 40000, ghost: ghostOf(40000) });
+  const slower = recordRaceTime(first.progress, 45000, ghostOf(45000));
+  assert.equal(slower.previous, 40000);
+  assert.deepEqual(slower.progress.games.race, first.progress.games.race);
+  const equal = recordRaceTime(first.progress, 40000, ghostOf(40000).map((t, i) => (i < 99 ? 0 : t)));
+  assert.deepEqual(equal.progress.games.race?.ghost, ghostOf(40000));
+  const faster = recordRaceTime(slower.progress, 38000, ghostOf(38000));
+  assert.equal(faster.previous, 40000);
+  assert.deepEqual(faster.progress.games.race, { record: 38000, ghost: ghostOf(38000) });
 });
 
 test('recordGameRecord keeps the higher value and returns the previous record', () => {

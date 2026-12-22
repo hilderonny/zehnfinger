@@ -4,6 +4,7 @@ import { EXERCISES, learnedChars } from './lessons.js';
 import { starsFor } from './rewards.js';
 import { updateKeyStats } from './key-stats.js';
 import { KNOWLEDGE_BY_ID } from './knowledge-texts.js';
+import { RACE_LENGTH } from './race-game.js';
 
 export const UNLOCK_ACCURACY = 0.9;
 /** Meister-Läufe that make an exercise gemeistert (decision 0047). */
@@ -30,11 +31,13 @@ export const MASTER_SPEED = 60;
  */
 
 /** Personal records of the small games (decision 0040); a game appears after its first round. */
-/** @typedef {{meteor?: {record: number}}} Games */
+/** race: record in ms and its ghost, the ms of each of the RACE_LENGTH characters (decision 0052). */
+/** @typedef {{meteor?: {record: number}, race?: RaceRecord}} Games */
+/** @typedef {{record: number, ghost: number[]}} RaceRecord */
 /** @typedef {keyof Games} GameId */
 
 /** Ids of the small games. @type {GameId[]} */
-export const GAME_IDS = ['meteor'];
+export const GAME_IDS = ['meteor', 'race'];
 
 /** Exercise that takes over the progress of each lesson of version 1 (decision 0031). */
 export const V1_MIGRATION = /** @type {Record<string, string>} */ ({
@@ -117,6 +120,19 @@ export function recordGameRecord(progress, game, points) {
   const previous = progress.games[game]?.record ?? null;
   const record = Math.max(previous ?? 0, points);
   return { progress: { ...progress, games: { ...progress.games, [game]: { record } } }, previous };
+}
+
+/**
+ * Keeps the lower race time and its ghost; an equal time keeps the old ghost (decision 0052).
+ * @param {Progress} progress
+ * @param {number} ms
+ * @param {number[]} ghost
+ * @returns {{progress: Progress, previous: number|null}} previous: the record before this race, null if none
+ */
+export function recordRaceTime(progress, ms, ghost) {
+  const previous = progress.games.race?.record ?? null;
+  if (previous !== null && previous <= ms) return { progress, previous };
+  return { progress: { ...progress, games: { ...progress.games, race: { record: ms, ghost: [...ghost] } } }, previous };
 }
 
 /**
@@ -295,6 +311,15 @@ function readKeys(value) {
 }
 
 /**
+ * A race ghost: RACE_LENGTH non-decreasing counts, the last equal to the record.
+ * @param {unknown} ghost @param {number} record
+ */
+function isGhost(ghost, record) {
+  return Array.isArray(ghost) && ghost.length === RACE_LENGTH && ghost.every(isCount)
+    && ghost.every((time, index) => index === 0 || ghost[index - 1] <= time) && ghost.at(-1) === record;
+}
+
+/**
  * Checks stored game records; missing reads as empty, invalid as null.
  * @param {unknown} value
  * @returns {Games|null}
@@ -305,9 +330,12 @@ function readGames(value) {
   /** @type {Games} */ const games = {};
   for (const [id, entry] of Object.entries(value)) {
     if (!GAME_IDS.includes(/** @type {GameId} */ (id)) || typeof entry !== 'object' || entry === null) return null;
-    const { record } = /** @type {Record<string, unknown>} */ (entry);
+    const { record, ghost } = /** @type {Record<string, unknown>} */ (entry);
     if (!isCount(record)) return null;
-    games[/** @type {GameId} */ (id)] = { record: /** @type {number} */ (record) };
+    if (id === 'race') {
+      if (!isGhost(ghost, /** @type {number} */ (record))) return null;
+      games.race = { record: /** @type {number} */ (record), ghost: [.../** @type {number[]} */ (ghost)] };
+    } else games.meteor = { record: /** @type {number} */ (record) };
   }
   return games;
 }

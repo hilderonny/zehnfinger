@@ -49,6 +49,7 @@
       <div class="tile-row">
         <button id="adaptive-tile" class="tile adaptive-tile" type="button" hidden></button>
         <button id="game-tile" class="tile game-tile" type="button" hidden></button>
+        <button id="race-tile" class="tile game-tile" type="button" hidden></button>
         <button id="knowledge-tile" class="tile knowledge-tile" type="button" hidden></button>
       </div>
       <h2 id="lessons-title">Welten</h2>
@@ -101,6 +102,22 @@
         <button id="game-again" type="button" hidden>Nochmal</button>
         <button id="game-resume" type="button" hidden>Weiter</button>
         <button id="game-leave" class="ghost" type="button" hidden>← Sternenkarte</button>
+      </div>
+    </section>
+    <section id="race" class="screen screen-race" aria-label="Raketenrennen">
+      <div class="exercise">
+        <div class="exercise-head">
+          <h2>Raketenrennen</h2>
+          <button id="race-back" class="ghost" type="button">← Sternenkarte</button>
+        </div>
+        <div id="race-scene" class="space-scene game-scene"></div>
+      </div>
+      <div id="race-keyboard" class="keyboard"></div>
+      <p id="race-hint" class="hint"></p>
+      <div class="actions game-actions">
+        <button id="race-again" type="button" hidden>Nochmal</button>
+        <button id="race-resume" type="button" hidden>Weiter</button>
+        <button id="race-leave" class="ghost" type="button" hidden>← Sternenkarte</button>
       </div>
     </section>
     <section id="result" class="screen screen-result result" aria-labelledby="result-title">

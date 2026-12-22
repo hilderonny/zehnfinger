@@ -97,6 +97,7 @@ body:not([data-screen="planet"]) .screen-planet,
 body:not([data-screen="exercise"]) .screen-exercise,
 body:not([data-screen="result"]) .screen-result,
 body:not([data-screen="game"]) .screen-game,
+body:not([data-screen="race"]) .screen-race,
 body:not([data-screen="badges"]) .screen-badges,
 body:not([data-screen="certificate"]) .screen-certificate,
 body:not([data-screen="knowledge"]):not([data-screen="collection"]):not([data-screen="reading"]) .screen-knowledge,
@@ -482,7 +483,39 @@ button.danger { background: var(--error); border-color: var(--error); color: var
 .game-panel .break-title { color: var(--space-accent); }
 .game-actions { justify-content: center; margin-top: 1rem; }
 .game-actions:not(:has(> :not([hidden]))) { display: none; }
-#game-hint[hidden] { display: none; }
+#game-hint[hidden], #race-hint[hidden] { display: none; }
+/* Raketenrennen (race-view.js, plans/M13-mockups/) */
+.race-label { font: 18px system-ui, sans-serif; fill: currentColor; }
+.race-lane { stroke: currentColor; stroke-opacity: 0.22; stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
+.race-trail { stroke: var(--space-accent); stroke-width: 3.5; stroke-dasharray: 2 12; stroke-linecap: round; }
+.race-rocket { transition: transform 0.15s linear; }
+.race-rocket.ghost { opacity: 0.38; }
+.race-rocket.flash .race-body { animation: game-flash 0.3s; }
+.race-ahead { font: 700 18px system-ui, sans-serif; fill: var(--space-done); }
+.race-hud { font-size: 24px; }
+.race-countdown { font: 800 120px system-ui, sans-serif; fill: var(--space-star); }
+.race-pill {
+  position: absolute;
+  left: 12%;
+  width: 76%;
+  top: 84%;
+  height: 11.4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid #2A3B52;
+  border-radius: 999px;
+  background: rgb(15 26 42 / 0.85);
+  color: #DCE6F2;
+  font: 700 2.6cqi ui-monospace, Menlo, monospace;
+  white-space: pre;
+  overflow: hidden;
+}
+.race-done { color: var(--space-accent); opacity: 0.75; }
+.race-next { color: var(--space-star); text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; }
+.race-more { color: var(--space-muted); }
+[data-phase="finished"] .race-pill { visibility: hidden; }
 
 /* Wissenstexte (decision 0049, mockups plans/M11-mockups/). */
 .knowledge-tile { background: linear-gradient(135deg, #1d3d3a, var(--space-glow-1)); color: var(--space-text); border-color: #2f5f5a; }

@@ -1,10 +1,10 @@
-// Wires screens (star map, star system, planet, exercise, result, game, badges, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
+// Wires screens (star map, star system, planet, exercise, result, games, badges, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
 import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
 import { generateAdaptiveExercise, generateExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
-import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordKnowledge, recordPractice, recordResult, worldUnlocked } from './progress.js';
+import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordKnowledge, recordPractice, recordRaceTime, recordResult, worldUnlocked } from './progress.js';
 import { practiceChars, weakestKeys } from './key-stats.js';
 import { loadPostureSeen, loadProgress, loadSound, savePostureSeen, saveProgress, saveSound } from './storage.js';
 import { playTone, setSoundEnabled } from './audio.js';
@@ -24,10 +24,12 @@ import { mountGhostFingers } from './ghost-view.js';
 import { renderCertificate } from './certificate-view.js';
 import { destroyedText, gameWords } from './meteor-game.js';
 import { mountMeteorGame } from './meteor-view.js';
+import { formatRaceTime, raceText } from './race-game.js';
+import { mountRaceGame } from './race-view.js';
 import { KNOWLEDGE_BY_ID, nextKnowledgeText } from './knowledge-texts.js';
 import { renderChoice, renderCollection, renderReading, tileCountText } from './knowledge-view.js';
 
-/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'game'|'badges'|'certificate'|'knowledge'|'collection'|'reading'} Screen */
+/** @typedef {'lessons'|'world'|'planet'|'exercise'|'result'|'game'|'race'|'badges'|'certificate'|'knowledge'|'collection'|'reading'} Screen */
 
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -63,6 +65,7 @@ function showScreen(name) {
   blurActive();
   if (name !== 'exercise') stopDemo();
   if (name !== 'game') game.stop();
+  if (name !== 'race') race.stop();
   document.body.dataset.screen = name;
 }
 
@@ -74,6 +77,7 @@ function showOverview() {
   delete flight.worldIndex;
   renderAdaptiveTile(/** @type {HTMLButtonElement} */ (byId('adaptive-tile')), weakKeys());
   renderGameTile();
+  renderRaceTile();
   renderKnowledgeTile();
   byId('certificate-open').hidden = !earnedBadgeIds(progress).includes('course');
   showScreen('lessons');
@@ -307,6 +311,20 @@ function renderGameTile() {
   tile.replaceChildren(title, ...(record === undefined ? [] : [line]));
 }
 
+/** Tile „Raketenrennen“: shown once world 4 is done, with the record time if there is one (decision 0052). */
+function renderRaceTile() {
+  const tile = byId('race-tile');
+  tile.hidden = !worldUnlocked(progress, 4);
+  const record = progress.games.race?.record;
+  const title = document.createElement('span');
+  title.className = 'tile-title';
+  title.textContent = '🚀 Raketenrennen';
+  const line = document.createElement('span');
+  line.className = 'game-record';
+  line.textContent = record === undefined ? '' : `Rekord ${formatRaceTime(record)}`;
+  tile.replaceChildren(title, ...(record === undefined ? [] : [line]));
+}
+
 /** Tile „Wissenstexte“: shown once the course is complete (decision 0049). */
 function renderKnowledgeTile() {
   const tile = byId('knowledge-tile');
@@ -402,9 +420,68 @@ function gameKey(event) {
   game.key(event.key);
 }
 
-/** Leaving the tab or the window pauses a running round. */
+const race = mountRaceGame({
+  scene: byId('race-scene'),
+  keyboard: byId('race-keyboard'),
+  hint: byId('race-hint'),
+  again: byId('race-again'),
+  resume: byId('race-resume'),
+  leave: byId('race-leave'),
+  onEnd: finishRace,
+});
+
+function startRace() {
+  const chars = practiceChars(progress);
+  showScreen('race');
+  race.start(raceText(gameWords(progress), Math.random), progress.games.race?.ghost ?? [],
+    new Set([...chars].flatMap((char) => keysForChar(char))));
+}
+
+/** Finish: keystrokes, key statistics, record and ghost are saved now, never during the race (plan M13). @param {import('./race-game.js').RaceState} state */
+function finishRace(state) {
+  const ms = /** @type {number} */ (state.times.at(-1));
+  progress = recordPractice(progress, state.text.length);
+  progress = recordKeyStats(progress, state.text, state.errors);
+  const recorded = recordRaceTime(progress, ms, state.times);
+  progress = recorded.progress;
+  saveProgress(progress);
+  const now = performance.now();
+  const showBreak = breakDue(breakTimer, now);
+  if (showBreak) breakTimer = createBreakTimer(now);
+  race.showEnd({ ms, previous: recorded.previous, record: progress.games.race?.record ?? ms, showBreak });
+  playTone('pass');
+}
+
+/** Keys on the race screen: race, pause (Escape) and finish (decision 0052). @param {KeyboardEvent} event */
+function raceKey(event) {
+  const phase = race.phase();
+  if (event.key === 'Escape') {
+    if (phase === 'countdown' || phase === 'racing') race.pause();
+    else showOverview();
+    return;
+  }
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (phase === 'finished') {
+    if (event.key === 'Enter') startRace();
+    return;
+  }
+  if (phase === 'paused') {
+    if (event.key === 'Enter' || /^\p{L}$/u.test(event.key)) {
+      event.preventDefault();
+      race.resume();
+    }
+    return;
+  }
+  if (event.key.length !== 1) return;
+  if (event.key === ' ' && document.activeElement instanceof HTMLButtonElement) return;
+  event.preventDefault();
+  race.key(event.key);
+}
+
+/** Leaving the tab or the window pauses a running game. */
 function pauseGame() {
   if (screen() === 'game') game.pause();
+  if (screen() === 'race') race.pause();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 window.addEventListener('blur', pauseGame);
@@ -422,6 +499,10 @@ document.addEventListener('keydown', (event) => {
   }
   if (screen() === 'game') {
     gameKey(event);
+    return;
+  }
+  if (screen() === 'race') {
+    raceKey(event);
     return;
   }
   if (event.key === 'Escape' && screen() !== 'lessons') {
@@ -468,6 +549,14 @@ byId('game-resume').addEventListener('click', () => {
   game.resume();
 });
 byId('game-back').addEventListener('click', showOverview);
+byId('race-tile').addEventListener('click', startRace);
+byId('race-again').addEventListener('click', startRace);
+byId('race-resume').addEventListener('click', () => {
+  blurActive();
+  race.resume();
+});
+byId('race-back').addEventListener('click', showOverview);
+byId('race-leave').addEventListener('click', showOverview);
 byId('game-leave').addEventListener('click', showOverview);
 byId('world-back').addEventListener('click', showOverview);
 byId('planet-back').addEventListener('click', leavePlanet);

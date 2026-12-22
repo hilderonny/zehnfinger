@@ -56,6 +56,9 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Meteor | `Meteor`, `.meteor[data-word]` | – | Falling rock carrying one word. |
 | Schutzschild | `shield`, `SHIELD` | Schutzschild ◆◆◆ | 3 points; a meteor on the ground costs one; empty ends the round. |
 | Welle | `wave`, `waveParams` | Welle n | Group of meteors; each wave is faster and larger. |
+| Raketenrennen | `race`, `race-game.js`, screen `race` | 🚀 Raketenrennen | Game: type 100 characters against the ghost of one's best run (0052). |
+| Geisterrakete | `ghost`, `games.race.ghost`, `ghostIndex` | Rekord (lane) | Dashed rocket replaying the best run. |
+| Rekordzeit | `games.race.record`, `recordRaceTime`, `formatRaceTime` | Rekord 0:42,6 | Fastest race time in ms; lower wins. |
 | Spielrekord | `games.meteor.record`, `recordGameRecord` | Rekord n / Neuer Rekord! | Best points of a game; distinct from the lesson Rekord. |
 | Wissenstext | `KNOWLEDGE_TEXTS`, `knowledge-texts.js`, screen `knowledge` | 📚 Wissenstexte | Short factual text to type after the course (decision 0049). |
 | Wissenssammlung | `progress.knowledge`, `recordKnowledge`, screen `collection` | 🧠 Das weiß ich jetzt | Texts typed with at least 90 %; others show as „?“. |

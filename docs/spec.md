@@ -24,7 +24,7 @@ Kleinste nützliche Version (Kern):
 Bald danach:
 - Adaptive Übung aus den Tasten mit den meisten Fehlern.
 - Belohnungen (siehe „Belohnungen“).
-- Kleine Spiele: „Meteoritenschauer“ (fallende Wörter abtippen, Schutzschild, Wellen, persönlicher Rekord), ab Welt 2; je Spiel ein Meilenstein.
+- Kleine Spiele: „Meteoritenschauer“ (fallende Wörter abtippen, Schutzschild, Wellen, persönlicher Rekord), ab Welt 2; „Raketenrennen“ (100 Zeichen gegen die Geisterrakete des eigenen Rekords), nach Welt 4; je Spiel ein Meilenstein.
 
 Später:
 - Wissenstexte: 30 kurze, kindgerechte Sachtexte in 6 Themen zum Abtippen, damit man nebenbei etwas lernt; von Claude geschrieben, vom Auftraggeber geprüft, fest eingebaut; offen nach Kursende.
@@ -77,4 +77,5 @@ Inhalte:
 | M9 | Meteoritenschauer | Erstes kleines Spiel: Wörter aus gelernten Tasten fallen als Meteoriten; Punkte und persönlicher Rekord. |
 | M10 | Meisterung | „Gemeistert“ nach 5 schnellen fehlerfreien Läufen. |
 | M11 | Wissenstexte | 30 Sachtexte zum Abtippen nach Kursende; Sammlung „Das weiß ich jetzt“ zum Nachlesen. |
+| M13 | Raketenrennen | Zweites kleines Spiel: 100 Zeichen so schnell wie möglich gegen die Geisterrakete des eigenen Rekords. |
 | später | – | Weitere Spiele; werden geplant, wenn es so weit ist. |

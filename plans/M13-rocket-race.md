@@ -61,6 +61,6 @@ export function formatRaceTime(ms)             // '0:42,6'
 New `docs/architecture/race-game.md` and index row; `docs/glossary.md` (Raketenrennen, Geisterrakete, Rekordzeit); `docs/architecture/overview.md` (modules, screen `race`); `docs/spec.md` (game list, Ausbaustufen row M13); `README.md` if it lists features; `docs/status.md`.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app (light and dark), matches the mockups
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app (light and dark), matches the mockups
+- [x] Docs and `docs/status.md` updated in the same commit

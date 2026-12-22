@@ -8,4 +8,5 @@ Read this index, then only the topic file the task needs. One topic per file; ru
 | `testing.md` | running and extending tests, Playwright locally and in CI |
 | `star-map.md` | Sternenkarte, Sternensystem, Planet: layout, states, rocket, space styling |
 | `meteor-game.md` | game „Meteoritenschauer“: rules module, scene, loop, keys, saving |
+| `race-game.md` | game „Raketenrennen“: text, ghost, clock, keys, saving |
 | `knowledge-texts.md` | Wissenstexte, collection „Das weiß ich jetzt“, reading view |
