@@ -10,4 +10,4 @@ description: Finish a working session so the next fresh session can continue wit
 3. Anything the next session would otherwise have to rediscover (a trap, a half-finished step) goes into "Now" in `docs/status.md`. A process insight that may help the template goes to `docs/lessons-learned.md` (decision 0055).
 4. `npm run check` must be green. Fix causes; never skip a test or raise a limit.
 5. Commit code and docs together, push to `main` (decision 0014).
-6. Tell the owner in a few lines: what is done, what was assumed, what needs their decision. After a finished milestone, recommend a fresh session for the next one (decision 0030).
+6. Tell the owner in a few lines: what is done, what was assumed, what needs their decision. After a finished milestone, recommend a fresh session for the next one, unless the work runs in the Claude project, which starts a new thread per task anyway (decisions 0030, 0056).
