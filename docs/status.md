@@ -21,6 +21,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M14 | Lessons learned with template `kiprojektvorlage` (0054–0056) | – | done |
 | M15a | Key diagnosis: page „Meine Tasten“ (0057) | [M15a-key-diagnosis](../plans/M15a-key-diagnosis.md) | planned |
 | M15b | Practice weak key sequences and movements (0057) | – | idea |
+| M16 | Reward persevering: points with combo multiplier (×1–×8, error drops one level), points total saved across exercises, record per exercise; „noch ★★ möglich“ and perseverance hint after an error; badge „Durchgezogen“; result praise for runs with errors. Use of the points total: open | – | idea |
 | LL | Lessons learned (agenda: `docs/lessons-learned.md`) | – | idea |
 
 Only work list, every idea a row, in order (0037). `LL` stays last (0055). States: idea · planned · in progress · done.
