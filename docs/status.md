@@ -19,11 +19,13 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M11 | Knowledge texts and collection „Das weiß ich jetzt“ (0049) | [M11-knowledge-texts](../plans/M11-knowledge-texts.md) | done |
 | M13 | Rocket race against one's own record (0052) | [M13-rocket-race](../plans/M13-rocket-race.md) | done |
 | M14 | Lessons learned with template `kiprojektvorlage` (0054–0056) | – | done |
+| M15a | Key diagnosis: page „Meine Tasten“ (0057) | [M15a-key-diagnosis](../plans/M15a-key-diagnosis.md) | planned |
+| M15b | Practice weak key sequences and movements (0057) | – | idea |
 | LL | Lessons learned (agenda: `docs/lessons-learned.md`) | – | idea |
 
 Only work list, every idea a row, in order (0037). `LL` stays last (0055). States: idea · planned · in progress · done.
 
 ## Now
-M1–M14 done (`docs/architecture/overview.md`); games: `meteor-game.md`, `race-game.md`; M11: `knowledge-texts.md`; details in `docs/archive.md`. Next: a new idea as a row before `LL`.
+M1–M14 done (`docs/architecture/overview.md`); games: `meteor-game.md`, `race-game.md`; M11: `knowledge-texts.md`; details in `docs/archive.md`. Next: M15a (planned).
 - Live at https://hilderonny.github.io/zehnfinger/; every green push to `main` deploys.
 - Playwright is pinned to the container's browser (decision 0015, assumption).
