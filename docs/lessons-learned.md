@@ -3,3 +3,4 @@
 Agenda for the milestone `LL` (decision 0055). Add a point as soon as a process insight comes up: something that slowed down, had to be repeated, was missing or worked well and may help the template `hilderonny/kiprojektvorlage`. One line each, with who raised it and when. The M14 round is in `docs/archive.md`.
 
 ## Agenda
+- In a fresh Claude project container the pre-commit hook is not active (`core.hooksPath` unset), so a red `npm run check` was committed and pushed once; the thread setup or `/implement-plan` should enable the hook or check the exit code before committing. (Claude, 2026-12-23, M16)
