@@ -11,3 +11,4 @@ Read this index, then only the topic file the task needs. One topic per file; ru
 | `race-game.md` | game „Raketenrennen“: text, ghost, clock, keys, saving |
 | `knowledge-texts.md` | Wissenstexte, collection „Das weiß ich jetzt“, reading view |
 | `key-diagnosis.md` | „Statistik“: diagnosis data, fingers, movements, sentences, page |
+| `combo-points.md` | Punkte, Multiplikator, Durchgezogen: logic, saving, typing screen, result |
