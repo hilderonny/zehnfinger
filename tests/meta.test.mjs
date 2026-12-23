@@ -122,6 +122,10 @@ test('docs/status.md has only Milestones and Now: the table is the only work lis
   assert.deepEqual(headings, ['Milestones', 'Now']);
 });
 
+test('docs/spec.md has no milestone table: status.md owns the work list (0065)', () => {
+  assert.doesNotMatch(read('docs/spec.md'), /^\| *(M\d+|später) *\|/m);
+});
+
 test('plans follow the template', () => {
   const headings = ['## 0. Read first', '## 1. Decisions', '## 3. Steps', '## 6. Acceptance'];
   const problems = [];

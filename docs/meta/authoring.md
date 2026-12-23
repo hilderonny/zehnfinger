@@ -23,7 +23,7 @@ Every word that is always loaded is paid for in every session. Put each rule at 
 | Structure, data model, mechanisms | one topic file in `docs/architecture/` |
 | Finished milestone detail, history | `docs/archive.md` |
 | Work order for one milestone | `plans/Mx-<name>.md` |
-| Product requirements | `docs/spec.md` (German; written with the owner by `/start-project`, afterwards changed only on the owner's request) |
+| Product requirements | `docs/spec.md` (German; written with the owner by `/start-project`, afterwards changed only on the owner's request; no milestone list, ideas in „Ideen“ (0065)) |
 
 Never put status, history or milestone lists into `CLAUDE.md`.
 

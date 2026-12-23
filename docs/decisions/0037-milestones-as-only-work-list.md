@@ -11,6 +11,8 @@
 - No separate "Next", todo or open-question lists. Row order is the intended order; details of an idea are in `docs/spec.md`; a question that blocks a milestone goes into that row's text.
 - `tests/meta.test.mjs` checks that `docs/status.md` has only the sections "Milestones" and "Now".
 
+Note: 0065 removes the stage table from `docs/spec.md`; idea details go to its section „Ideen“.
+
 ## Rationale
 One list is found without searching and cannot contradict a second one.
 

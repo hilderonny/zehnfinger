@@ -86,3 +86,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0062](0062-combo-points.md) | Combo points reward finishing a run | accepted |
 | [0063](0063-combo-points-details.md) | Combo points: implementation details | assumption |
 | [0064](0064-single-lesson-world.md) | A world with one lesson opens its planet directly | accepted |
+| [0065](0065-spec-without-milestones.md) | Spec describes the product, status.md the work | accepted |

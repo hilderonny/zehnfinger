@@ -19,6 +19,7 @@ Finished milestone detail, newest first. Never required reading; search it when 
 | M11 | Knowledge texts (0049) | [M11-knowledge-texts](../plans/M11-knowledge-texts.md) |
 | M13 | Rocket race (0052) | [M13-rocket-race](../plans/M13-rocket-race.md) |
 | M14 | Lessons learned with the template (0054–0056) | – |
+| M12 | Number unused: the mastery idea planned as M12 was built as M10 | – |
 
 ## M14 lessons learned (2026-12-22)
 - Status notes moved here: M10 0047 (`masterRuns`, missing → 0); badges without progress show only „?“ (0048); posture hint only once (0050); M11 assumptions 0051; game assumptions 0041, 0053.
