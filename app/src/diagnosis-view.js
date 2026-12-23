@@ -2,7 +2,7 @@
 import { renderKeyboard } from './keyboard-view.js';
 import {
   FINGERS, MOVEMENTS, MOVEMENT_LABEL, average, fingerCounts, hardestPairs, heat, keyCounts, keyDetail, measure,
-  movementCounts, rating, weaknessSentences,
+  movementCounts, rating, targetName, weaknessSentences,
 } from './key-diagnosis.js';
 
 /** @typedef {import('./key-diagnosis.js').Mode} Mode */
@@ -78,8 +78,10 @@ function hands(values) {
  * Renders „Statistik“ into `container`.
  * @param {HTMLElement} container
  * @param {import('./progress.js').Progress} progress
+ * @param {import('./key-diagnosis.js').Target[]} targets practice targets for the button „Das üben“ (0059)
+ * @param {() => void} onPractice starts the exercise of `targets`
  */
-export function renderDiagnosis(container, progress) {
+export function renderDiagnosis(container, progress, targets, onPractice) {
   closeKeyPopup();
   const { keys: keyStats, diagnosis } = progress;
   const keys = keyCounts(keyStats, diagnosis);
@@ -92,6 +94,12 @@ export function renderDiagnosis(container, progress) {
     appendSentence(p, sentence);
     tip.append(p);
   }
+  if (targets.length) {
+    const practice = el('button', 'keys-practice', `Das üben: ${targets.map(targetName).join(' · ')}`);
+    practice.type = 'button';
+    practice.addEventListener('click', onPractice);
+    tip.append(practice);
+  }
 
   const toggle = el('div', 'keys-toggle');
   toggle.setAttribute('role', 'group');
@@ -102,7 +110,7 @@ export function renderDiagnosis(container, progress) {
     button.setAttribute('aria-pressed', String(mode === value));
     button.addEventListener('click', () => {
       mode = value;
-      renderDiagnosis(container, progress);
+      renderDiagnosis(container, progress, targets, onPractice);
     });
     toggle.append(button);
   }

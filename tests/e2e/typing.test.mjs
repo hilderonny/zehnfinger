@@ -729,3 +729,22 @@ test('Statistik: a typed run colours its keys; toggle, key popup and Escape chai
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('practice targets: a weak pair shows on the tile and the Statistik button starts its exercise (0059)', async () => {
+  const { context, page, errors } = await open();
+  await page.click('#posture-start');
+  const entry = { bestAccuracy: 0.95, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2, masterRuns: 0 };
+  const pair = (/** @type {number} */ n, errors = 0) => ({ hits: n, errors, timed: n, ms: n * 200 });
+  const diagnosis = { keys: {}, pairs: { dk: pair(20, 6), fj: pair(40), jf: pair(40), kd: pair(40) }, capitals: pair(0) };
+  const saved = { version: 2, totalKeystrokes: 500, exercises: { fj: entry, dk: entry }, keys: {}, diagnosis };
+  await importProgress(page, { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) });
+  assert.deepEqual(await page.locator('#adaptive-tile kbd').allTextContents(), ['dk']);
+  await page.click('#keys-open');
+  await page.click('.keys-practice');
+  assert.equal(await page.textContent('#exercise-title'), 'Schwachstellen · dk');
+  assert.match(await page.textContent('#text') ?? '', /dk/);
+  await typeExercise(page);
+  assert.equal(await page.textContent('#result-message'), 'Geübt: dk');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

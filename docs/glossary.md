@@ -66,4 +66,5 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Statistik | `diagnosis-view.js`, screen `keys`, `progress.diagnosis` | Statistik | Diagnosis page: heat map, fingers, key pairs, movements (0057). |
 | Tastenfolge | `pairs`, `hardestPairs` | Schwierige Tastenfolgen | Two characters typed one after the other, without space. |
 | Bewegung (Diagnose) | `Movement`, `MOVEMENTS`, `movementsOf` | Bewegungen | Kind of pair: target row, same finger twice, change of hand; plus Großbuchstaben. Distinct from the stage Bewegung. |
+| Übungsziel | `Target`, `practiceTargets` | Schwachstellen üben: ft e ↓ untere Reihe | Key, key pair or movement practised by „Schwachstellen üben“ (0059). |
 | Verwechslung | `KeyTiming.wrong`, `topConfusions` | Oft stattdessen gedrückt | Key pressed instead of the right one (first wrong key per position). |

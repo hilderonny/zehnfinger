@@ -81,3 +81,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0057](0057-key-diagnosis.md) | Key diagnosis: page „Statistik“ and practice of key sequences | accepted |
 | [0058](0058-key-diagnosis-details.md) | Statistik: implementation details | assumption |
 | [0059](0059-practice-targets.md) | Practice targets: keys, key sequences and movements; page „Statistik“ | accepted |
+| [0060](0060-practice-target-details.md) | Practice targets: implementation details | assumption |

@@ -141,3 +141,22 @@ test('adaptive text: learned characters, every weak key, drills then words conta
     }
   }
 });
+
+test('generateTargetExercise: drills of pairs, keys and a movement, then words; learned characters, no triple runs (0059)', async () => {
+  const { generateTargetExercise, movementPairs } = await import('../../app/src/text-generator.js');
+  const { EXERCISES, learnedChars } = await import('../../app/src/lessons.js');
+  const index = EXERCISES.length - 1;
+  const learned = learnedChars(index);
+  /** @type {import('../../app/src/key-diagnosis.js').Target[]} */
+  const targets = [{ kind: 'pair', id: 'ft' }, { kind: 'key', id: 'e' }, { kind: 'movement', id: 'lower' }];
+  const lowerPairs = movementPairs('lower', learned);
+  assert.ok(lowerPairs.includes('fv') && !lowerPairs.includes('ft'));
+  for (let seed = 1; seed <= 30; seed += 1) {
+    const text = generateTargetExercise(targets, index, createRandom(seed));
+    assert.ok(text.length <= 80 && text.length > 50, text);
+    assert.ok([...text].every((char) => learned.has(char)), text);
+    assert.equal(hasTripleRun(text.split(' ').filter((token) => token !== 'eee').join(' ')), false, text);
+    assert.ok(text.includes('ft'), text);
+  }
+  assert.equal(generateTargetExercise([{ kind: 'key', id: 'k' }], 2, createRandom(5)), generateAdaptiveExercise(['k'], 2, createRandom(5)));
+});

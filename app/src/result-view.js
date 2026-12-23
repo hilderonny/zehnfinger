@@ -1,5 +1,6 @@
 // Result page after an exercise (DOM).
 import { EXERCISES } from './lessons.js';
+import { targetName } from './key-diagnosis.js';
 import { MASTER_RUNS, MASTER_SPEED, UNLOCK_ACCURACY, isUnlocked } from './progress.js';
 import { BADGES, starText } from './rewards.js';
 import { percent } from './lesson-overview-view.js';
@@ -9,7 +10,7 @@ import { collectedText } from './knowledge-view.js';
 /** @param {string} id */
 const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** @typedef {{kind: 'course', index: number} | {kind: 'adaptive', keys: string[]} | {kind: 'knowledge', id: string}} Run */
+/** @typedef {{kind: 'course', index: number} | {kind: 'adaptive', targets: import('./key-diagnosis.js').Target[]} | {kind: 'knowledge', id: string}} Run */
 
 /**
  * @param {{accuracy: number, speed: number}} score
@@ -30,7 +31,7 @@ export function renderResult(score, run, progress, praise, newBadgeIds, showBrea
   const last = run.kind === 'course' && run.index === EXERCISES.length - 1;
   byId('result-title').textContent = praise?.mastered ? 'Gemeistert!' : 'Geschafft!';
   byId('result-message').textContent = run.kind === 'knowledge' ? knowledgeMessage(score.accuracy, run.id, newlyCollected)
-    : run.kind === 'adaptive' ? `Geübt: ${run.keys.join(' ')}`
+    : run.kind === 'adaptive' ? `Geübt: ${run.targets.map(targetName).join(' · ')}`
     : score.accuracy < UNLOCK_ACCURACY ? 'Noch einmal üben?'
     : praise?.mastered ? `Diese Übung sitzt. Du hast sie ${MASTER_RUNS}-mal fehlerfrei und flink getippt.`
     : praise?.comeback ? 'Geschafft – du bist drangeblieben!'

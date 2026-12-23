@@ -1,6 +1,6 @@
 // Key diagnosis for „Statistik“: timing, confusions, key pairs, fingers and movements (decision 0057). Pure and immutable.
 import { FINGER_LABEL, FINGER_OF_KEY, KEY_ROWS } from './layout.js';
-import { KEY_DECAY, MIN_ERRORS } from './key-stats.js';
+import { KEY_DECAY, MIN_ERRORS, weakestKeys } from './key-stats.js';
 
 /** Gaps longer than this are a pause, not a finger movement (0057). */
 export const MAX_GAP_MS = 2000;
@@ -371,4 +371,83 @@ export function keyDetail(key, keyStats, diagnosis, mode) {
   if (pairParts.length) lines.push(pairParts.join(' · '));
   const finger = FINGER_OF_KEY[key];
   return { title: `Taste ${key}`, finger: finger ? FINGER_LABEL[finger] : '', lines };
+}
+
+/** @typedef {{kind: 'key'|'pair', id: string} | {kind: 'movement', id: Movement}} Target */
+
+/** Practice targets per run (0059). */
+export const TARGET_COUNT = 3;
+
+/** Movement as a chip on the tile and in the title (0059 mockups). @type {Record<Movement, string>} */
+export const MOVEMENT_CHIP = {
+  home: 'Grundreihe',
+  upper: '↑ obere Reihe',
+  lower: '↓ untere Reihe',
+  sameFinger: '2× gleicher Finger',
+  handChange: '⇄ Handwechsel',
+  capitals: '⇧ Großbuchstaben',
+};
+
+/** Label with symbol (tile, title). @param {Target} target */
+export const targetChip = (target) => (target.kind === 'movement' ? MOVEMENT_CHIP[target.id] : target.id);
+/** Label without symbol (result „Geübt: …“). @param {Target} target */
+export const targetName = (target) => (target.kind === 'movement' ? MOVEMENT_CHIP[target.id].replace(/^\S+ /, '') : target.id);
+
+/**
+ * How much worse than the own average a pair or movement is, by errors or tempo, whichever is worse; 0 unless rated „üben“.
+ * Errors need a rate of at least SMALL_ERROR_RATE (rating).
+ * @param {number|null} rate @param {number|null} ms @param {number|null} avgRate @param {number|null} avgMs
+ */
+function badness(rate, ms, avgRate, avgMs) {
+  const byErrors = rate !== null && rating(rate, avgRate, 'errors') === 'üben' ? rate / (avgRate || SMALL_ERROR_RATE) : 0;
+  const byTempo = ms !== null && rating(ms, avgMs, 'tempo') === 'üben' ? ms / /** @type {number} */ (avgMs) : 0;
+  return Math.max(byErrors, byTempo);
+}
+
+/**
+ * Up to TARGET_COUNT practice targets, worst first (0059): weak keys (0026), pairs and at most one movement rated
+ * „üben“ by errors or tempo (a pair compared with the worse of the average and its second key). Only `allowed`
+ * characters; pairs need MIN_DIAG_HITS; a key or pair overlapping a better-ranked one is left out. Grundreihe is no target.
+ * @param {import('./key-stats.js').KeyStats} keyStats
+ * @param {Diagnosis} diagnosis
+ * @param {Set<string>} allowed lowercase learned characters
+ * @returns {Target[]}
+ */
+export function practiceTargets(keyStats, diagnosis, allowed) {
+  const keyAvg = average(Object.values(keyStats).map(({ hits, errors }) => ({ hits, errors, timed: 0, ms: 0 })), 'errors');
+  const pairs = Object.values(diagnosis.pairs);
+  const avgRate = average(pairs, 'errors');
+  const avgMs = average(pairs, 'tempo');
+  /** @type {{target: Target, score: number}[]} */ const candidates = [];
+  for (const key of weakestKeys(keyStats, allowed)) {
+    const { hits, errors } = keyStats[key];
+    candidates.push({ target: { kind: 'key', id: key }, score: errors / hits / (keyAvg || SMALL_ERROR_RATE) });
+  }
+  const keys = keyCounts(keyStats, diagnosis);
+  for (const [pair, counts] of Object.entries(diagnosis.pairs)) {
+    if (counts.hits < MIN_DIAG_HITS || ![...pair].every((char) => allowed.has(char))) continue;
+    // A pair counts against its second key: an error-prone or slow key alone does not make all its pairs weak.
+    const second = keys[[...pair][1]];
+    const keyRate = measure(second, 'errors');
+    const keyMs = measure(second, 'tempo');
+    const score = badness(measurePair(counts, 'errors'), measurePair(counts, 'tempo'),
+      Math.max(avgRate ?? 0, keyRate ?? 0) || avgRate, Math.max(avgMs ?? 0, keyMs ?? 0) || avgMs);
+    if (score > 0) candidates.push({ target: { kind: 'pair', id: pair }, score });
+  }
+  const movements = movementCounts(diagnosis);
+  for (const movement of MOVEMENTS) {
+    if (movement === 'home') continue;
+    const score = badness(measure(movements[movement], 'errors'), measure(movements[movement], 'tempo'), avgRate, avgMs);
+    if (score > 0) candidates.push({ target: { kind: 'movement', id: movement }, score });
+  }
+  candidates.sort((a, b) => b.score - a.score || a.target.id.localeCompare(b.target.id, 'de'));
+  /** @type {Target[]} */ let chosen = [];
+  for (const { target } of candidates) {
+    if (chosen.length === TARGET_COUNT) break;
+    if (target.kind === 'movement' && chosen.some((t) => t.kind === 'movement')) continue;
+    if (target.kind === 'key' && chosen.some((t) => t.kind === 'pair' && t.id.includes(target.id))) continue;
+    if (target.kind === 'pair' && chosen.some((t) => t.kind === 'key' && target.id.includes(t.id))) continue;
+    chosen.push(target);
+  }
+  return chosen;
 }

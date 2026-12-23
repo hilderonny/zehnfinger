@@ -17,5 +17,8 @@ Every run first decays all values by `KEY_DECAY` and drops entries below `PRUNE_
 - `measure` (error rate or mean ms, null below `MIN_DIAG_HITS`; `measurePair` uses `MIN_PAIR_HITS`), `average`, `rating` (super / geht so / üben, relative), `heat` (0..1; errors absolute up to `HEAT_ERROR_RATE`, tempo relative).
 - `hardestPairs`, `topConfusions`, `confusionHint`, `weaknessSentences`, `keyDetail` (popup lines). All German texts live here.
 
+## Practice targets (M15b, 0059, 0060)
+`practiceTargets(keyStats, diagnosis, allowed)` → up to 3 `Target`s (`{kind: 'key'|'pair'|'movement', id}`), labels `targetChip` (tile, title) and `targetName` (result, button). `text-generator.js` `generateTargetExercise` drills them (`movementPairs`) and adds words that practise one; keys only → `generateAdaptiveExercise`. `main.js` `weakTargets()` feeds the tile, `startAdaptive` and the button „Das üben“; `Run` adaptive holds `targets`.
+
 ## Page
 `diagnosis-view.js` `renderDiagnosis(container, progress)`: tip box, toggle Fehler/Tempo (module state, not stored), `renderKeyboard` with inline heat backgrounds (`hsl(130→5 70% var(--heat-l))`, `--heat-l` per theme on `.keys`), hands SVG, pair list, movement list. Keys with data are clickable and open `.keys-popup`; a click elsewhere or Escape (`closeKeyPopup`, checked first in `main.js` keydown) closes it. Styles: `.keys-*` at the end of `styles.css`.

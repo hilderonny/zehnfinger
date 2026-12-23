@@ -2,10 +2,11 @@
 import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
-import { generateAdaptiveExercise, generateExercise } from './text-generator.js';
+import { generateExercise, generateTargetExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
 import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordKnowledge, recordPractice, recordRaceTime, recordResult, worldUnlocked } from './progress.js';
-import { practiceChars, weakestKeys } from './key-stats.js';
+import { practiceChars } from './key-stats.js';
+import { practiceTargets, targetChip } from './key-diagnosis.js';
 import { loadPostureSeen, loadProgress, loadSound, savePostureSeen, saveProgress, saveSound } from './storage.js';
 import { playTone, setSoundEnabled } from './audio.js';
 import { exportProgress, initSaveState, resetSaveMessage } from './save-state-view.js';
@@ -70,13 +71,13 @@ function showScreen(name) {
   document.body.dataset.screen = name;
 }
 
-/** Weak keys among the characters learned up to the highest done exercise (decision 0026). */
-const weakKeys = () => weakestKeys(progress.keys, practiceChars(progress));
+/** Practice targets among the characters learned up to the highest done exercise (decisions 0026, 0059). */
+const weakTargets = () => practiceTargets(progress.keys, progress.diagnosis, practiceChars(progress));
 
 function showOverview() {
   renderStarMap(byId('lesson-tiles'), progress, showWorld, flight.worldIndex);
   delete flight.worldIndex;
-  renderAdaptiveTile(/** @type {HTMLButtonElement} */ (byId('adaptive-tile')), weakKeys());
+  renderAdaptiveTile(/** @type {HTMLButtonElement} */ (byId('adaptive-tile')), weakTargets());
   renderGameTile();
   renderRaceTile();
   renderKnowledgeTile();
@@ -183,15 +184,15 @@ function startExercise(index, skipIntro = false) {
   if (move) startDemo();
 }
 
-/** Adaptive exercise of the current weak keys; none left → overview (decision 0026). */
+/** Exercise of the current practice targets; none left → overview (decisions 0026, 0059). */
 function startAdaptive() {
-  const keys = weakKeys();
-  if (keys.length === 0) {
+  const targets = weakTargets();
+  if (targets.length === 0) {
     showOverview();
     return;
   }
-  current = { kind: 'adaptive', keys };
-  openExercise(generateAdaptiveExercise(keys, doneIndex(progress), Math.random), `Schwachstellen · ${keys.join(' ')}`, '');
+  current = { kind: 'adaptive', targets };
+  openExercise(generateTargetExercise(targets, doneIndex(progress), Math.random), `Schwachstellen · ${targets.map(targetChip).join(' ')}`, '');
 }
 
 /**
@@ -570,7 +571,7 @@ byId('intro-close').addEventListener('click', () => introDialog.close());
 byId('badges-back').addEventListener('click', showOverview);
 byId('keys-back').addEventListener('click', showOverview);
 byId('keys-open').addEventListener('click', () => {
-  renderDiagnosis(byId('keys-content'), progress);
+  renderDiagnosis(byId('keys-content'), progress, weakTargets(), startAdaptive);
   showScreen('keys');
 });
 byId('badges-open').addEventListener('click', () => {

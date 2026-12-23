@@ -1,6 +1,7 @@
 // Generates the text of an exercise by its kind (decisions 0017, 0028, 0031). Pure; randomness is injected.
 import { EXERCISES, learnedChars } from './lessons.js';
 import { homeKeyOf } from './layout.js';
+import { movementsOf } from './key-diagnosis.js';
 import { WORDS } from './word-list.js';
 
 export const MAX_LENGTH = 80;
@@ -131,6 +132,94 @@ export function generateAdaptiveExercise(weakKeys, exerciseIndex, random) {
   const learned = learnedChars(exerciseIndex);
   const homeRow = [...'asdfjklö'].filter((char) => learned.has(char));
   return drillThenWords(weakKeys, words, random, { partners: homeRow });
+}
+
+const HOME_ROW = [...'asdfjklö'];
+
+/**
+ * Pairs `ab` of learned lowercase letters that belong to `movement` and start on the home row,
+ * so the drill is „home → target → home“ (`fvf`, `fjf`).
+ * @param {import('./key-diagnosis.js').Movement} movement
+ * @param {Set<string>} learned
+ * @returns {string[]}
+ */
+export function movementPairs(movement, learned) {
+  const chars = [...learned].filter((char) => char !== ' ' && char === char.toLowerCase() && /\p{L}/u.test(char));
+  return chars.flatMap((a) => chars.map((b) => a + b))
+    .filter((pair) => HOME_ROW.includes(pair[0]) && movementsOf(pair).includes(movement));
+}
+
+/**
+ * True if `word` practises a target: contains a key or pair, a pair of the movement, or (Großbuchstaben) a capital.
+ * @param {string} word
+ * @param {import('./key-diagnosis.js').Target[]} targets
+ */
+function practises(word, targets) {
+  const lower = word.toLowerCase();
+  return targets.some((target) => {
+    if (target.kind !== 'movement') return lower.includes(target.id);
+    if (target.id === 'capitals') return word !== lower;
+    return [...lower].some((char, i) => i > 0 && movementsOf(lower[i - 1] + char).includes(target.id));
+  });
+}
+
+/**
+ * Exercise of mixed practice targets (decision 0059): drills up to half, then learned words that practise a target.
+ * Only keys → the adaptive exercise of 0026. Pair `ab`: groups `ab` + a partner, a partner + `ab` or `aba`/`bab`.
+ * Movement: `a b a` of its pairs; Großbuchstaben is practised by words only.
+ * @param {import('./key-diagnosis.js').Target[]} targets
+ * @param {number} exerciseIndex highest done exercise; its learned characters are allowed
+ * @param {() => number} random
+ * @returns {string}
+ */
+export function generateTargetExercise(targets, exerciseIndex, random) {
+  const learned = learnedChars(exerciseIndex);
+  const keys = targets.filter((t) => t.kind === 'key').map((t) => t.id);
+  const words = wordsForExercise(exerciseIndex).filter((word) => practises(word, targets));
+  if (keys.length === targets.length) return generateAdaptiveExercise(keys, exerciseIndex, random);
+  const { pick, between } = helpers(random);
+  const partners = HOME_ROW.filter((char) => learned.has(char));
+  /** @type {(() => string)[]} */ const units = [];
+  /** @type {string[]} */ const start = [];
+  for (const target of targets) {
+    if (target.kind === 'key') {
+      const pool = [target.id, ...partners.filter((char) => char !== target.id)];
+      start.push(target.id.repeat(3));
+      units.push(() => Array.from({ length: between(2, 4) }, () => pick(pool)).join(''));
+    } else if (target.kind === 'pair') {
+      const [a, b] = [...target.id];
+      const others = partners.filter((char) => char !== a && char !== b);
+      start.push(target.id.repeat(2));
+      units.push(() => pick([
+        () => target.id + pick(others.length ? others : [a]),
+        () => pick(others.length ? others : [b]) + target.id,
+        () => (a === b ? target.id + pick(others.length ? others : [a]) : pick([a + b + a, b + a + b])),
+      ])());
+    } else if (target.kind === 'movement' && target.id !== 'capitals') {
+      const movement = target.id;
+      const pairs = movementPairs(movement, learned);
+      if (pairs.length === 0) continue;
+      const group = () => {
+        const [a, b] = [...pick(pairs)];
+        return a + b + a;
+      };
+      start.push(group());
+      units.push(group);
+    }
+  }
+  /** @param {string|undefined} previous */
+  const drill = (previous) => {
+    let group = '';
+    let tries = 0;
+    do group = pick(units)();
+    while ((hasTripleRun(group) || group === previous) && ++tries < 20);
+    return group;
+  };
+  if (units.length === 0) return fill(() => pick(words.length ? words : [...partners]), []);
+  const head = fill(drill, start.filter((token) => !hasTripleRun(token) || token.length === 3), MAX_LENGTH).split(' ');
+  while (head.join(' ').length > MAX_LENGTH / 2) head.pop();
+  if (words.length < MIN_WORDS) return fill(drill, head);
+  return fill(() => pick(words), head);
 }
 
 /**

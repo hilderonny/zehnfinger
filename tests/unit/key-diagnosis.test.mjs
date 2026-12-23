@@ -135,3 +135,23 @@ test('progress: typing runs update the diagnosis, games do not; files without it
   assert.equal(bad({ keys: { f: { timed: 1, ms: 1, wrong: { '€': 1 } } }, pairs: {}, capitals: counts(0, 0) }), null);
   assert.equal(bad({ keys: {}, pairs: {} }), null);
 });
+
+test('practiceTargets mixes keys, pairs and one movement by badness; overlaps with better targets are left out (0059)', async () => {
+  const { practiceTargets, targetChip, targetName } = await import('../../app/src/key-diagnosis.js');
+  const allowed = new Set('asdfjklöeirutzghwovmbncxy');
+  const keyStats = { e: { hits: 40, errors: 6 }, a: { hits: 100, errors: 1 }, q: { hits: 40, errors: 20 }, f: { hits: 40, errors: 1 } };
+  /** @param {number} n @param {number} [errors] @param {number} [msPerHit] */
+  const timed = (n, errors = 0, msPerHit = 200) => counts(n, errors, n, n * msPerHit);
+  const pairs = { ft: timed(20, 6), fj: timed(40), jf: timed(40), fv: timed(20), jm: timed(20), dk: timed(40), kd: timed(40), fa: timed(40) };
+  const targets = practiceTargets(keyStats, { keys: {}, pairs, capitals: counts(0, 0) }, allowed);
+  assert.deepEqual(targets, [{ kind: 'pair', id: 'ft' }, { kind: 'movement', id: 'upper' }, { kind: 'key', id: 'e' }]);
+  const slowLower = { ...pairs, ft: timed(20), fv: timed(20, 0, 600), jm: timed(20, 0, 600) };
+  assert.deepEqual(practiceTargets({}, { keys: {}, pairs: slowLower, capitals: counts(0, 0) }, allowed), [
+    { kind: 'pair', id: 'fv' }, { kind: 'pair', id: 'jm' }, { kind: 'movement', id: 'lower' },
+  ]);
+  const weakT = practiceTargets({ ...keyStats, t: { hits: 40, errors: 12 } }, { keys: {}, pairs, capitals: counts(0, 0) }, allowed);
+  assert.ok(weakT.some((t) => t.id === 't') && !weakT.some((t) => t.id === 'ft'), 'a weak second key makes its pair no target');
+  assert.deepEqual(practiceTargets({}, emptyDiagnosis(), allowed), []);
+  assert.equal(targetChip({ kind: 'movement', id: 'lower' }), '↓ untere Reihe');
+  assert.equal(targetName({ kind: 'movement', id: 'lower' }), 'untere Reihe');
+});
