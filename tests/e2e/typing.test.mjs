@@ -37,6 +37,12 @@ async function open(options) {
   return { context, page, errors };
 }
 
+/** Closes the first-start welcome page and posture hint (0061). @param {import('playwright').Page} page */
+async function skipIntro(page) {
+  await page.click('#welcome-next');
+  await page.click('#posture-start');
+}
+
 /**
  * Presses one character. Playwright knows no key „ö“ etc. on its US layout, so those are dispatched as keydown events.
  * @param {import('playwright').Page} page @param {string} char
@@ -59,18 +65,35 @@ async function typeExercise(page) {
   for (const char of text) await typeChar(page, char);
 }
 
-test('posture hint shows on the first start only and blocks typing until closed', async () => {
+test('first start shows the welcome page, then the posture hint; both block typing (0050, 0061)', async () => {
   const { context, page, errors } = await open();
-  assert.equal(await page.isVisible('text=So sitzt du richtig'), true);
+  assert.equal(await page.isVisible('text=Tippen lernen mit zehn Fingern'), true);
+  assert.equal(await page.isVisible('#posture'), false);
+  assert.equal(await page.isVisible('#lessons'), false);
+  await page.keyboard.press('f');
+  assert.equal(await page.isVisible('#welcome'), true);
+  await page.keyboard.press('Enter');
+  assert.equal(await page.isVisible('#welcome'), false);
+  assert.equal(await page.isVisible('#posture-title'), true);
+  assert.equal(await page.isVisible('#posture-back'), true);
+  assert.equal(await page.isVisible('#posture-dots'), true);
+  await page.click('#posture-back');
+  assert.equal(await page.isVisible('#welcome'), true);
+  assert.equal(await page.isVisible('#posture'), false);
+  await page.click('#welcome-next');
+  assert.equal(await page.isVisible('#posture'), true);
   assert.equal(await page.isVisible('#lessons'), false);
   await page.keyboard.press('Enter');
   assert.equal(await page.isVisible('#posture'), false);
   assert.equal(await page.isVisible('#lessons'), true);
   await page.click('#posture-open');
   assert.equal(await page.isVisible('#posture'), true);
+  assert.equal(await page.isVisible('#posture-back'), false);
+  assert.equal(await page.isVisible('#posture-dots'), false);
   await page.click('#posture-start');
   assert.equal(await page.isVisible('#lessons'), true);
   await page.reload();
+  assert.equal(await page.isVisible('#welcome'), false);
   assert.equal(await page.isVisible('#posture'), false);
   assert.equal(await page.isVisible('#lessons'), true);
   assert.deepEqual(errors, []);
@@ -79,7 +102,7 @@ test('posture hint shows on the first start only and blocks typing until closed'
 
 test('star map shows six worlds, only Grundreihe open; its planet shows fj open and dk locked', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.equal(await page.locator('[data-world]').count(), 6);
   assert.equal(await page.isEnabled('[data-world="w1"]'), true);
   assert.equal(await page.isDisabled('[data-world="w2"]'), true);
@@ -98,7 +121,7 @@ test('star map shows six worlds, only Grundreihe open; its planet shows fj open 
 
 test('keyboard colours only the keys of the exercise and marks the bumps on f and j', async () => {
   const { context, page } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await startFj(page);
   assert.equal(await page.getAttribute('[data-key="q"]', 'class'), 'key unused');
   assert.equal(await page.getAttribute('[data-key="a"]', 'class'), 'key unused');
@@ -109,7 +132,7 @@ test('keyboard colours only the keys of the exercise and marks the bumps on f an
 
 test('playing fj shows the result, opens dk, and keeps it after reload', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await startFj(page);
   assert.equal(await page.textContent('#exercise-title'), 'Grundreihe · f j');
   await page.keyboard.press('x');
@@ -140,7 +163,7 @@ test('progress from the legacy key is migrated; an old tab writing it cannot ove
   await page.evaluate((lessons) => localStorage.setItem('zehnfinger.progress',
     JSON.stringify({ version: 1, totalKeystrokes: 100, lessons })), { l01: entry });
   await page.reload();
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.match(await page.textContent('[data-world="w1"]') ?? '', /1\/7 geschafft/);
   const exercises = { fj: entry, dk: entry };
   await page.evaluate((saved) => localStorage.setItem('zehnfinger.progress.v2', JSON.stringify(saved)),
@@ -153,7 +176,7 @@ test('progress from the legacy key is migrated; an old tab writing it cannot ove
 
 test('world 1: Escape and „← …“ go from the exercise to the planet, then to the star map', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await startFj(page);
   assert.equal(await page.isVisible('#text'), true);
   assert.equal(await page.textContent('#exercise-back'), '← Planet Grundreihe');
@@ -173,7 +196,7 @@ test('world 1: Escape and „← …“ go from the exercise to the planet, then
 test('theme button switches the theme and the choice survives a reload', async () => {
   const { context, page, errors } = await open();
   const before = await page.getAttribute('html', 'data-theme');
-  await page.click('#posture-start');
+  await skipIntro(page);
   await page.click('#settings-open');
   await page.click('#theme-toggle');
   const after = await page.getAttribute('html', 'data-theme');
@@ -190,7 +213,7 @@ test('service worker registers and the app reloads offline', async () => {
   await page.reload(); // now controlled by the service worker
   await context.setOffline(true);
   await page.reload();
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.equal(await page.locator('[data-world]').count(), 6);
   await startFj(page);
   assert.equal(await page.locator('.key').count() > 40, true);
@@ -212,7 +235,7 @@ const IMPORT_FILE = {
 
 test('export downloads the progress as a file named by date', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await page.click('#settings-open');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export-button')]);
   assert.match(download.suggestedFilename(), /^zehnfinger-speicherstand-\d{4}-\d{2}-\d{2}\.json$/);
@@ -224,7 +247,7 @@ test('export downloads the progress as a file named by date', async () => {
 
 test('import asks first; cancel keeps the state, replace unlocks and survives reload', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await page.click('#settings-open');
   await page.setInputFiles('#import-file', IMPORT_FILE);
   await page.waitForSelector('#import-confirm[open]');
@@ -248,7 +271,7 @@ test('import asks first; cancel keeps the state, replace unlocks and survives re
 
 test('an invalid file shows a message and changes nothing', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await page.click('#settings-open');
   await page.setInputFiles('#import-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"version":9}') });
   await page.waitForFunction(() => document.getElementById('save-message')?.textContent !== '');
@@ -261,7 +284,7 @@ test('an invalid file shows a message and changes nothing', async () => {
 test('sound button toggles and the choice survives a reload; tones cause no errors', async () => {
   const { context, page, errors } = await open();
   assert.equal(await page.textContent('#sound-toggle'), '🔊 Ton an');
-  await page.click('#posture-start');
+  await skipIntro(page);
   await startFj(page);
   await page.keyboard.press('x');
   await page.keyboard.press('Escape');
@@ -276,12 +299,12 @@ test('sound button toggles and the choice survives a reload; tones cause no erro
 
 test('keyboard hint shows only without a fine pointer and hides at the first key press', async () => {
   const desktop = await open();
-  await desktop.page.click('#posture-start');
+  await skipIntro(desktop.page);
   assert.equal(await desktop.page.isVisible('#keyboard-hint'), false);
   await desktop.context.close();
 
   const { context, page, errors } = await open({ hasTouch: true, isMobile: true });
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.equal(await page.isVisible('#keyboard-hint'), true);
   await page.keyboard.press('a');
   assert.equal(await page.isVisible('#keyboard-hint'), false);
@@ -307,7 +330,7 @@ async function importProgress(page, file) {
 
 test('fj gives stars on the result page and the stage button', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await startFj(page);
   await typeExercise(page);
   assert.match(await page.textContent('#result-stars') ?? '', /^[★☆]{3}$/);
@@ -319,7 +342,7 @@ test('fj gives stars on the result page and the stage button', async () => {
 
 test('showcase lists 31 badges and marks the earned ones', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await importProgress(page, progressFile({ perfectAtAttempt: 2 }, 5));
   await page.click('#badges-open');
   assert.equal(await page.locator('.badge').count(), 31);
@@ -342,7 +365,7 @@ test('showcase lists 31 badges and marks the earned ones', async () => {
 
 test('mastery: the fifth fast error-free run of fj shows „Gemeistert!“, the station and the head (0047)', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   const fj = { bestAccuracy: 1, bestSpeed: 70, attempts: 4, perfectAtAttempt: 1, lastErrorCount: 0, everFailed: false, stars: 3, masterRuns: 4 };
   const file = JSON.stringify({ version: 2, totalKeystrokes: 400, exercises: { fj } });
   await importProgress(page, { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(file) });
@@ -361,7 +384,7 @@ test('mastery: the fifth fast error-free run of fj shows „Gemeistert!“, the 
 
 test('certificate appears after the course; the name is shown but never stored', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.equal(await page.isVisible('#certificate-open'), false);
   await importProgress(page, progressFile({}, 17));
   assert.equal(await page.isVisible('#certificate-open'), true);
@@ -379,7 +402,7 @@ test('break hint shows on the result page after 15 minutes of practice', async (
   const { context, page, errors } = await open();
   await page.clock.install();
   await page.reload();
-  await page.click('#posture-start');
+  await skipIntro(page);
   for (let minute = 0; minute < 16; minute += 4) {
     await page.clock.fastForward('04:00');
     await page.keyboard.press('Shift');
@@ -396,7 +419,7 @@ test('break hint shows on the result page after 15 minutes of practice', async (
 
 test('header has four buttons; Escape closes the settings dialog and keeps the screen', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.deepEqual(await page.locator('header button').allTextContents(), ['Statistik', 'Abzeichen', 'Haltung', '⚙ Einstellungen']);
   await startFj(page);
   await page.click('#settings-open');
@@ -410,7 +433,7 @@ test('header has four buttons; Escape closes the settings dialog and keeps the s
 
 test('reset: cancel keeps progress, backup downloads, „Alles löschen“ resets only progress', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await importProgress(page, progressFile({}, 1));
   await page.click('#settings-open');
   await page.click('#theme-toggle');
@@ -443,7 +466,7 @@ test('reset: cancel keeps progress, backup downloads, „Alles löschen“ reset
 
 test('a version 1 file with l01–l05 opens gh-move-1 with the card; „Los geht’s“ starts it with the hint', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await importProgress(page, progressFile({}, 5));
   assert.equal(await page.isEnabled('[data-world="w2"]'), true);
   await page.click('[data-world="w2"]');
@@ -468,7 +491,7 @@ test('a version 1 file with l01–l05 opens gh-move-1 with the card; „Los geht
 
 test('„Nächste Übung“ from home goes to world 2', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await importProgress(page, progressFile({}, 4));
   await page.click('[data-world="w1"]');
   await page.click('[data-exercise="home"]');
@@ -485,7 +508,7 @@ test('„Nächste Übung“ from home goes to world 2', async () => {
 
 test('ghost fingers: Vormachen on a move exercise, a key stops it, „Zeig’s mir“ replays; the card loops', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await startFj(page);
   assert.equal(await page.locator('#keyboard .ghost-finger').count(), 8);
   assert.equal(await page.isVisible('#show-me'), false);
@@ -520,7 +543,7 @@ test('ghost fingers: Vormachen on a move exercise, a key stops it, „Zeig’s m
 
 test('adaptive practice: tile after mistakes, exercise of the weak key without stars, credit only keystrokes', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.equal(await page.isVisible('#adaptive-tile'), false);
   const entry = { bestAccuracy: 0.95, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2, masterRuns: 0 };
   const saved = { version: 2, totalKeystrokes: 500, exercises: { fj: entry, dk: entry }, keys: { k: { hits: 30, errors: 6 }, f: { hits: 30, errors: 0 } } };
@@ -546,7 +569,7 @@ test('adaptive practice: tile after mistakes, exercise of the weak key without s
 
 test('star system and planet: Escape chain, back buttons and breadcrumbs; locked items are disabled', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await importProgress(page, progressFile({}, 6)); // l01–l06: up to lesson ei
   await page.click('[data-world="w3"]');
   assert.equal(await page.textContent('#world-title'), 'Welt 3 · Obere Reihe');
@@ -594,7 +617,7 @@ test('Meteoritenschauer: tile after world 1, a typed word gives points, Escape p
   page.on('pageerror', (error) => errors.push(error.message));
   await page.clock.install();
   await page.goto(url);
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.equal(await page.isVisible('#game-tile'), false);
   const entry = { bestAccuracy: 0.97, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 1, everFailed: false, stars: 2 };
   const exercises = Object.fromEntries(['fj', 'dk', 'fjdk', 'sl', 'fjdksl', 'ao', 'home'].map((id) => [id, entry]));
@@ -633,7 +656,7 @@ test('Raketenrennen: tile after world 4, countdown, typing the text finishes wit
   page.on('pageerror', (error) => errors.push(error.message));
   await page.clock.install();
   await page.goto(url);
-  await page.click('#posture-start');
+  await skipIntro(page);
   const entry = { bestAccuracy: 0.97, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 1, everFailed: false, stars: 2 };
   /** @param {number} worlds */
   const file = (worlds) => {
@@ -671,7 +694,7 @@ test('Raketenrennen: tile after world 4, countdown, typing the text finishes wit
 
 test('Wissenstexte: tile after the course, a typed text enters the collection, which shows it and 29 „?“ (0049)', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   assert.equal(await page.isVisible('#knowledge-tile'), false);
   await importProgress(page, progressFile({}, 17));
   assert.equal(await page.textContent('#knowledge-tile'), '📚 Wissenstexte0 von 30 gesammelt');
@@ -705,7 +728,7 @@ test('Wissenstexte: tile after the course, a typed text enters the collection, w
 
 test('Statistik: a typed run colours its keys; toggle, key popup and Escape chain work (0057)', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   await startFj(page);
   const text = (await page.textContent('#text')) ?? '';
   await typeChar(page, text[0] === 'f' ? 'd' : 'k');
@@ -732,7 +755,7 @@ test('Statistik: a typed run colours its keys; toggle, key popup and Escape chai
 
 test('practice targets: a weak pair shows on the tile and the Statistik button starts its exercise (0059)', async () => {
   const { context, page, errors } = await open();
-  await page.click('#posture-start');
+  await skipIntro(page);
   const entry = { bestAccuracy: 0.95, bestSpeed: 40, attempts: 1, perfectAtAttempt: null, lastErrorCount: 4, everFailed: false, stars: 2, masterRuns: 0 };
   const pair = (/** @type {number} */ n, errors = 0) => ({ hits: n, errors, timed: n, ms: n * 200 });
   const diagnosis = { keys: {}, pairs: { dk: pair(20, 6), fj: pair(40), jf: pair(40), kd: pair(40) }, capitals: pair(0) };

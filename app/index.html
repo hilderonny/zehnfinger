@@ -32,6 +32,24 @@
     </div>
   </header>
   <main>
+    <section id="welcome" class="posture welcome" aria-labelledby="welcome-title" hidden>
+      <div class="welcome-hero">
+        <p class="welcome-emoji" aria-hidden="true">🚀⌨️</p>
+        <h2 id="welcome-title">Tippen lernen mit zehn Fingern</h2>
+        <p>Zehnfinger ist ein kostenloses Tipp-Training für Kinder und Schüler. Du reist von Planet zu Planet und lernst dabei jede Taste der Tastatur.</p>
+      </div>
+      <ul class="welcome-points">
+        <li><span class="welcome-point-emoji" aria-hidden="true">🪐</span><b>Kurze Lektionen</b><small>Von der Grundreihe bis zur ganzen Tastatur.</small></li>
+        <li><span class="welcome-point-emoji" aria-hidden="true">🖐️</span><b>Richtiger Finger</b><small>Die Bildschirmtastatur zeigt, welcher Finger dran ist.</small></li>
+        <li><span class="welcome-point-emoji" aria-hidden="true">☄️</span><b>Spiele</b><small>Meteoritenschauer und Raketenrennen.</small></li>
+        <li><span class="welcome-point-emoji" aria-hidden="true">🏆</span><b>Belohnungen</b><small>Sterne, Abzeichen und eine Urkunde.</small></li>
+      </ul>
+      <div class="step-foot">
+        <span class="step-note">Ohne Anmeldung und Werbung. Dein Fortschritt bleibt auf diesem Gerät.</span>
+        <button id="welcome-next" type="button">Weiter: So sitzt du richtig</button>
+      </div>
+      <div class="step-dots" aria-hidden="true"><i class="on"></i><i></i></div>
+    </section>
     <section id="posture" class="posture" aria-labelledby="posture-title" hidden>
       <h2 id="posture-title">So sitzt du richtig</h2>
       <ul>
@@ -43,7 +61,11 @@
         <li>Die Daumen ruhen über der Leertaste.</li>
         <li>Schau auf den Bildschirm, nicht auf die Tastatur.</li>
       </ul>
-      <button id="posture-start" type="button">Los geht's</button>
+      <div class="step-foot">
+        <button id="posture-back" class="ghost" type="button" hidden>Zurück</button>
+        <button id="posture-start" type="button">Los geht's</button>
+      </div>
+      <div id="posture-dots" class="step-dots" aria-hidden="true" hidden><i></i><i class="on"></i></div>
     </section>
     <section id="lessons" class="screen screen-lessons" aria-labelledby="lessons-title">
       <p id="keyboard-hint" class="notice" hidden>Zum Üben brauchst du eine echte Tastatur.</p>

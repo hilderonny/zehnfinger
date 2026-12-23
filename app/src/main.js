@@ -1,4 +1,4 @@
-// Wires screens (star map, star system, planet, exercise, result, games, badges, Statistik, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
+// Wires screens (star map, star system, planet, exercise, result, games, badges, Statistik, certificate, Wissenstexte), intro card, settings dialog, keyboard input, welcome page and posture hint to the DOM.
 import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';
@@ -42,6 +42,7 @@ const keyboardElement = byId('keyboard');
 const hintElement = byId('hint');
 const themeButton = byId('theme-toggle');
 const postureElement = byId('posture');
+const welcomeElement = byId('welcome');
 
 let progress = loadProgress();
 /** @type {import('./result-view.js').Run} */ let current = { kind: 'course', index: 0 };
@@ -495,6 +496,13 @@ document.addEventListener('keydown', (event) => {
   keyboardHint.hidden = true;
   breakTimer = noteActivity(breakTimer, performance.now());
   if (document.querySelector('dialog[open]')) return;
+  if (!welcomeElement.hidden) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      openPosture(true);
+    }
+    return;
+  }
   if (!postureElement.hidden) {
     if (event.key === 'Enter') closePosture();
     return;
@@ -655,20 +663,34 @@ function closePosture() {
   savePostureSeen();
 }
 
-function openPosture() {
+/** Shows the posture hint; as step 2 after the welcome page it gets „Zurück“ and step dots (0061). */
+function openPosture(fromWelcome = false) {
   pauseGame();
+  welcomeElement.hidden = true;
   postureElement.hidden = false;
+  byId('posture-back').hidden = !fromWelcome;
+  byId('posture-dots').hidden = !fromWelcome;
   document.body.classList.add('show-posture');
   byId('posture-start').focus();
 }
 
+/** Welcome page: step 1 at the first start, before the posture hint (0061). */
+function openWelcome() {
+  postureElement.hidden = true;
+  welcomeElement.hidden = false;
+  document.body.classList.add('show-posture');
+  byId('welcome-next').focus();
+}
+
+byId('welcome-next').addEventListener('click', () => openPosture(true));
+byId('posture-back').addEventListener('click', openWelcome);
 byId('posture-start').addEventListener('click', closePosture);
 byId('posture-open').addEventListener('click', (event) => {
   openPosture();
   /** @type {HTMLElement} */ (event.currentTarget).blur();
 });
 
-if (!loadPostureSeen()) openPosture();
+if (!loadPostureSeen()) openWelcome();
 showOverview();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

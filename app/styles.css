@@ -298,6 +298,23 @@ h2 { margin: 0 0 0.75rem; color: var(--accent); font-size: 1.5rem; }
 .posture ul { margin: 0 0 1.25rem; padding-left: 1.25rem; }
 .posture li { margin-bottom: 0.4rem; }
 
+/* Welcome page (0061): plain points without frame, so they do not look clickable. */
+.welcome-hero { text-align: center; padding: 1rem 0 0.5rem; }
+.welcome-emoji { font-size: 3rem; margin: 0; }
+.welcome-hero h2 { font-size: 2rem; }
+.welcome-hero p:last-child { font-size: 1.15rem; max-width: 52ch; margin: 0 auto 1.5rem; }
+.posture .welcome-points { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem; text-align: center; }
+.posture .welcome-points li { margin: 0; }
+.welcome-point-emoji { display: block; font-size: 2.4rem; }
+.welcome-points b { display: block; color: var(--accent); margin: 0.3rem 0; }
+.welcome-points small { color: var(--muted); font-size: 0.95rem; }
+.step-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.step-note { color: var(--muted); font-size: 0.95rem; }
+.step-dots { display: flex; gap: 0.4rem; justify-content: center; margin-top: 1.25rem; }
+.step-dots[hidden] { display: none; }
+.step-dots i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--border); }
+.step-dots i.on { background: var(--accent); }
+
 kbd {
   font: 0.95em ui-monospace, Menlo, Consolas, monospace;
   padding: 0 0.35rem;
