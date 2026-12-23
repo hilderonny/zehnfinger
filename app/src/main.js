@@ -17,7 +17,7 @@ import { highlightKey, renderKeyboard } from './keyboard-view.js';
 import { renderAdaptiveTile } from './lesson-overview-view.js';
 import { renderResult } from './result-view.js';
 import { planetName, renderCrumbs, renderPlanet, renderPlanetHead, renderStarMap, renderSystem, renderSystemHead } from './star-map-view.js';
-import { isSinglePlanetWorld, newlyOpened, planetOf } from './star-map.js';
+import { isSinglePlanetWorld, newlyOpened, planetOf, worldPlanet } from './star-map.js';
 import { earnedBadgeIds, formatCount, reachableStars, resultPraise } from './rewards.js';
 import { breakDue, createBreakTimer, noteActivity } from './break-timer.js';
 import { renderBadges } from './badges-view.js';
@@ -101,11 +101,11 @@ function showOverview() {
   showScreen('lessons');
 }
 
-/** A world: its star system, or for world 1 directly its single planet. @param {number} index */
+/** A world: its star system, or directly its single planet (0064). @param {number} index */
 function showWorld(index) {
   worldIndex = index;
   if (isSinglePlanetWorld(index)) {
-    showPlanet(WORLDS[index].id);
+    showPlanet(worldPlanet(index));
     return;
   }
   renderSystemHead(byId('world-title'), byId('world-summary'), index, progress);
@@ -115,7 +115,7 @@ function showWorld(index) {
   showScreen('world');
 }
 
-/** @param {string} id lesson id, or world id of a single-planet world */
+/** @param {string} id lesson id, or world id of a merged world */
 function showPlanet(id) {
   planetId = id;
   const exercise = EXERCISES.find((e) => planetOf(e) === id) ?? EXERCISES[0];
@@ -133,7 +133,7 @@ function showPlanet(id) {
   showScreen('planet');
 }
 
-/** Back from a planet: to its system, for world 1 to the map. */
+/** Back from a planet: to its system, for a single-planet world to the map. */
 function leavePlanet() {
   if (isSinglePlanetWorld(worldIndex)) showOverview();
   else showWorld(worldIndex);

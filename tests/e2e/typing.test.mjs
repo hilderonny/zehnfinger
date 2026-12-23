@@ -470,7 +470,6 @@ test('a version 1 file with l01–l05 opens gh-move-1 with the card; „Los geht
   await importProgress(page, progressFile({}, 5));
   assert.equal(await page.isEnabled('[data-world="w2"]'), true);
   await page.click('[data-world="w2"]');
-  await page.click('[data-lesson="gh"]');
   assert.equal(await page.isEnabled('[data-exercise="gh-move-1"]'), true);
   await page.click('[data-exercise="gh-move-1"]');
   assert.equal(await page.isVisible('#intro'), true);
@@ -517,7 +516,6 @@ test('ghost fingers: Vormachen on a move exercise, a key stops it, „Zeig’s m
   await page.keyboard.press('Escape');
   await importProgress(page, progressFile({}, 5));
   await page.click('[data-world="w2"]');
-  await page.click('[data-lesson="gh"]');
   await page.click('[data-exercise="gh-move-1"]');
   assert.equal(await page.locator('#intro .ghost-finger').count(), 8);
   await page.waitForFunction(() => document.querySelector('#intro-keyboard')?.getAnimations({ subtree: true }).length);

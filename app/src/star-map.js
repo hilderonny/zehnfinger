@@ -38,16 +38,28 @@ export const FEATURES = ['rings', 'craters', 'moon', 'stripes'];
 export const SYSTEM_SUN = { x: -60, y: 300 };
 
 /**
- * World 1 has one exercise per lesson: the whole world is a single planet (0038).
+ * World 1 has one exercise per lesson: its lessons merge into one planet with the world id (0038).
  * @param {number} worldIndex
  */
-export const isSinglePlanetWorld = (worldIndex) => WORLDS[worldIndex].lessons.every((lesson) => lesson.exercises.length === 1);
+const isMergedWorld = (worldIndex) => WORLDS[worldIndex].lessons.every((lesson) => lesson.exercises.length === 1);
 
 /**
- * Planet id of an exercise: the lesson id, or the world id for a single-planet world.
+ * A world with one planet (merged, or a single lesson) skips its star system (0064).
+ * @param {number} worldIndex
+ */
+export const isSinglePlanetWorld = (worldIndex) => WORLDS[worldIndex].lessons.length === 1 || isMergedWorld(worldIndex);
+
+/**
+ * Planet id of an exercise: the lesson id, or the world id for a merged world.
  * @param {import('./lessons.js').Exercise} exercise
  */
-export const planetOf = (exercise) => (isSinglePlanetWorld(exercise.worldIndex) ? WORLDS[exercise.worldIndex].id : exercise.lessonId);
+export const planetOf = (exercise) => (isMergedWorld(exercise.worldIndex) ? WORLDS[exercise.worldIndex].id : exercise.lessonId);
+
+/**
+ * The only planet of a single-planet world.
+ * @param {number} worldIndex
+ */
+export const worldPlanet = (worldIndex) => (isMergedWorld(worldIndex) ? WORLDS[worldIndex].id : WORLDS[worldIndex].lessons[0].id);
 
 /**
  * Exercise indices of a planet, in course order.

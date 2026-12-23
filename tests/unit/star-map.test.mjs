@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FEATURES, LABEL, MAP_SIZE, PLANET_COLORS, PLANET_SIZE, SUN_COLORS, SYSTEM_SIZE,
-  mapNodes, mapScene, newlyOpened, pathD, planetExercises, planetLook, planetNodes, planetOf, planetScene, systemNodes, systemScene,
+  isSinglePlanetWorld, mapNodes, mapScene, newlyOpened, pathD, planetExercises, planetLook, planetNodes, planetOf, planetScene, systemNodes, systemScene, worldPlanet,
 } from '../../app/src/star-map.js';
 import { EXERCISES, WORLDS } from '../../app/src/lessons.js';
 import { emptyProgress, recordResult } from '../../app/src/progress.js';
@@ -68,6 +68,12 @@ test('world 1 is one planet with 7 stations; other planets are lessons', () => {
   assert.equal(planetOf(EXERCISES[7]), 'gh');
 });
 
+test('worlds with one planet skip their star system (0064)', () => {
+  assert.deepEqual(WORLDS.map((_, i) => isSinglePlanetWorld(i)), [true, true, false, false, false, false]);
+  assert.equal(worldPlanet(0), 'w1');
+  assert.equal(worldPlanet(1), 'gh');
+});
+
 test('empty progress: world 1 and fj open and current, the rest locked', () => {
   const progress = emptyProgress();
   const map = mapScene(progress);
@@ -112,5 +118,5 @@ test('newlyOpened: nothing, a new lesson, a new world with its first lesson', ()
   const beforeRu = passFirst(emptyProgress(), 7 + 5 + 4);
   assert.deepEqual(newlyOpened(beforeRu, passFirst(beforeRu, 17)), { lessonId: 'ru' });
   const beforeGh = passFirst(emptyProgress(), 6);
-  assert.deepEqual(newlyOpened(beforeGh, passFirst(beforeGh, 7)), { worldIndex: 1, lessonId: 'gh' });
+  assert.deepEqual(newlyOpened(beforeGh, passFirst(beforeGh, 7)), { worldIndex: 1 });
 });

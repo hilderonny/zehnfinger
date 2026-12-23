@@ -10,6 +10,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M15b | Practice weak key sequences (0059) | [M15b-weak-sequences](../plans/M15b-weak-sequences.md) | done |
 | M16 | Welcome page at the first start (0061) | [M16-welcome](../plans/M16-welcome.md) | done |
 | M17 | Combo points: multiplier, points total, record per exercise, „Durchgezogen“ (0062) | [M17-combo-points](../plans/M17-combo-points.md) | done |
+| W2 | World 2 opens its single planet directly, without a star system (0064) | – | done |
 | M18 | Spend the points total (needs M17); open: rocket skins or colours, points badges (10,000/100,000), new planets | – | idea |
 | LL | Lessons learned (agenda: `docs/lessons-learned.md`) | – | idea |
 

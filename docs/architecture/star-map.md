@@ -9,7 +9,7 @@ Decisions 0038 (look, levels) and 0039 (details). Plan and approved mockups: `pl
 | Sternensystem | `world`, `#world-scene` | lesson = planet | `[data-lesson="ei"]` |
 | Planet | `planet`, `#planet-scene` | exercise = station (Zeigen first) | `.stage[data-exercise]`, `.stage.intro[data-intro]` |
 
-A planet id is a lesson id, or `w1` for world 1, whose exercises form one planet (`isSinglePlanetWorld`, `planetOf`). The map opens that planet directly; its back button goes to the map.
+A planet id is a lesson id, or `w1` for world 1, whose exercises form one planet (`planetOf`). A world with one planet (world 1, or one lesson like world 2, 0064) skips its system: the map opens `worldPlanet` directly; its back button goes to the map (`isSinglePlanetWorld`).
 
 ## Modules
 - `star-map.js` (pure): scene sizes (`MAP_SIZE` 1000 × 560, `SYSTEM_SIZE`, `PLANET_SIZE` 1000 × 620), `LABEL` room for labels, node layouts, `pathD`, palettes, `planetLook` (colours, feature, radius), states per level (`locked`/`open`/`done`, `current` = first open, not done), `newlyOpened(before, after)`.
