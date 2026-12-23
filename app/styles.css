@@ -88,7 +88,21 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .char.error { color: var(--error); }
 .char.current.error { border-bottom-color: var(--error); }
 
-.stats { margin: 1rem 0 0; color: var(--muted); }
+.stats { margin: 1rem 0 0; color: var(--muted); display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+/* Combo points (decision 0062) */
+.combo { display: inline-flex; }
+.combo svg { width: 2.6rem; height: 2.6rem; }
+.combo circle { fill: none; stroke-width: 4; }
+.combo .ring-bg { stroke: var(--border); }
+.combo .ring { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.2s; }
+.combo text { fill: var(--text); font: 700 13px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.run-points { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.stars-left { color: var(--text); }
+.stars-left b { color: var(--accent); }
+.nudge { margin: 0.75rem 0 0; padding: 0.5rem 0.9rem; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0.4rem; color: var(--text); }
+.points-total { display: inline-flex; align-items: center; padding: 0.35rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-weight: 700; color: var(--accent); }
+.points-total[hidden] { display: none; }
+.result-points { font-size: 1.6rem; font-weight: 800; color: var(--accent); margin: 0.5rem 0; }
 
 /* Screens: body[data-screen] shows one of them; the posture hint hides all. */
 body:not([data-screen="lessons"]) .screen-lessons,

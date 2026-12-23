@@ -9,7 +9,7 @@ Ein Lernprogramm für das Zehnfinger-Tastschreiben für Kinder und Schüler. Es 
 - Spiel „Meteoritenschauer“: fallende Wörter abtippen, bevor sie landen
 - Spiel „Raketenrennen“: gegen die Geisterrakete des eigenen Rekords tippen
 - Wissenstexte nach dem Kurs: 30 kurze Sachtexte abtippen und in „Das weiß ich jetzt“ sammeln
-- Sterne, Abzeichen, Meisterung 🏆 und eine Urkunde zum Ausdrucken – fair, ohne Tagesziele oder Zwang
+- Sterne, Punkte mit Multiplikator fürs Durchziehen, Abzeichen, Meisterung 🏆 und eine Urkunde zum Ausdrucken – fair, ohne Tagesziele oder Zwang
 - Speicherstand exportieren und auf einem anderen Gerät importieren
 - Keine Anmeldung, keine Werbung, kein Tracking
 

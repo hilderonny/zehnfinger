@@ -30,6 +30,19 @@ export function starsFor({ accuracy, speed }) {
   return 1;
 }
 
+/**
+ * Stars still reachable while typing when the rest of the text has no error; speed is ignored (decision 0062).
+ * @param {number} textLength
+ * @param {number} errorCount
+ * @returns {0|1|2|3}
+ */
+export function reachableStars(textLength, errorCount) {
+  return starsFor({ accuracy: textLength / (textLength + errorCount), speed: STAR_SPEED });
+}
+
+/** Finished typing runs with at least one error (decision 0062). @param {Progress} progress */
+const finishedWithErrors = (progress) => progress.finishedWithErrors ?? 0;
+
 /** @param {Progress} progress @returns {LessonProgress[]} */
 const lessonsOf = (progress) => Object.values(progress.exercises);
 
@@ -103,6 +116,9 @@ export const BADGES = [
   { id: 'persevere-1', icon: '💪', name: 'Drangeblieben', howTo: 'Mach eine Übung fehlerfrei, nachdem du dort Fehler hattest.', target: 1, count: persevered },
   { id: 'persevere-5', icon: '🧗', name: 'Nicht aufgegeben', howTo: 'Schaffe das in 5 Übungen.', target: 5, count: persevered },
   { id: 'persevere-10', icon: '🛡️', name: 'Eiserner Wille', howTo: 'Schaffe das in 10 Übungen.', target: 10, count: persevered },
+  { id: 'through-10', icon: '🏁', name: 'Durchgezogen', howTo: 'Beende 10 Übungen, auch wenn dir Fehler passiert sind.', target: 10, count: finishedWithErrors },
+  { id: 'through-50', icon: '🔥', name: 'Durchhalter', howTo: 'Beende 50 Übungen, auch wenn dir Fehler passiert sind.', target: 50, count: finishedWithErrors },
+  { id: 'through-100', icon: '🦾', name: 'Unaufhaltsam', howTo: 'Beende 100 Übungen, auch wenn dir Fehler passiert sind.', target: 100, count: finishedWithErrors },
 ];
 
 /** Progress towards a badge, capped at its target (assumption 0045). @param {Badge} badge @param {Progress} progress */

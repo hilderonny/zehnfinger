@@ -23,14 +23,16 @@ export const MASTER_SPEED = 60;
  * @property {boolean} everFailed An attempt had accuracy below UNLOCK_ACCURACY.
  * @property {number} stars Best star count of one attempt, 0..3 (decision 0024).
  * @property {number} masterRuns Meister-Läufe so far, 0..MASTER_RUNS (decision 0047).
+ * @property {number} [bestPoints] Points record of one run (decision 0062); missing before M17.
  */
 
 /**
  * @typedef {{version: 2, totalKeystrokes: number, exercises: Record<string, LessonProgress>,
  *   keys: import('./key-stats.js').KeyStats, games: Games, knowledge: string[],
- *   diagnosis: import('./key-diagnosis.js').Diagnosis}} Progress
+ *   diagnosis: import('./key-diagnosis.js').Diagnosis, points?: number, finishedWithErrors?: number}} Progress
  * knowledge: ids of collected Wissenstexte in collection order (decision 0049).
  * diagnosis: timing, confusions and key pairs for „Statistik“ (decision 0057); missing in a file reads as empty.
+ * points: points total; finishedWithErrors: finished typing runs with at least one error (decision 0062); missing = 0.
  */
 
 /** Personal records of the small games (decision 0040); a game appears after its first round. */
@@ -67,10 +69,10 @@ export function emptyProgress() {
 /**
  * @param {Progress} progress
  * @param {string} exerciseId
- * @param {{accuracy: number, speed: number, textLength: number, errorCount: number}} result
+ * @param {{accuracy: number, speed: number, textLength: number, errorCount: number, points?: number}} result
  * @returns {Progress}
  */
-export function recordResult(progress, exerciseId, { accuracy, speed, textLength, errorCount }) {
+export function recordResult(progress, exerciseId, { accuracy, speed, textLength, errorCount, points }) {
   const previous = progress.exercises[exerciseId];
   const attempts = (previous?.attempts ?? 0) + 1;
   /** @type {LessonProgress} */
@@ -84,6 +86,7 @@ export function recordResult(progress, exerciseId, { accuracy, speed, textLength
     stars: Math.max(previous?.stars ?? 0, starsFor({ accuracy, speed })),
     masterRuns: Math.min(MASTER_RUNS, (previous?.masterRuns ?? 0) + (isMasterRun({ speed, errorCount }) ? 1 : 0)),
   };
+  if (points !== undefined || previous?.bestPoints !== undefined) lesson.bestPoints = Math.max(previous?.bestPoints ?? 0, points ?? 0);
   return {
     ...progress,
     totalKeystrokes: progress.totalKeystrokes + textLength,
@@ -112,6 +115,21 @@ export function recordKeyStats(progress, text, errorPositions, strokes) {
  */
 export function recordPractice(progress, textLength) {
   return { ...progress, totalKeystrokes: progress.totalKeystrokes + textLength };
+}
+
+/**
+ * Points of a finished typing run of any kind go to the total; a run with errors counts for „Durchgezogen“ (decision 0062).
+ * @param {Progress} progress
+ * @param {number} points
+ * @param {boolean} hadErrors
+ * @returns {Progress}
+ */
+export function recordPoints(progress, points, hadErrors) {
+  return {
+    ...progress,
+    points: (progress.points ?? 0) + points,
+    finishedWithErrors: (progress.finishedWithErrors ?? 0) + (hadErrors ? 1 : 0),
+  };
 }
 
 /**
@@ -248,7 +266,8 @@ function readLesson(value) {
     && isCount(lesson.lastErrorCount)
     && typeof lesson.everFailed === 'boolean'
     && (lesson.stars === undefined || (isCount(lesson.stars) && /** @type {number} */ (lesson.stars) <= 3))
-    && (lesson.masterRuns === undefined || (isCount(lesson.masterRuns) && /** @type {number} */ (lesson.masterRuns) <= MASTER_RUNS));
+    && (lesson.masterRuns === undefined || (isCount(lesson.masterRuns) && /** @type {number} */ (lesson.masterRuns) <= MASTER_RUNS))
+    && (lesson.bestPoints === undefined || isCount(lesson.bestPoints));
   if (!valid) return null;
   const entry = /** @type {LessonProgress} */ (lesson);
   return {
@@ -404,6 +423,22 @@ function readKnowledge(value) {
 }
 
 /**
+ * Optional counters of a stored object (decision 0062): kept when present, null if any is not a count.
+ * @param {Record<string, unknown>} data
+ * @param {string[]} names
+ * @returns {Record<string, number>|null}
+ */
+function optionalCounts(data, names) {
+  /** @type {Record<string, number>} */ const result = {};
+  for (const name of names) {
+    if (data[name] === undefined) continue;
+    if (!isCount(data[name])) return null;
+    result[name] = /** @type {number} */ (data[name]);
+  }
+  return result;
+}
+
+/**
  * Reads stored or imported progress; version 1 is migrated. Null if it is invalid or of another version.
  * @param {string|null} json
  * @returns {Progress|null}
@@ -418,8 +453,9 @@ export function readProgress(json) {
       const games = readGames(data.games);
       const knowledge = readKnowledge(data.knowledge);
       const diagnosis = readDiagnosis(data.diagnosis);
-      return entries && keys && games && knowledge && diagnosis
-        && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys, games, knowledge, diagnosis };
+      const counters = optionalCounts(data, ['points', 'finishedWithErrors']);
+      return entries && keys && games && knowledge && diagnosis && counters
+        && { version: 2, totalKeystrokes: data.totalKeystrokes, exercises: Object.fromEntries(entries), keys, games, knowledge, diagnosis, ...counters };
     }
     if (data.version !== 1) return null;
     const entries = readEntries(data.lessons, (id) => Object.hasOwn(V1_MIGRATION, id));

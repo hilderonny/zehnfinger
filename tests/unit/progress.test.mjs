@@ -256,3 +256,18 @@ test('collected Wissenstexte: default, reading, no duplicates, unknown ids kept 
   assert.equal(collectedCount(withUnknown), 2);
   assert.deepEqual(readProgress(serializeProgress(withUnknown)), withUnknown);
 });
+
+test('points: total and runs with errors are summed, bestPoints keeps the maximum, old saves read (0062)', async () => {
+  const { recordPoints } = await import('../../app/src/progress.js');
+  let progress = recordPoints(emptyProgress(), 300, false);
+  progress = recordPoints(progress, 200, true);
+  assert.equal(progress.points, 500);
+  assert.equal(progress.finishedWithErrors, 1);
+  progress = recordResult(progress, 'fj', { ...result(0.95, 4), points: 900 });
+  progress = recordResult(progress, 'fj', { ...result(0.95, 4), points: 400 });
+  assert.equal(progress.exercises.fj.bestPoints, 900);
+  assert.deepEqual(readProgress(JSON.stringify(progress)), progress);
+  const old = readProgress(JSON.stringify({ ...emptyProgress(), points: undefined }));
+  assert.equal(old?.points, undefined);
+  assert.equal(readProgress(JSON.stringify({ ...emptyProgress(), points: -1 })), null);
+});

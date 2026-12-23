@@ -21,15 +21,15 @@ test('starsFor: 90 % for one star, 95/98 % with minimum speed for two/three', ()
 });
 
 test('every badge has id, icon, name and how-to; none is earned with empty progress', () => {
-  assert.equal(BADGES.length, 31);
-  assert.equal(new Set(BADGES.map((b) => b.id)).size, 31);
+  assert.equal(BADGES.length, 34);
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, 34);
   for (const badge of BADGES) assert.ok(badge.icon && badge.name && badge.howTo, badge.id);
   assert.deepEqual(earnedBadgeIds(emptyProgress()), []);
 });
 
-test('every badge is earned by a finished course with perseverance in every exercise', () => {
+test('every badge is earned by a finished course with perseverance in every exercise and 100 runs finished with errors', () => {
   const exercises = Object.fromEntries(EXERCISES.map((l) => [l.id, lesson({ bestAccuracy: 1, bestSpeed: 160, perfectAtAttempt: 2, stars: 3, masterRuns: 5 })]));
-  const progress = { ...emptyProgress(), totalKeystrokes: 50000, exercises, knowledge: KNOWLEDGE_TEXTS.map((t) => t.id) };
+  const progress = { ...emptyProgress(), totalKeystrokes: 50000, exercises, knowledge: KNOWLEDGE_TEXTS.map((t) => t.id), finishedWithErrors: 100 };
   assert.deepEqual(earnedBadgeIds(progress), BADGES.map((b) => b.id));
 });
 
@@ -165,4 +165,17 @@ test('badge progress counts towards the target, capped and with separators (assu
 test('keystroke total line uses German thousands separators', () => {
   assert.equal(keystrokeTotalText(0), 'Bisher getippt: 0 Anschläge');
   assert.equal(keystrokeTotalText(12345), 'Bisher getippt: 12.345 Anschläge');
+});
+
+test('reachableStars ignores speed; „Durchgezogen“ counts finished runs with errors (0062)', async () => {
+  const { reachableStars, badgeProgress } = await import('../../app/src/rewards.js');
+  const { emptyProgress } = await import('../../app/src/progress.js');
+  assert.equal(reachableStars(80, 0), 3);
+  assert.equal(reachableStars(80, 1), 3);
+  assert.equal(reachableStars(80, 3), 2);
+  assert.equal(reachableStars(80, 9), 0);
+  const badge = BADGES.find((b) => b.id === 'through-10');
+  assert.ok(badge);
+  assert.equal(badgeProgress(badge, { ...emptyProgress(), finishedWithErrors: 10 }).earned, true);
+  assert.equal(badgeProgress(badge, emptyProgress()).current, 0);
 });

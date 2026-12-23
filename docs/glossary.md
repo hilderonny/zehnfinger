@@ -69,3 +69,7 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Bewegung (Diagnose) | `Movement`, `MOVEMENTS`, `movementsOf` | Bewegungen | Kind of pair: target row, same finger twice, change of hand; plus Großbuchstaben. Distinct from the stage Bewegung. |
 | Übungsziel | `Target`, `practiceTargets` | Schwachstellen üben: ft e ↓ untere Reihe | Key, key pair or movement practised by „Schwachstellen üben“ (0059). |
 | Verwechslung | `KeyTiming.wrong`, `topConfusions` | Oft stattdessen gedrückt | Key pressed instead of the right one (first wrong key per position). |
+| Punkte | `combo.points`, `progress.points`, `bestPoints` | ✦ 12.340 · +3.180 Punkte · Neuer Punkterekord! | Points of a typing run and their total (0062). |
+| Multiplikator | `comboOf`, `MULTIPLIERS` | ×1 … ×8 | Factor on points; 10 correct in a row raise it, an error lowers it. |
+| Serie | `combo.run`, `bestRun` | Längste Serie | Correct characters in a row inside one run (not a daily streak). |
+| Durchgezogen | `through-10/50/100`, `finishedWithErrors` | Durchgezogen / Durchhalter / Unaufhaltsam | Finished typing runs with at least one error. |

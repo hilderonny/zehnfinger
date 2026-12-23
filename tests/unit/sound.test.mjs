@@ -9,7 +9,7 @@ test('sound is on unless switched off', () => {
 });
 
 test('tones are short: each note ≤ 0.2 s, each tone ≤ 0.6 s', () => {
-  assert.deepEqual(Object.keys(TONES).sort(), ['error', 'fail', 'pass']);
+  assert.deepEqual(Object.keys(TONES).sort(), ['combo', 'error', 'fail', 'pass']);
   for (const [name, notes] of Object.entries(TONES)) {
     assert.ok(notes.length > 0, name);
     assert.ok(notes.every((note) => note.duration > 0 && note.duration <= 0.2 && note.frequency > 0), name);

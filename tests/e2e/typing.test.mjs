@@ -340,12 +340,12 @@ test('fj gives stars on the result page and the stage button', async () => {
   await context.close();
 });
 
-test('showcase lists 31 badges and marks the earned ones', async () => {
+test('showcase lists 34 badges and marks the earned ones', async () => {
   const { context, page, errors } = await open();
   await skipIntro(page);
   await importProgress(page, progressFile({ perfectAtAttempt: 2 }, 5));
   await page.click('#badges-open');
-  assert.equal(await page.locator('.badge').count(), 31);
+  assert.equal(await page.locator('.badge').count(), 34);
   assert.equal(await page.textContent('#badges-total'), 'Bisher getippt: 1.500 Anschläge');
   const earned = await page.locator('.badge.earned').evaluateAll((els) => els.map((el) => /** @type {HTMLElement} */ (el).dataset.badge));
   assert.deepEqual(earned, ['home-row', 'perfect', 'three-stars', 'three-stars-5', 'speed-60', 'keys-1000', 'persevere-1', 'persevere-5']);
@@ -768,6 +768,30 @@ test('practice targets: a weak pair shows on the tile and the Statistik button s
   assert.match(await page.textContent('#text') ?? '', /dk/);
   await typeExercise(page);
   assert.equal(await page.textContent('#result-message'), 'Geübt: dk');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('combo points: ring, stars left and nudge after an error; points on the result and in the header after reload (0062)', async () => {
+  const { context, page, errors } = await open();
+  await skipIntro(page);
+  assert.equal(await page.isVisible('#points-total'), false);
+  await startFj(page);
+  assert.equal(await page.textContent('#combo-text'), '×1');
+  assert.equal(await page.isVisible('#nudge'), false);
+  await page.keyboard.press('x');
+  assert.equal(await page.isVisible('#nudge'), true);
+  assert.match(await page.textContent('#stars-left') ?? '', /^Noch ★+ möglich$/);
+  const text = (await page.textContent('#text')) ?? '';
+  for (const char of text.slice(0, 10)) await typeChar(page, char);
+  assert.equal(await page.textContent('#combo-text'), '×2');
+  assert.equal(await page.isVisible('#nudge'), false);
+  assert.equal(await page.textContent('#run-points'), '100 Punkte');
+  for (const char of text.slice(10)) await typeChar(page, char);
+  const points = (await page.textContent('#result-points')) ?? '';
+  assert.match(points, /^\+[\d.]+ Punkte$/);
+  await page.reload();
+  assert.equal(await page.textContent('#points-total'), `✦ ${points.slice(1, -' Punkte'.length)}`);
   assert.deepEqual(errors, []);
   await context.close();
 });

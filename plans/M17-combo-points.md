@@ -44,6 +44,6 @@
 `docs/spec.md` (Belohnungen: Punkte, Multiplikator, Durchgezogen), `docs/glossary.md` (Punkte ↔ `points`, Multiplikator ↔ `combo`, Serie ↔ `run`, Durchgezogen ↔ `through-*`), `docs/architecture/overview.md` (`combo.js`, progress fields), `docs/status.md`, assumptions as one `assumption` decision.
 
 ## 6. Acceptance
-- [ ] `npm run check` green
-- [ ] Checked in the running app, light and dark, against the mockups
-- [ ] Docs and `docs/status.md` updated in the same commit
+- [x] `npm run check` green
+- [x] Checked in the running app, light and dark, against the mockups
+- [x] Docs and `docs/status.md` updated in the same commit

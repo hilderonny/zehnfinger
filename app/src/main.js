@@ -4,7 +4,8 @@ import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.
 import { createSession, pressKey } from './typing-session.js';
 import { generateExercise, generateTargetExercise } from './text-generator.js';
 import { scoreSession } from './scoring.js';
-import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordKnowledge, recordPractice, recordRaceTime, recordResult, worldUnlocked } from './progress.js';
+import { PRAISED_RUN, comboOf } from './combo.js';
+import { UNLOCK_ACCURACY, doneIndex, emptyProgress, recordGameRecord, recordKeyStats, recordKnowledge, recordPoints, recordPractice, recordRaceTime, recordResult, worldUnlocked } from './progress.js';
 import { practiceChars } from './key-stats.js';
 import { practiceTargets, targetChip } from './key-diagnosis.js';
 import { loadPostureSeen, loadProgress, loadSound, savePostureSeen, saveProgress, saveSound } from './storage.js';
@@ -17,7 +18,7 @@ import { renderAdaptiveTile } from './lesson-overview-view.js';
 import { renderResult } from './result-view.js';
 import { planetName, renderCrumbs, renderPlanet, renderPlanetHead, renderStarMap, renderSystem, renderSystemHead } from './star-map-view.js';
 import { isSinglePlanetWorld, newlyOpened, planetOf } from './star-map.js';
-import { earnedBadgeIds, resultPraise } from './rewards.js';
+import { earnedBadgeIds, formatCount, reachableStars, resultPraise } from './rewards.js';
 import { breakDue, createBreakTimer, noteActivity } from './break-timer.js';
 import { renderBadges } from './badges-view.js';
 import { closeKeyPopup, renderDiagnosis } from './diagnosis-view.js';
@@ -51,9 +52,23 @@ let planetId = 'w1';
 /** What the last result opened; the rocket flies there once on the next view of the map or system (0038). Never stored. */
 /** @type {{worldIndex?: number, lessonId?: string}} */ let flight = {};
 let session = createSession('');
+let combo = comboOf('', []);
 let breakTimer = createBreakTimer(performance.now());
 const ghosts = mountGhostFingers(keyboardElement);
 /** @type {AbortController|null} */ let demo = null;
+
+/** Saves progress and shows its points total in the header (decision 0062). */
+function storeProgress() {
+  saveProgress(progress);
+  renderPointsTotal();
+}
+
+function renderPointsTotal() {
+  const total = byId('points-total');
+  const points = progress.points ?? 0;
+  total.textContent = `✦ ${formatCount(points)}`;
+  total.hidden = points === 0;
+}
 
 /** @returns {Screen} */
 const screen = () => /** @type {Screen} */ (document.body.dataset.screen);
@@ -204,6 +219,8 @@ function startAdaptive() {
  */
 function openExercise(text, title, stageHintText) {
   session = createSession(text);
+  combo = comboOf('', []);
+  byId('nudge').hidden = true;
   byId('exercise-title').textContent = title;
   const stageHint = byId('stage-hint');
   stageHint.textContent = stageHintText;
@@ -264,21 +281,44 @@ function renderExercise() {
     }),
   );
   errorsElement.textContent = String(session.errorCount);
+  renderCombo();
   const next = session.done ? undefined : session.text[session.position];
   highlightKey(keyboardElement, next === undefined ? [] : keysForChar(next));
   hintElement.textContent = next === undefined ? '' : keyHint(next);
 }
 
+/** Multiplier ring, run points and the stars still reachable (decision 0062). */
+function renderCombo() {
+  combo = comboOf(session.text, session.strokes);
+  byId('combo-ring').setAttribute('stroke-dashoffset', String(Math.round(100 * (1 - combo.fill))));
+  byId('combo-text').textContent = `×${combo.multiplier}`;
+  byId('combo').setAttribute('aria-label', `Multiplikator ×${combo.multiplier}`);
+  byId('run-points').textContent = `${formatCount(combo.points)} Punkte`;
+  const starsLeft = byId('stars-left');
+  const stars = current.kind === 'course' && session.errorCount > 0 ? reachableStars(session.text.length, session.errorCount) : 0;
+  starsLeft.hidden = stars === 0;
+  const mark = document.createElement('b');
+  mark.textContent = '★'.repeat(stars);
+  starsLeft.replaceChildren('Noch ', mark, ' möglich');
+}
+
 function finishExercise() {
   const score = scoreSession(session);
   const badgesBefore = earnedBadgeIds(progress);
+  const bestPointsBefore = current.kind === 'course' ? progress.exercises[EXERCISES[current.index].id]?.bestPoints ?? 0 : 0;
+  /** @type {import('./result-view.js').RunPoints} */
+  const runPoints = {
+    points: combo.points,
+    record: bestPointsBefore > 0 && combo.points > bestPointsBefore,
+    bestRun: session.errorCount > 0 && combo.bestRun >= PRAISED_RUN ? combo.bestRun : null,
+  };
   /** @type {ReturnType<typeof resultPraise>|null} */ let praise = null;
   let newlyCollected = false;
   if (current.kind === 'course') {
     const exerciseId = EXERCISES[current.index].id;
     praise = resultPraise(progress.exercises[exerciseId], { ...score, errorCount: session.errorCount });
     const before = progress;
-    progress = recordResult(progress, exerciseId, { ...score, textLength: session.text.length, errorCount: session.errorCount });
+    progress = recordResult(progress, exerciseId, { ...score, textLength: session.text.length, errorCount: session.errorCount, points: combo.points });
     flight = { ...flight, ...newlyOpened(before, progress) };
   } else {
     // Adaptive runs and Wissenstexte add only keystrokes and key statistics (decisions 0026, 0049).
@@ -290,12 +330,14 @@ function finishExercise() {
     }
   }
   progress = recordKeyStats(progress, session.text, session.errorPositions, session.strokes);
-  saveProgress(progress);
+  progress = recordPoints(progress, combo.points, session.errorCount > 0);
+  storeProgress();
+  byId('nudge').hidden = true;
   const newBadges = earnedBadgeIds(progress).filter((id) => !badgesBefore.includes(id));
   const now = performance.now();
   const showBreak = breakDue(breakTimer, now);
   if (showBreak) breakTimer = createBreakTimer(now);
-  renderResult(score, current, progress, praise, newBadges, showBreak, newlyCollected);
+  renderResult(score, current, progress, praise, newBadges, showBreak, newlyCollected, runPoints);
   playTone(score.accuracy >= UNLOCK_ACCURACY ? 'pass' : 'fail');
   showScreen('result');
 }
@@ -389,7 +431,7 @@ function finishGame(state) {
   if (text) progress = recordKeyStats(progress, text, errors);
   const recorded = recordGameRecord(progress, 'meteor', state.points);
   progress = recorded.progress;
-  saveProgress(progress);
+  storeProgress();
   const now = performance.now();
   const showBreak = breakDue(breakTimer, now);
   if (showBreak) breakTimer = createBreakTimer(now);
@@ -447,7 +489,7 @@ function finishRace(state) {
   progress = recordKeyStats(progress, state.text, state.errors);
   const recorded = recordRaceTime(progress, ms, state.times);
   progress = recorded.progress;
-  saveProgress(progress);
+  storeProgress();
   const now = performance.now();
   const showBreak = breakDue(breakTimer, now);
   if (showBreak) breakTimer = createBreakTimer(now);
@@ -531,8 +573,14 @@ document.addEventListener('keydown', (event) => {
   stopDemo();
   const step = pressKey(session, event.key, event.timeStamp);
   session = step.session;
+  const raisesBefore = combo.raises;
   if (!step.correct) playTone('error');
   renderExercise();
+  if (!step.correct && session.errorCount === 1) byId('nudge').hidden = false;
+  if (combo.raises > raisesBefore) {
+    playTone('combo');
+    byId('nudge').hidden = true;
+  }
   if (session.done) finishExercise();
 });
 
@@ -610,14 +658,14 @@ byId('reset-save').addEventListener('click', () => exportProgress(progress));
 byId('reset-cancel').addEventListener('click', () => resetDialog.close());
 byId('reset-confirm-button').addEventListener('click', () => {
   progress = emptyProgress();
-  saveProgress(progress);
+  storeProgress();
   resetDialog.close();
   settingsDialog.close();
   showOverview();
 });
 initSaveState(() => progress, (imported) => {
   progress = imported;
-  saveProgress(progress);
+  storeProgress();
   if (screen() === 'lessons') showOverview();
   if (screen() === 'world') showWorld(worldIndex);
   if (screen() === 'planet') showPlanet(planetId);
@@ -690,6 +738,7 @@ byId('posture-open').addEventListener('click', (event) => {
   /** @type {HTMLElement} */ (event.currentTarget).blur();
 });
 
+renderPointsTotal();
 if (!loadPostureSeen()) openWelcome();
 showOverview();
 

@@ -2,7 +2,7 @@
 import { EXERCISES } from './lessons.js';
 import { targetName } from './key-diagnosis.js';
 import { MASTER_RUNS, MASTER_SPEED, UNLOCK_ACCURACY, isUnlocked } from './progress.js';
-import { BADGES, starText } from './rewards.js';
+import { BADGES, formatCount, starText } from './rewards.js';
 import { percent } from './lesson-overview-view.js';
 import { KNOWLEDGE_BY_ID } from './knowledge-texts.js';
 import { collectedText } from './knowledge-view.js';
@@ -12,6 +12,9 @@ const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 /** @typedef {{kind: 'course', index: number} | {kind: 'adaptive', targets: import('./key-diagnosis.js').Target[]} | {kind: 'knowledge', id: string}} Run */
 
+/** Points of a run (decision 0062): bestRun is set when the run had errors and a long run of correct characters. */
+/** @typedef {{points: number, record: boolean, bestRun: number|null}} RunPoints */
+
 /**
  * @param {{accuracy: number, speed: number}} score
  * @param {Run} run
@@ -19,15 +22,17 @@ const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
  * @param {ReturnType<typeof import('./rewards.js').resultPraise>|null} praise null for an adaptive or knowledge run
  * @param {string[]} newBadgeIds badges earned by this attempt
  * @param {boolean} showBreak
- * @param {boolean} [newlyCollected] a knowledge run put its text into the collection (decision 0049)
+ * @param {boolean} newlyCollected a knowledge run put its text into the collection (decision 0049)
+ * @param {RunPoints} runPoints
  */
-export function renderResult(score, run, progress, praise, newBadgeIds, showBreak, newlyCollected = false) {
+export function renderResult(score, run, progress, praise, newBadgeIds, showBreak, newlyCollected, runPoints) {
   const stars = byId('result-stars');
   stars.textContent = praise ? starText(praise.stars) : '';
   stars.hidden = !praise;
   if (praise) stars.setAttribute('aria-label', `${praise.stars} von 3 Sternen`);
   byId('result-accuracy').textContent = `Genauigkeit: ${percent(score.accuracy)}`;
   byId('result-speed').textContent = `Tempo: ${score.speed} Anschläge/Min.`;
+  byId('result-points').textContent = `+${formatCount(runPoints.points)} Punkte`;
   const last = run.kind === 'course' && run.index === EXERCISES.length - 1;
   byId('result-title').textContent = praise?.mastered ? 'Gemeistert!' : 'Geschafft!';
   byId('result-message').textContent = run.kind === 'knowledge' ? knowledgeMessage(score.accuracy, run.id, newlyCollected)
@@ -42,6 +47,8 @@ export function renderResult(score, run, progress, praise, newBadgeIds, showBrea
   else if (praise?.masterRun) lines.push({ text: `🏆 Meister-Lauf ${praise.masterRun} von ${MASTER_RUNS}`, master: true });
   if (newlyCollected) lines.push({ text: collectedText(progress) });
   if (praise?.record) lines.push({ text: 'Neuer Rekord!' });
+  if (runPoints.record) lines.push({ text: 'Neuer Punkterekord!' });
+  if (runPoints.bestRun !== null) lines.push({ text: `Längste Serie: ${runPoints.bestRun} Zeichen am Stück richtig` });
   if (praise && praise.fewerErrors > 0) lines.push({ text: `${praise.fewerErrors} Fehler weniger als beim letzten Mal!` });
   for (const badge of BADGES.filter((b) => newBadgeIds.includes(b.id))) lines.push({ text: `${badge.icon} Neues Abzeichen: ${badge.name}` });
   if (praise && praise.masterHint !== null) {
