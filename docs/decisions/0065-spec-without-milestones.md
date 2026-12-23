@@ -1,6 +1,6 @@
 # 0065 – Spec describes the product, status.md the work
 
-- **Status:** accepted
+- **Status:** superseded by 0066
 - **Date:** 2026-12-23
 
 ## Context
