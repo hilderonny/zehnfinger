@@ -542,7 +542,7 @@ button.k-card:hover { background: var(--bg); }
 .k-meta { color: var(--muted); font-size: 0.9rem; }
 .text.knowledge { font-size: 1.35rem; line-height: 1.9; max-width: 900px; }
 
-/* „Meine Tasten“ (decision 0057, plans/M15-mockups): heat colours hsl(130→5 70% --heat-l). */
+/* „Statistik“ (decision 0057, plans/M15-mockups): heat colours hsl(130→5 70% --heat-l). */
 .keys { --heat-l: 78%; position: relative; display: grid; gap: 1rem; }
 :root[data-theme="dark"] .keys { --heat-l: 34%; }
 .keys-tip { background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--accent); border-radius: 0.75rem; padding: 0.8rem 1rem; }

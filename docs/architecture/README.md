@@ -10,4 +10,4 @@ Read this index, then only the topic file the task needs. One topic per file; ru
 | `meteor-game.md` | game „Meteoritenschauer“: rules module, scene, loop, keys, saving |
 | `race-game.md` | game „Raketenrennen“: text, ghost, clock, keys, saving |
 | `knowledge-texts.md` | Wissenstexte, collection „Das weiß ich jetzt“, reading view |
-| `key-diagnosis.md` | „Meine Tasten“: diagnosis data, fingers, movements, sentences, page |
+| `key-diagnosis.md` | „Statistik“: diagnosis data, fingers, movements, sentences, page |

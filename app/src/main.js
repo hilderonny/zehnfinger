@@ -1,4 +1,4 @@
-// Wires screens (star map, star system, planet, exercise, result, games, badges, Meine Tasten, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
+// Wires screens (star map, star system, planet, exercise, result, games, badges, Statistik, certificate, Wissenstexte), intro card, settings dialog, keyboard input and posture hint to the DOM.
 import { EXERCISES, LESSON_BY_ID, WORLDS, exerciseTitle } from './lessons.js';
 import { homeKeyOf, keyHint, keysForChar, keysOfText, moveHint } from './layout.js';
 import { createSession, pressKey } from './typing-session.js';

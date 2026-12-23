@@ -30,7 +30,7 @@ export const MASTER_SPEED = 60;
  *   keys: import('./key-stats.js').KeyStats, games: Games, knowledge: string[],
  *   diagnosis: import('./key-diagnosis.js').Diagnosis}} Progress
  * knowledge: ids of collected Wissenstexte in collection order (decision 0049).
- * diagnosis: timing, confusions and key pairs for „Meine Tasten“ (decision 0057); missing in a file reads as empty.
+ * diagnosis: timing, confusions and key pairs for „Statistik“ (decision 0057); missing in a file reads as empty.
  */
 
 /** Personal records of the small games (decision 0040); a game appears after its first round. */

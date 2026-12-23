@@ -1,4 +1,4 @@
-// Page „Meine Tasten“ (DOM, decision 0057): weakness sentences, keyboard heat map, fingers, hard key pairs, movements, key popup.
+// Page „Statistik“ (DOM, decision 0057): weakness sentences, keyboard heat map, fingers, hard key pairs, movements, key popup.
 import { renderKeyboard } from './keyboard-view.js';
 import {
   FINGERS, MOVEMENTS, MOVEMENT_LABEL, average, fingerCounts, hardestPairs, heat, keyCounts, keyDetail, measure,
@@ -75,7 +75,7 @@ function hands(values) {
 }
 
 /**
- * Renders „Meine Tasten“ into `container`.
+ * Renders „Statistik“ into `container`.
  * @param {HTMLElement} container
  * @param {import('./progress.js').Progress} progress
  */

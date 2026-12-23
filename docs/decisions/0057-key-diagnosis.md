@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-22
+- **Note:** the page is called „Statistik“ since 0059; M15b details in 0059.
 
 ## Context
 The tile „Schwachstellen üben“ (0026) names weak keys but not why they are weak. The owner wants to see faulty keys, key sequences and the finger movements behind them. This is a diagnosis, not the dropped statistics history (speed and errors over time). Mockups approved: `plans/M15-mockups/`.

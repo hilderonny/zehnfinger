@@ -55,7 +55,7 @@ for (const theme of ['dark', 'light']) {
     document.getElementById('result-accuracy').textContent = 'Genauigkeit: 94 %';
     document.getElementById('result-speed').textContent = 'Tempo: 112 Anschläge/Min.';
     document.getElementById('result-message').textContent = 'Geübt: ft · e · untere Reihe';
-    document.getElementById('result-praise').innerHTML = '<li>ft: 1 Fehler in 12 Mal (vorher 14 %)</li>';
+    document.getElementById('result-praise').innerHTML = '';
     document.getElementById('result-next').hidden = true;
     document.getElementById('result-back').textContent = '← Sternenkarte';
   });
@@ -64,6 +64,6 @@ for (const theme of ['dark', 'light']) {
   await page.evaluate(() => { document.body.dataset.screen = 'lessons'; });
   await page.click('#keys-open');
   await page.evaluate(() => { const tip = document.querySelector('.keys-tip'); const b = document.createElement('button'); b.type = 'button'; b.className = 'keys-practice'; b.textContent = 'Das üben: ft · e · untere Reihe'; tip.append(b); });
-  await page.screenshot({ path: `${out}/4-meine-tasten-${theme}.jpg`, type: 'jpeg', quality: 80 });
+  await page.screenshot({ path: `${out}/4-statistik-${theme}.jpg`, type: 'jpeg', quality: 80 });
 }
 await browser.close();

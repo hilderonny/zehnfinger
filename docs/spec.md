@@ -23,7 +23,7 @@ Kleinste nützliche Version (Kern):
 
 Bald danach:
 - Adaptive Übung aus den Tasten mit den meisten Fehlern.
-- Seite „Meine Tasten“ (Entscheidung 0057): Tastatur als Wärmekarte (Fehler oder Tempo), Finger, schwierige Tastenfolgen und Bewegungen, ein bis zwei Sätze zur größten Schwäche; später übt „Schwachstellen üben“ auch Tastenfolgen.
+- Seite „Statistik“ (Entscheidung 0057): Tastatur als Wärmekarte (Fehler oder Tempo), Finger, schwierige Tastenfolgen und Bewegungen, ein bis zwei Sätze zur größten Schwäche; später übt „Schwachstellen üben“ auch Tastenfolgen.
 - Belohnungen (siehe „Belohnungen“).
 - Kleine Spiele: „Meteoritenschauer“ (fallende Wörter abtippen, Schutzschild, Wellen, persönlicher Rekord), ab Welt 2; „Raketenrennen“ (100 Zeichen gegen die Geisterrakete des eigenen Rekords), nach Welt 4; je Spiel ein Meilenstein.
 
@@ -79,5 +79,5 @@ Inhalte:
 | M10 | Meisterung | „Gemeistert“ nach 5 schnellen fehlerfreien Läufen. |
 | M11 | Wissenstexte | 30 Sachtexte zum Abtippen nach Kursende; Sammlung „Das weiß ich jetzt“ zum Nachlesen. |
 | M13 | Raketenrennen | Zweites kleines Spiel: 100 Zeichen so schnell wie möglich gegen die Geisterrakete des eigenen Rekords. |
-| M15 | Meine Tasten | Auswertung nach Tasten, Tastenfolgen, Fingern und Bewegungen (M15a); Üben schwacher Tastenfolgen (M15b). |
+| M15 | Statistik | Auswertung nach Tasten, Tastenfolgen, Fingern und Bewegungen (M15a); Üben schwacher Tastenfolgen (M15b). |
 | später | – | Weitere Spiele; werden geplant, wenn es so weit ist. |

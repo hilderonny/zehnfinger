@@ -63,7 +63,7 @@ German domain term ↔ identifier ↔ UI label. Add a row whenever a new domain 
 | Wissenstext | `KNOWLEDGE_TEXTS`, `knowledge-texts.js`, screen `knowledge` | 📚 Wissenstexte | Short factual text to type after the course (decision 0049). |
 | Wissenssammlung | `progress.knowledge`, `recordKnowledge`, screen `collection` | 🧠 Das weiß ich jetzt | Texts typed with at least 90 %; others show as „?“. |
 | Lesen | `renderReading`, screen `reading` | Nochmal tippen | Reading view of a collected text. |
-| Meine Tasten | `diagnosis-view.js`, screen `keys`, `progress.diagnosis` | Meine Tasten | Diagnosis page: heat map, fingers, key pairs, movements (0057). |
+| Statistik | `diagnosis-view.js`, screen `keys`, `progress.diagnosis` | Statistik | Diagnosis page: heat map, fingers, key pairs, movements (0057). |
 | Tastenfolge | `pairs`, `hardestPairs` | Schwierige Tastenfolgen | Two characters typed one after the other, without space. |
 | Bewegung (Diagnose) | `Movement`, `MOVEMENTS`, `movementsOf` | Bewegungen | Kind of pair: target row, same finger twice, change of hand; plus Großbuchstaben. Distinct from the stage Bewegung. |
 | Verwechslung | `KeyTiming.wrong`, `topConfusions` | Oft stattdessen gedrückt | Key pressed instead of the right one (first wrong key per position). |

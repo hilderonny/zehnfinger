@@ -1,4 +1,4 @@
-// Key diagnosis for „Meine Tasten“: timing, confusions, key pairs, fingers and movements (decision 0057). Pure and immutable.
+// Key diagnosis for „Statistik“: timing, confusions, key pairs, fingers and movements (decision 0057). Pure and immutable.
 import { FINGER_LABEL, FINGER_OF_KEY, KEY_ROWS } from './layout.js';
 import { KEY_DECAY, MIN_ERRORS } from './key-stats.js';
 

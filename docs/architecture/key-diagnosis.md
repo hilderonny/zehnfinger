@@ -1,4 +1,4 @@
-# Key diagnosis („Meine Tasten“)
+# Key diagnosis („Statistik“)
 
 Decisions 0057 (scope), 0058 (details); mockups `plans/M15-mockups/`.
 

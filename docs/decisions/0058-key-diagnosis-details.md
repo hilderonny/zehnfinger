@@ -1,4 +1,4 @@
-# 0058 – Meine Tasten: implementation details
+# 0058 – Statistik: implementation details
 
 - **Status:** assumption
 - **Date:** 2026-12-22

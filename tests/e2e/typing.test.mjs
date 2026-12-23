@@ -397,7 +397,7 @@ test('break hint shows on the result page after 15 minutes of practice', async (
 test('header has four buttons; Escape closes the settings dialog and keeps the screen', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
-  assert.deepEqual(await page.locator('header button').allTextContents(), ['Meine Tasten', 'Abzeichen', 'Haltung', '⚙ Einstellungen']);
+  assert.deepEqual(await page.locator('header button').allTextContents(), ['Statistik', 'Abzeichen', 'Haltung', '⚙ Einstellungen']);
   await startFj(page);
   await page.click('#settings-open');
   assert.equal(await page.isVisible('#settings'), true);
@@ -703,7 +703,7 @@ test('Wissenstexte: tile after the course, a typed text enters the collection, w
   await context.close();
 });
 
-test('Meine Tasten: a typed run colours its keys; toggle, key popup and Escape chain work (0057)', async () => {
+test('Statistik: a typed run colours its keys; toggle, key popup and Escape chain work (0057)', async () => {
   const { context, page, errors } = await open();
   await page.click('#posture-start');
   await startFj(page);
