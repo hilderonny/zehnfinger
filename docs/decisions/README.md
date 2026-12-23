@@ -83,3 +83,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0059](0059-practice-targets.md) | Practice targets: keys, key sequences and movements; page „Statistik“ | accepted |
 | [0060](0060-practice-target-details.md) | Practice targets: implementation details | assumption |
 | [0061](0061-welcome-page.md) | Welcome page before the posture hint at the first start | accepted |
+| [0062](0062-combo-points.md) | Combo points reward finishing a run | accepted |
